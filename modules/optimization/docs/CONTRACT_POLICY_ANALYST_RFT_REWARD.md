@@ -216,6 +216,51 @@ No RFT rows or cloud payloads were packaged, uploaded or submitted here. Tool
 transport, model-output calibration, synthetic-reference human review, and
 remote Python-grader acceptance remain separate parent gates.
 
+### MAI-2 packager, calibration and remote grader check (reward v2)
+
+`caliber.contract_policy_analyst_rft` is this agent's packager. It does not use
+`package_rft_assets`. Rows come from optimizer-train only. Each row carries two
+messages: a developer message (clean instructions plus a fixed preamble) and a
+user message (JSON `{task, retrieved_context}`). It also carries
+`prompt_messages`, `reference`, and a pinned `context_sha256`.
+
+The RFT validation file uses three train families, chosen by a seeded draw.
+Rows are rejected if their IDs, task hashes or families overlap
+optimizer-validation or study-heldout. final-test-v2 is never read: only its
+seal is verified and its markers are scanned.
+
+Teacher answers are not labels. The reward scores against frozen references-v3.
+The inlined context mode means the tuned model must be evaluated and served
+with the same wrapper.
+
+The packaged grader is the frozen reward v2 with three textual transforms for
+the restricted runtime:
+- `re.compile(` → `_Pattern(`
+- `item.get("messages")` → `_prompt_messages(item)` (two sites), so either
+  `messages` or `prompt_messages` is accepted
+
+`compile(`, `exec(`, `eval(`, `__import__(` and `open(` are rejected.
+
+`caliber.contract_policy_analyst_rft_calibration` compares the reward with the
+frozen v3 composite on existing optimizer-validation responses. This is
+calibration only, not training data. There were 480 responses: 4 arms × 120.
+Results for the inlined mode (n=459):
+- Pearson 0.873 and Spearman 0.850. It matches retrieved mode on 459/459; 21
+  rows were not adapter-ready.
+- Arm order is preserved.
+- The reward is bimodal: no values fall in [0.5, 1). Its threshold sweep is
+  flat from 0.5 to 1.0, with 16 reward-pass/composite-fail cases (judge-layer
+  quality gaps a code reward cannot see) and 0 reverse cases.
+- `pass_threshold` is 0.9 (Alaska e6).
+
+The reward is a training signal, not a quality pass.
+
+`graders/validate` and a 16-case `graders/run` suite are free calls. The suite
+covers gold, policy, citation and evidence negatives, stuffing, malformed
+input, always-one and a shape probe. Both matched local expectations exactly.
+That proves sandbox parity only. Trainer-side item shape stays unproven until
+the job reports grader metrics.
+
 ## Local validation
 
 Focused replay tests cover false facts/gaps/approval, wrong invoice/correlation/
