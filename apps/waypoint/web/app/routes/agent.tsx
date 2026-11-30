@@ -335,6 +335,16 @@ function evidenceFanout(metadata: RunMetadata): FanoutLane[] {
   return Array.isArray(metadata.fanout) ? metadata.fanout.filter(isEvidenceLane) : [];
 }
 
+/**
+ * Experts the run consulted, whether or not they cited evidence; the same count
+ * Activity shows as expert progress.
+ */
+function consultedExpertCount(metadata: RunMetadata): number {
+  return Array.isArray(metadata.fanout)
+    ? metadata.fanout.filter((lane) => !isAnalystLane(lane) && !isPipelineControlLane(lane)).length
+    : 0;
+}
+
 function laneClaimCount(lane: FanoutLane): number {
   return citedEvidence(lane).length;
 }
@@ -1490,7 +1500,7 @@ function RunRow({
             <span className="max-w-full truncate type-meta">{formatTimestamp(fmt, run.created_at)}</span>
           </div>
           <p className="mt-0.5 line-clamp-1 text-sm text-slate-600">
-            {runText.summary(run.summary, meta, fanout.length) || t("run.noSummary")}
+            {runText.summary(run.summary, meta, consultedExpertCount(meta)) || t("run.noSummary")}
           </p>
           {sources.length > 0 ? (
             <div className="mt-1 flex items-center gap-1">
@@ -1517,7 +1527,8 @@ function RunLightbox({ run, onClose }: { run: AgentRun; onClose: () => void }) {
   const runText = useRunText();
   const meta = run.metadata ?? {};
   const fanout = evidenceFanout(meta);
-  const summary = runText.summary(run.summary, meta, fanout.length);
+  const consulted = consultedExpertCount(meta);
+  const summary = runText.summary(run.summary, meta, consulted);
   const analystLanes = useMemo(
     () => (Array.isArray(meta.fanout) ? meta.fanout.filter(isAnalystLane) : []),
     [meta.fanout],
@@ -1601,7 +1612,7 @@ function RunLightbox({ run, onClose }: { run: AgentRun; onClose: () => void }) {
               value={typeof meta.confidence === "number" ? fmt.percent(meta.confidence, 0) : "—"}
               size="lg"
             />
-            <Stat label={t("lightbox.experts")} value={String(fanout.length)} size="lg" />
+            <Stat label={t("lightbox.experts")} value={String(consulted)} size="lg" />
             <Stat
               label={t("lightbox.findings")}
               size="lg"
