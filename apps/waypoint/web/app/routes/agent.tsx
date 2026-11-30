@@ -3266,7 +3266,7 @@ function MapTile({
 
       {level !== "compact" ? (
         <span
-          className={`line-clamp-2 max-w-[120px] text-[12px] font-semibold leading-tight ${
+          className={`line-clamp-2 max-w-[120px] text-[12px] font-semibold leading-tight cjk:break-keep ${
             node.active ? "text-slate-800" : "text-slate-500"
           }`}
         >
