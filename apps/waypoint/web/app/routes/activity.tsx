@@ -26,6 +26,7 @@ import { useFormat, type Formatters } from "../i18n/format";
 import { useLabels } from "../i18n/labels";
 import { pageMeta } from "../i18n/meta";
 import { useLocale } from "../i18n/LocaleProvider";
+import { useRunText } from "../i18n/runText";
 
 export const meta: MetaFunction = ({ location }) => pageMeta(location, "activity");
 
@@ -282,6 +283,28 @@ export default function Activity() {
     [active],
   );
 
+  // One sentence with both links, so translations can order them naturally.
+  const invoiceLink = (
+    <Link
+      to={localize("/invoices")}
+      className="font-semibold text-blue-700 underline-offset-2 hover:underline"
+    />
+  );
+  const reviewCompletedButton = (
+    <button
+      type="button"
+      onClick={() => {
+        setShowDone(true);
+        requestAnimationFrame(() =>
+          document
+            .getElementById("activity-completed-runs")
+            ?.scrollIntoView({ block: "nearest" }),
+        );
+      }}
+      className="font-semibold text-blue-700 underline-offset-2 hover:underline"
+    />
+  );
+
   const errorMessage = !error
     ? null
     : "statusText" in error
@@ -300,16 +323,18 @@ export default function Activity() {
               <h1 className="text-2xl font-semibold tracking-tight">
                 {t("header.title")}
               </h1>
-              <p className="mt-1 max-w-[65ch] text-sm leading-6 text-slate-600">
+              <p className="mt-1 max-w-[65ch] text-sm leading-6 text-slate-600 cjk:max-w-[40em]">
                 {t("header.description")}
               </p>
             </div>
             <div className="flex items-center gap-3">
               {lastUpdated ? (
                 <span className="text-xs text-slate-500">
-                  {t("header.updatedAgo", {
-                    duration: relativeTime(new Date(lastUpdated).toISOString(), nowTick, t),
-                  })}
+                  {nowTick - lastUpdated < 60_000
+                    ? t("header.updatedJustNow")
+                    : t("header.updatedAgo", {
+                        duration: relativeTime(new Date(lastUpdated).toISOString(), nowTick, t),
+                      })}
                 </span>
               ) : null}
               <button
@@ -361,44 +386,16 @@ export default function Activity() {
             {active.length === 0 ? (
               <EmptyRow loading={loading} message={t("empty.noActive")}>
                 <p className="mt-1">
-                  <Trans
-                    t={t}
-                    i18nKey="empty.startFromQueue"
-                    components={{
-                      invoiceLink: (
-                        <Link
-                          to={localize("/invoices")}
-                          className="font-semibold text-blue-700 underline-offset-2 hover:underline"
-                        />
-                      ),
-                    }}
-                  />
                   {done.length > 0 ? (
-                    <>
-                      {" "}
-                      <Trans
-                        t={t}
-                        i18nKey="empty.reviewCompleted"
-                        count={done.length}
-                        components={{
-                          button: (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setShowDone(true);
-                                requestAnimationFrame(() =>
-                                  document
-                                    .getElementById("activity-completed-runs")
-                                    ?.scrollIntoView({ block: "nearest" }),
-                                );
-                              }}
-                              className="font-semibold text-blue-700 underline-offset-2 hover:underline"
-                            />
-                          ),
-                        }}
-                      />
-                    </>
-                  ) : null}
+                    <Trans
+                      t={t}
+                      i18nKey="empty.startOrReview"
+                      count={done.length}
+                      components={{ invoiceLink, button: reviewCompletedButton }}
+                    />
+                  ) : (
+                    <Trans t={t} i18nKey="empty.startFromQueue" components={{ invoiceLink }} />
+                  )}
                 </p>
               </EmptyRow>
             ) : (
@@ -588,9 +585,11 @@ function RunCard({
   const { localize } = useLocale();
   const fmt = useFormat();
   const labels = useLabels();
+  const runText = useRunText();
   const style = statusStyle(run.status);
   const meta = run.metadata ?? {};
   const progress = runProgress(run);
+  const summary = runText.summary(run.summary, meta, progress.total);
   const invoice = meta.invoice_number ?? meta.invoice_id;
   const startedAgo = relativeTime(run.created_at, now, t);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -617,7 +616,7 @@ function RunCard({
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <span className={`h-2 w-2 rounded-full ${style.dot}`} />
-            <h3 className="truncate text-sm font-semibold text-slate-900">{run.name}</h3>
+            <h3 className="truncate text-sm font-semibold text-slate-900">{runText.title(run.name)}</h3>
             <span
               className={`rounded-full border px-2 py-0.5 text-xs font-semibold ${style.badge}`}
             >
@@ -672,9 +671,7 @@ function RunCard({
         </div>
       </div>
 
-      {run.summary ? (
-        <p className="mt-2 line-clamp-2 text-sm text-slate-600">{run.summary}</p>
-      ) : null}
+      {summary ? <p className="mt-2 line-clamp-2 text-sm text-slate-600">{summary}</p> : null}
 
       {/* Progress: determinate when we know the expert fan-out, else indeterminate for live runs. */}
       {progress.total > 0 ? (

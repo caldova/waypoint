@@ -10,7 +10,7 @@
     "overview": "Resumen",
     "invoices": "Facturas",
     "activity": "Actividad",
-    "agent": "Detalles del agente",
+    "agent": "Ejecuciones de agentes",
     "quality": "Calidad"
   },
   "userMenu": {
@@ -36,7 +36,7 @@
       "description": "Vista en vivo de las ejecuciones de agentes activas y pendientes, y su progreso"
     },
     "agent": {
-      "title": "Ejecuciones - Caldova",
+      "title": "Ejecuciones de agentes - Caldova",
       "description": "Trabajo agregado de los agentes: ejecuciones por factura, uso de IQ y la evidencia que encontró cada ejecución"
     },
     "invoices": {
@@ -77,7 +77,24 @@
     "recommend_recover": "Recomendar recuperación",
     "draft_supplier_dispute": "Redactar disputa con el proveedor",
     "request_legal_escalation": "Solicitar escalamiento legal",
-    "request_quality_review": "Solicitar revisión de calidad"
+    "request_quality_review": "Solicitar revisión de calidad",
+    "withhold_disputed_amount": "Retener el monto en disputa",
+    "approve_payment": "Aprobar el pago",
+    "approve_invoice": "Aprobar la factura",
+    "escalate_legal_ip_review": "Escalar a revisión legal y de PI",
+    "escalate_quality_release_review": "Escalar a revisión de liberación de calidad",
+    "escalate_quality_deviation": "Escalar la desviación de calidad",
+    "escalate_human_review": "Escalar a revisión humana",
+    "escalate_high_severity_duplicate_invoice": "Escalar la factura duplicada de severidad alta",
+    "pay_undisputed_amount_if_other_controls_pass": "Pagar el monto no disputado si los demás controles se cumplen",
+    "request_approved_scope_change_acceptance_and_supporting_records": "Solicitar el cambio de alcance aprobado, la aceptación y los registros de respaldo",
+    "request_supplier_backup_or_credit": "Solicitar respaldo o crédito al proveedor",
+    "request_supplier_credit_or_backup": "Solicitar crédito o respaldo al proveedor",
+    "close_assurance_case": "Cerrar el caso de aseguramiento",
+    "close_no_recovery": "Cerrar sin recuperación",
+    "record_no_recovery": "Registrar que no hay recuperación",
+    "retain_evidence_gaps_for_audit": "Conservar las brechas de evidencia para auditoría",
+    "retain_evidence_trail": "Conservar el rastro de evidencia"
   },
   "planeScope": {
     "foundryiq": "Términos del contrato y política financiera",
@@ -92,5 +109,76 @@
     "confidence": "{{value}}% de confianza",
     "evidenceScore": "{{value}}% de puntuación de evidencia"
   },
-  "unknown": "Desconocido"
+  "unknown": "Desconocido",
+  "category": {
+    "api_handling": "Manejo de API (principio activo)",
+    "approved_quality_work": "Trabajo de calidad aprobado",
+    "approved_surge_work": "Trabajo de demanda pico aprobado",
+    "batch_reconciliation": "Conciliación de lotes",
+    "duplicate_invoice": "Factura duplicada",
+    "duplicate_qa_charge": "Cargo de QA duplicado",
+    "ip_sensitive_tooling": "Herramental sensible a PI",
+    "matched_cleaning": "Limpieza conciliada",
+    "matched_conversion": "Conversión conciliada",
+    "matched_production": "Producción conciliada",
+    "overtime_premium": "Recargo por horas extra",
+    "packaging_changeover": "Cambio de formato de empaque",
+    "quality_deviation": "Desviación de calidad",
+    "quality_hold": "Retención de calidad",
+    "rate_card_minimum": "Mínimo del tarifario",
+    "storage_condition": "Condición de almacenamiento",
+    "tech_transfer": "Transferencia de tecnología",
+    "unmatched_invoice": "Factura no conciliada"
+  },
+  "scenario": {
+    "api-handling": "Manejo de API (principio activo)",
+    "approved-surge": "Demanda pico aprobada",
+    "duplicate-submission": "Envío duplicado",
+    "ip-sensitive-work": "Trabajo sensible a PI",
+    "matched-production": "Producción conciliada",
+    "quality-release": "Liberación de calidad",
+    "storage-condition": "Condición de almacenamiento",
+    "surge-capacity": "Capacidad para demanda pico",
+    "unmatched-invoice": "Factura no conciliada"
+  },
+  "evidenceType": {
+    "batch_plan": "Plan de lote",
+    "batch_profile": "Perfil de lote",
+    "batch_record": "Registro de lote",
+    "capacity_agreement": "Acuerdo de capacidad",
+    "contract": "Contrato",
+    "deviation_log": "Bitácora de desviaciones",
+    "deviation_record": "Registro de desviación",
+    "email": "Correo electrónico",
+    "invoice_pdf": "PDF de la factura",
+    "production_plan": "Plan de producción",
+    "production_schedule": "Programa de producción",
+    "purchase_order": "Orden de compra",
+    "qa_hold_log": "Bitácora de retenciones de QA",
+    "qa_protocol": "Protocolo de QA",
+    "qa_release_log": "Bitácora de liberaciones de QA",
+    "supplier_submission": "Envío del proveedor"
+  },
+  "draftType": {
+    "supplier_dispute": "Disputa con el proveedor",
+    "approval_summary": "Resumen de aprobación",
+    "escalation_packet": "Paquete de escalamiento"
+  },
+  "classification": {
+    "standard": "estándar",
+    "confidential": "confidencial",
+    "ip_sensitive": "sensible a PI",
+    "supporting": "de respaldo",
+    "context": "de contexto"
+  },
+  "runSummary": {
+    "line": "{{decision}} {{invoice}}: {{amount}} en riesgo en {{findings}}; se consultó a {{experts}}.",
+    "findings_one": "{{count}} hallazgo",
+    "findings_many": "{{count}} hallazgos",
+    "findings_other": "{{count}} hallazgos",
+    "experts_one": "{{count}} experto",
+    "experts_many": "{{count}} expertos",
+    "experts_other": "{{count}} expertos",
+    "title": "Aseguramiento: {{invoice}}"
+  }
 }

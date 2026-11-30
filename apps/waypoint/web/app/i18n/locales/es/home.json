@@ -16,7 +16,7 @@
       "description": "Sigue las ejecuciones de aseguramiento mientras se ejecutan y mira qué sigue en la cola."
     },
     "agent": {
-      "title": "Detalles del agente",
+      "title": "Ejecuciones de agentes",
       "description": "Cada ejecución del Foundry Assurance Orchestrator agrupada por factura, con la evidencia de cada experto detrás de cada decisión."
     },
     "quality": {

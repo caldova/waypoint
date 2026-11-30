@@ -31,7 +31,7 @@
   "hero": {
     "schemaVersion": "Esquema v{{version}}",
     "title": "Calidad y optimización",
-    "description": "Sigue un único ciclo controlado: genera evidencia de la factura, inspecciona su traza, mide el agente, mejóralo y exige aprobación antes de publicar la versión. GitHub Actions y Foundry se encargan del trabajo; este navegador solo explica el proceso y enlaza a él.",
+    "description": "Sigue un único ciclo controlado: genera evidencia de la factura, inspecciona su traza, mide el agente, mejóralo y exige aprobación antes de publicar la versión. GitHub Actions y Foundry se encargan del trabajo; esta página solo explica el proceso y enlaza a él.",
     "openWorkflow": "Abrir el flujo de trabajo de calidad del agente",
     "openFoundry": "Abrir el proyecto de Foundry"
   },
@@ -95,13 +95,54 @@
     "workflowOption": "Opción del flujo de trabajo: {{id}}",
     "viewPrerequisites": "Ver requisitos previos",
     "openInActionsAriaLabel": "Abrir {{operation}} en GitHub Actions",
-    "openInActions": "Abrir en GitHub Actions"
+    "openInActions": "Abrir en GitHub Actions",
+    "purpose": {
+      "invoice-run": "Genera una ejecución de aseguramiento gobernada para una factura.",
+      "trace-export": "Exporta los metadatos depurados de la traza de una ejecución completada o activa.",
+      "eval-run": "Inicia una evaluación revisada y registra la identidad de su ejecución en Foundry.",
+      "quality-status": "Comprueba los conjuntos de datos, el evaluador, el linaje y la preparación antes de mejorar el agente.",
+      "optimizer-start": "Inicia una búsqueda acotada de candidatos sin aplicar ni implementar ningún resultado.",
+      "rft-prepare": "Valida el paquete de RFT revisado contra el linaje aceptado del optimizador.",
+      "rft-submit": "Envía el entrenamiento real solo después de la revisión, la confirmación del gasto y un comando aprobado."
+    },
+    "prerequisite": {
+      "deployedOrchestrator": "assurance-orchestrator implementado",
+      "foundryEndpoint": "Punto de conexión del proyecto de Foundry",
+      "azureOidc": "Variables del repositorio para Azure OIDC",
+      "traceId": "ID de traza",
+      "logAnalyticsWorkspace": "ID de cliente del área de trabajo de Log Analytics",
+      "reviewedEvalConfig": "Configuración de evaluación revisada",
+      "evaluatorDeployment": "Implementación existente del modelo evaluador",
+      "caliberDatasets": "Conjuntos de datos y evaluador de Caliber confirmados en el repositorio",
+      "optimizerReadyAgent": "Agente hospedado listo para el optimizador",
+      "evalAndOptimizationDeployments": "Implementaciones existentes de los modelos de evaluación y optimización",
+      "reviewedDatasets": "Conjuntos de datos de entrenamiento y validación revisados",
+      "reviewedGrader": "Evaluador de Python revisado",
+      "acceptedLineage": "Linaje aceptado del optimizador",
+      "environmentApproval": "Aprobación del entorno quality-rft-submit",
+      "spendConfirmation": "Confirmación explícita del gasto real",
+      "submissionCommand": "Comando de envío dedicado y confirmado en el repositorio"
+    }
   },
   "evidence": {
     "title": "Vigencia y fuente de la evidencia",
     "reviewed": "Revisada el {{date}}",
     "source": "Fuente",
-    "staleAfter": "Desactualizada a partir del {{date}}"
+    "staleAfter": "Desactualizada a partir del {{date}}",
+    "checks": {
+      "workflowContract": {
+        "name": "Contrato del flujo de trabajo de operaciones",
+        "detail": "El flujo de trabajo confirmado en el repositorio incluye el despacho manual, OIDC, operaciones acotadas, la puerta protegida de RFT y artefactos depurados."
+      },
+      "lineage": {
+        "name": "Linaje del optimizador y de RFT",
+        "detail": "Los identificadores y los resultados agregados provienen de evidencia de calidad revisada y segura para confirmar en el repositorio."
+      },
+      "liveStatus": {
+        "name": "Estado en vivo de los trabajos de Foundry",
+        "detail": "Este manifiesto estático no consulta Foundry. Abre la ejecución del flujo de trabajo o el proyecto de Foundry para ver el estado actual."
+      }
+    }
   },
   "evidenceState": {
     "current": {

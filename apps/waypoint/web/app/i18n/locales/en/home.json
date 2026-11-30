@@ -1,6 +1,6 @@
 {
   "hero": {
-    "heading": "Caldova investigates supplier invoices, protect IP-sensitive manufacturing commitments, and control escalation of supplier-caused quality deviations.",
+    "heading": "Caldova investigates supplier invoices, protects IP-sensitive manufacturing commitments, and controls escalation of supplier-caused quality deviations.",
     "body": "Start the question in Teams or Copilot, then come here to inspect invoice evidence, supplier behavior, batch records, quality logs, and agent decisions before finance, procurement, legal, or quality teams act.",
     "reviewInvoices": "Review invoices",
     "viewAgentRuns": "View agent runs"
@@ -16,7 +16,7 @@
       "description": "Follow assurance runs while they execute and see what is queued next."
     },
     "agent": {
-      "title": "Agent Details",
+      "title": "Agent runs",
       "description": "Every Foundry Assurance Orchestrator run grouped by invoice, with the per-expert evidence behind each decision."
     },
     "quality": {

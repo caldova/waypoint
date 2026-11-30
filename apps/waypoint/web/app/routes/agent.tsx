@@ -32,6 +32,7 @@ import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 import { useFormat, type Formatters } from "../i18n/format";
 import { normalizeDecision, useLabels, type Labels } from "../i18n/labels";
 import { pageMeta } from "../i18n/meta";
+import { useRunText } from "../i18n/runText";
 
 export const meta: MetaFunction = ({ location }) => pageMeta(location, "agent");
 
@@ -179,7 +180,7 @@ const IQ_META: Record<IqKey, IqMeta> = {
     key: "foundryiq",
     label: "FoundryIQ",
     agent: "Contract Policy Expert",
-    tool: "Azure AI Foundry",
+    tool: "Microsoft Foundry",
     icon: HiLightningBolt,
     img: withBase("/iq/foundry-iq.png"),
     ring: "ring-blue-200",
@@ -783,7 +784,7 @@ export default function Agent() {
                   <h1 id="agent-heading" className="text-2xl font-semibold tracking-tight">
                     {t("page.heading")}
                   </h1>
-                  <p className="mt-1 max-w-[65ch] text-sm leading-6 text-slate-600">
+                  <p className="mt-1 max-w-[65ch] text-sm leading-6 text-slate-600 cjk:max-w-[40em]">
                     {t("page.intro")}
                   </p>
                 </div>
@@ -1459,6 +1460,7 @@ function RunRow({
   const { t } = useTranslation("agent");
   const fmt = useFormat();
   const labels = useLabels();
+  const runText = useRunText();
   const meta = run.metadata ?? {};
   const fanout = evidenceFanout(meta);
   const sources = sourceMetasFor(fanout);
@@ -1489,7 +1491,7 @@ function RunRow({
             <span className="max-w-full truncate type-meta">{formatTimestamp(fmt, run.created_at)}</span>
           </div>
           <p className="mt-0.5 line-clamp-1 text-sm text-slate-600">
-            {run.summary || t("run.noSummary")}
+            {runText.summary(run.summary, meta, fanout.length) || t("run.noSummary")}
           </p>
           {sources.length > 0 ? (
             <div className="mt-1 flex items-center gap-1">
@@ -1513,8 +1515,10 @@ function RunLightbox({ run, onClose }: { run: AgentRun; onClose: () => void }) {
   const { t } = useTranslation("agent");
   const fmt = useFormat();
   const labels = useLabels();
+  const runText = useRunText();
   const meta = run.metadata ?? {};
   const fanout = evidenceFanout(meta);
+  const summary = runText.summary(run.summary, meta, fanout.length);
   const analystLanes = useMemo(
     () => (Array.isArray(meta.fanout) ? meta.fanout.filter(isAnalystLane) : []),
     [meta.fanout],
@@ -1606,10 +1610,8 @@ function RunLightbox({ run, onClose }: { run: AgentRun; onClose: () => void }) {
             />
           </dl>
 
-          {run.summary ? (
-            <p className="max-w-[75ch] text-sm leading-6 text-slate-700">
-              {run.summary}
-            </p>
+          {summary ? (
+            <p className="max-w-[75ch] text-sm leading-6 text-slate-700">{summary}</p>
           ) : null}
 
           <EvidenceMap
@@ -3298,7 +3300,7 @@ function MapTile({
 
 function ExpertLane({ lane }: { lane: FanoutLane }) {
   const { t } = useTranslation("agent");
-  const fmt = useFormat();
+  const labels = useLabels();
   const evidence = citedEvidence(lane);
   const meta = metaForLane(lane);
   return (
@@ -3324,10 +3326,14 @@ function ExpertLane({ lane }: { lane: FanoutLane }) {
                     {cleanSourceRef(item.source_ref)}
                   </code>
                 ) : null}
-                {item.supports ? <span>· {t("lane.supports", { value: item.supports })}</span> : null}
-                {item.classification ? <span>· {item.classification}</span> : null}
+                {item.supports ? (
+                  <span>
+                    · {t("lane.supports", { value: labels.decision(item.supports).toLowerCase() })}
+                  </span>
+                ) : null}
+                {item.classification ? <span>· {labels.classification(item.classification)}</span> : null}
                 {typeof item.confidence === "number" ? (
-                  <span>· {fmt.percent(item.confidence, 0)}</span>
+                  <span>· {labels.score(item.confidence, true)}</span>
                 ) : null}
               </span>
             </li>

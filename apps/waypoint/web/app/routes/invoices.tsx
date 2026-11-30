@@ -366,6 +366,12 @@ const SEVERITY_KEYS = {
   low: "severity.low",
 } as const;
 
+/** Most severe first, so filters read High, Medium, Low rather than A–Z. */
+function severityRank(value: string): number {
+  const index = Object.keys(SEVERITY_KEYS).indexOf(value.trim().toLowerCase());
+  return index === -1 ? Number.POSITIVE_INFINITY : index;
+}
+
 function severityLabel(value: string, t: TFunction<"invoices">): string {
   const normalized = value.trim().toLowerCase();
   return Object.prototype.hasOwnProperty.call(SEVERITY_KEYS, normalized)
@@ -388,6 +394,7 @@ export default function Invoices() {
   const auth = useAuth();
   const { t } = useTranslation("invoices");
   const fmt = useFormat();
+  const labels = useLabels();
   // Data loaders read `t` through a ref so switching language doesn't refetch.
   const tRef = useRef(t);
   useEffect(() => {
@@ -777,7 +784,9 @@ export default function Invoices() {
         set.add(row.severity);
       }
     }
-    return Array.from(set).sort();
+    return Array.from(set).sort(
+      (a, b) => severityRank(a) - severityRank(b) || a.localeCompare(b),
+    );
   }, [decisions]);
 
   const supplierOptions = useMemo(() => {
@@ -798,9 +807,9 @@ export default function Invoices() {
       }
     }
     return Array.from(set).sort((a, b) =>
-      formatCategory(a).localeCompare(formatCategory(b)),
+      labels.category(a, formatCategory).localeCompare(labels.category(b, formatCategory), fmt.intlLocale),
     );
-  }, [decisions]);
+  }, [decisions, labels, fmt]);
 
   // Narrow by the active filters, then sort. "recent" preserves the API order
   // (already newest-first) so rows without an agent run never get scrambled.
@@ -1001,7 +1010,7 @@ export default function Invoices() {
                     <h1 className="text-2xl font-semibold tracking-tight">
                       {t("header.title")}
                     </h1>
-                    <p className="mt-1 max-w-[65ch] text-sm leading-6 text-slate-600">
+                    <p className="mt-1 max-w-[65ch] text-sm leading-6 text-slate-600 cjk:max-w-[40em]">
                       {t("header.intro")}
                     </p>
                   </div>
@@ -1059,7 +1068,7 @@ export default function Invoices() {
                             : null,
                         ]
                           .filter(Boolean)
-                          .join(" · "),
+                          .join(t("summary.separator")),
                       })}
                 </p>
               </div>
@@ -1304,7 +1313,7 @@ export default function Invoices() {
                             </div>
                           </td>
                           <td className="truncate px-3 py-2.5 text-slate-600">
-                            {formatCategory(row.category)}
+                            {labels.category(row.category, formatCategory)}
                           </td>
                           <td className="px-3 py-2.5">
                             <BasisPills basisTypes={row.basis_types} />
@@ -1325,7 +1334,7 @@ export default function Invoices() {
                           <td className="px-3 py-2.5 font-semibold text-emerald-700">
                             {!row.has_agent_decision
                               ? <EmptyValue />
-                              : row.overpayment_display}
+                              : formatCurrency(fmt, row.overpayment_amount, row.currency)}
                           </td>
                         </tr>
                       ))}
@@ -1726,6 +1735,7 @@ function FilterBar({
   const selectClass =
     "min-h-8 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 focus:border-blue-300 focus:outline-none";
   const { t } = useTranslation("invoices");
+  const labels = useLabels();
   const decisionLabel = useDecisionLabel();
   return (
     <div className="hidden flex-wrap items-center gap-x-3 gap-y-2 border-b border-slate-100 px-3 py-2.5 md:flex">
@@ -1760,7 +1770,7 @@ function FilterBar({
           <option value="all">{t("filters.allCategories")}</option>
           {categories.map((category) => (
             <option key={category} value={category}>
-              {formatCategory(category)}
+              {labels.category(category, formatCategory)}
             </option>
           ))}
         </select>
@@ -1885,6 +1895,7 @@ function MobileFilters({
   const panelId = useId();
   const toggleRef = useRef<HTMLButtonElement>(null);
   const { t } = useTranslation("invoices");
+  const labels = useLabels();
   const decisionLabel = useDecisionLabel();
 
   const chips: ActiveFilterChip[] = [];
@@ -1900,8 +1911,10 @@ function MobileFilters({
   if (categoryFilter !== "all") {
     chips.push({
       key: "category",
-      label: formatCategory(categoryFilter),
-      removeLabel: t("filters.chips.removeCategory", { value: formatCategory(categoryFilter) }),
+      label: labels.category(categoryFilter, formatCategory),
+      removeLabel: t("filters.chips.removeCategory", {
+        value: labels.category(categoryFilter, formatCategory),
+      }),
       onRemove: () => onCategoryFilter("all"),
     });
   }
@@ -2054,7 +2067,7 @@ function MobileFilters({
                 <option value="all">{t("filters.allCategories")}</option>
                 {categories.map((category) => (
                   <option key={category} value={category}>
-                    {formatCategory(category)}
+                    {labels.category(category, formatCategory)}
                   </option>
                 ))}
               </select>
@@ -2228,7 +2241,7 @@ function InvoiceCard({
                         row.decision === "Recover" ? "text-emerald-700" : "text-slate-950"
                       }`}
                     >
-                      {row.overpayment_display}
+                      {formatCurrency(fmt, row.overpayment_amount, row.currency)}
                     </span>
                   ) : null}
                 </span>
@@ -2518,7 +2531,7 @@ function InsightsSidebar({
                     ) : null}
                   </span>
                   <span className="shrink-0 tabular-nums font-semibold text-emerald-700">
-                    {row.overpayment_display}
+                    {formatCurrency(fmt, row.overpayment_amount, row.currency)}
                   </span>
                 </button>
               </li>
@@ -2732,6 +2745,7 @@ function DecisionDrawer({
   const [selectedCaseId, setSelectedCaseId] = useState<string | null>(null);
   const { t } = useTranslation("invoices");
   const fmt = useFormat();
+  const labels = useLabels();
   const decisionLabel = useDecisionLabel();
   useEffect(() => {
     setSelectedCaseId(null);
@@ -2917,7 +2931,7 @@ function DecisionDrawer({
                   <DecisionPill decision={verdictLabel} />
                   {decision.category ? (
                     <span className="text-xs text-slate-600">
-                      {formatCategory(decision.category)}
+                      {labels.category(decision.category, formatCategory)}
                     </span>
                   ) : null}
                 </div>
@@ -3550,7 +3564,7 @@ function EvidenceSection({
                     <p className="mt-0.5 text-sm leading-6 text-slate-700">{record.excerpt}</p>
                   ) : null}
                   <p className="mt-1 text-xs text-slate-600">
-                    {formatCategory(record.evidence_type)}
+                    {labels.evidenceType(record.evidence_type, formatCategory)}
                   </p>
                   <DocumentLink label={t("evidence.openRecord")} uri={record.uri} compact />
                 </li>
@@ -3794,7 +3808,9 @@ function NextStepSection({
           <Trans
             t={t}
             i18nKey="nextStep.agentProposed"
-            values={{ actions: proposed.map((action) => labels.action(action)).join(", ") }}
+            values={{
+              actions: proposed.map((action) => labels.action(action)).join(t("nextStep.actionSeparator")),
+            }}
             components={{ label: <span className="text-slate-600" /> }}
           />
         </p>
@@ -3828,7 +3844,7 @@ function NextStepSection({
             {reviewerNotes.map((draft) => (
               <li key={draft.id}>
                 <p className="text-sm font-medium text-slate-900">{draft.title}</p>
-                <p className="text-xs text-slate-600">{formatCategory(draft.draft_type)}</p>
+                <p className="text-xs text-slate-600">{labels.draftType(draft.draft_type, formatCategory)}</p>
                 <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-slate-700">
                   {draft.body}
                 </p>
@@ -3926,9 +3942,10 @@ function InvoiceRecordDetails({
 }) {
   const { t } = useTranslation("invoices");
   const fmt = useFormat();
+  const labels = useLabels();
   const decisionLabel = useDecisionLabel();
   const lines = detail?.lines ?? [];
-  const trail = decisionTrail(decision, detail, t, decisionLabel);
+  const trail = decisionTrail(decision, detail, t, decisionLabel, labels, fmt);
   if (finding?.summary) {
     trail.splice(1, 0, { title: t("trail.finding.title"), detail: finding.summary });
   }
@@ -3953,6 +3970,7 @@ function InvoiceRecordDetails({
         </summary>
         <div className="px-5 pb-4">
           {lines.length > 0 ? (
+            <>
             <ul className="divide-y divide-slate-100 rounded-md border border-slate-200">
               {lines.map((line) => (
                 <li key={line.id} className="px-3 py-2 text-sm">
@@ -3970,6 +3988,8 @@ function InvoiceRecordDetails({
                 </li>
               ))}
             </ul>
+            <p className="mt-1.5 type-meta">{t("record.originalText")}</p>
+            </>
           ) : (
             <p className="text-sm text-slate-600">
               {loading ? t("record.loadingLines") : t("record.noLines")}
@@ -4186,6 +4206,7 @@ function DocumentLink({
   uri: string | null;
   compact?: boolean;
 }) {
+  const { t } = useTranslation("invoices");
   if (!uri) {
     return null;
   }
@@ -4195,11 +4216,11 @@ function DocumentLink({
     ? "mt-1 inline-flex max-w-full flex-wrap items-center gap-1 break-all text-xs font-medium text-blue-700"
     : "inline-flex max-w-full flex-wrap items-center gap-1 break-all rounded-md border border-blue-100 bg-blue-50 px-2 py-1 text-xs font-medium text-blue-800";
   if (!isWebUri) {
-    return <span className={className}>{label}: {displayPath}</span>;
+    return <span className={className}>{t("evidence.linkPath", { label, path: displayPath })}</span>;
   }
   return (
     <a className={className} href={uri} target="_blank" rel="noreferrer">
-      {label}: {displayPath}
+      {t("evidence.linkPath", { label, path: displayPath })}
       <HiExternalLink className="h-3.5 w-3.5" />
     </a>
   );
@@ -4846,7 +4867,10 @@ function decisionTrail(
   detail: InvoiceDetail | null,
   t: TFunction<"invoices">,
   decisionLabel: (value: string) => string,
+  labels: Labels,
+  fmt: Formatters,
 ) {
+  const scenario = labels.scenario(decision.scenario_id, decision.scenario_name);
   const lineCount = detail?.lines.length ?? decision.metadata.line_count ?? 0;
   if (!decision.has_agent_decision) {
     return [
@@ -4863,11 +4887,17 @@ function decisionTrail(
   return [
     {
       title: t("trail.decision.title"),
-      detail: `${decisionLabel(decision.decision)} · ${decision.category} · ${decision.overpayment_display}`,
+      detail: [
+        decisionLabel(decision.decision),
+        decision.category ? labels.category(decision.category, formatCategory) : null,
+        formatCurrency(fmt, decision.overpayment_amount, decision.currency),
+      ]
+        .filter(Boolean)
+        .join(" · "),
     },
     {
       title: t("trail.context.title"),
-      detail: `${decision.supplier_name}${decision.scenario_name ? ` · ${decision.scenario_name}` : ""}`,
+      detail: `${decision.supplier_name}${scenario ? ` · ${scenario}` : ""}`,
     },
     {
       title: t("trail.basis.title"),

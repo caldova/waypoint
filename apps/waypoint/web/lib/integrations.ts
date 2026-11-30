@@ -26,7 +26,7 @@ export const INTEGRATIONS: Integration[] = [
   {
     key: "oracle-erp",
     label: "Oracle ERP",
-    agent: "Oracle ERP connector",
+    agent: "Oracle ERP Connector",
     product: "Oracle Database@Azure",
     scope: "Payables, purchasing and supplier records on Oracle Database@Azure",
     img: withBase("/integrations/oracle-database.png"),

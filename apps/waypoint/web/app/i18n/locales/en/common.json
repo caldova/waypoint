@@ -10,7 +10,7 @@
     "overview": "Overview",
     "invoices": "Invoices",
     "activity": "Activity",
-    "agent": "Agent Details",
+    "agent": "Agent runs",
     "quality": "Quality"
   },
   "userMenu": {
@@ -36,7 +36,7 @@
       "description": "Live view of active and pending agent runs and their progress"
     },
     "agent": {
-      "title": "Runs - Caldova",
+      "title": "Agent runs - Caldova",
       "description": "Aggregated agent work: per-invoice runs, IQ usage, and the evidence each run found"
     },
     "invoices": {
@@ -77,7 +77,24 @@
     "recommend_recover": "Recommend recovery",
     "draft_supplier_dispute": "Draft supplier dispute",
     "request_legal_escalation": "Request legal escalation",
-    "request_quality_review": "Request quality review"
+    "request_quality_review": "Request quality review",
+    "withhold_disputed_amount": "Withhold disputed amount",
+    "approve_payment": "Approve payment",
+    "approve_invoice": "Approve invoice",
+    "escalate_legal_ip_review": "Escalate for legal and IP review",
+    "escalate_quality_release_review": "Escalate for quality release review",
+    "escalate_quality_deviation": "Escalate quality deviation",
+    "escalate_human_review": "Escalate for human review",
+    "escalate_high_severity_duplicate_invoice": "Escalate high-severity duplicate invoice",
+    "pay_undisputed_amount_if_other_controls_pass": "Pay the undisputed amount if other controls pass",
+    "request_approved_scope_change_acceptance_and_supporting_records": "Request the approved scope change, acceptance, and supporting records",
+    "request_supplier_backup_or_credit": "Request supplier backup or credit",
+    "request_supplier_credit_or_backup": "Request supplier credit or backup",
+    "close_assurance_case": "Close assurance case",
+    "close_no_recovery": "Close with no recovery",
+    "record_no_recovery": "Record no recovery",
+    "retain_evidence_gaps_for_audit": "Retain evidence gaps for audit",
+    "retain_evidence_trail": "Retain evidence trail"
   },
   "planeScope": {
     "foundryiq": "Contract terms and finance policy",
@@ -92,5 +109,74 @@
     "confidence": "{{value}}% confidence",
     "evidenceScore": "{{value}}% evidence score"
   },
-  "unknown": "Unknown"
+  "unknown": "Unknown",
+  "category": {
+    "api_handling": "API Handling",
+    "approved_quality_work": "Approved Quality Work",
+    "approved_surge_work": "Approved Surge Work",
+    "batch_reconciliation": "Batch Reconciliation",
+    "duplicate_invoice": "Duplicate Invoice",
+    "duplicate_qa_charge": "Duplicate QA Charge",
+    "ip_sensitive_tooling": "IP Sensitive Tooling",
+    "matched_cleaning": "Matched Cleaning",
+    "matched_conversion": "Matched Conversion",
+    "matched_production": "Matched Production",
+    "overtime_premium": "Overtime Premium",
+    "packaging_changeover": "Packaging Changeover",
+    "quality_deviation": "Quality Deviation",
+    "quality_hold": "Quality Hold",
+    "rate_card_minimum": "Rate Card Minimum",
+    "storage_condition": "Storage Condition",
+    "tech_transfer": "Tech Transfer",
+    "unmatched_invoice": "Unmatched Invoice"
+  },
+  "scenario": {
+    "api-handling": "API Handling",
+    "approved-surge": "Approved Surge",
+    "duplicate-submission": "Duplicate Submission",
+    "ip-sensitive-work": "IP-Sensitive Work",
+    "matched-production": "Matched Production",
+    "quality-release": "Quality Release",
+    "storage-condition": "Storage Condition",
+    "surge-capacity": "Surge Capacity",
+    "unmatched-invoice": "Unmatched Invoice"
+  },
+  "evidenceType": {
+    "batch_plan": "Batch Plan",
+    "batch_profile": "Batch Profile",
+    "batch_record": "Batch Record",
+    "capacity_agreement": "Capacity Agreement",
+    "contract": "Contract",
+    "deviation_log": "Deviation Log",
+    "deviation_record": "Deviation Record",
+    "email": "Email",
+    "invoice_pdf": "Invoice PDF",
+    "production_plan": "Production Plan",
+    "production_schedule": "Production Schedule",
+    "purchase_order": "Purchase Order",
+    "qa_hold_log": "QA Hold Log",
+    "qa_protocol": "QA Protocol",
+    "qa_release_log": "QA Release Log",
+    "supplier_submission": "Supplier Submission"
+  },
+  "draftType": {
+    "supplier_dispute": "Supplier Dispute",
+    "approval_summary": "Approval Summary",
+    "escalation_packet": "Escalation Packet"
+  },
+  "classification": {
+    "standard": "standard",
+    "confidential": "confidential",
+    "ip_sensitive": "IP-sensitive",
+    "supporting": "supporting",
+    "context": "context"
+  },
+  "runSummary": {
+    "line": "{{decision}} {{invoice}}: {{amount}} at risk across {{findings}}; {{experts}} consulted.",
+    "findings_one": "{{count}} finding",
+    "findings_other": "{{count}} findings",
+    "experts_one": "{{count}} expert",
+    "experts_other": "{{count}} experts",
+    "title": "Assurance: {{invoice}}"
+  }
 }

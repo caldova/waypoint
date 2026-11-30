@@ -25,7 +25,8 @@
     "readyToRun_one": "{{count}} lista para ejecutar",
     "readyToRun_many": "{{count}} listas para ejecutar",
     "readyToRun_other": "{{count}} listas para ejecutar",
-    "line": "{{facts}}. Las aprobaciones humanas y las citas permanecen vinculadas a cada recomendación."
+    "line": "{{facts}}. Las aprobaciones humanas y las citas permanecen vinculadas a cada recomendación.",
+    "separator": " · "
   },
   "list": {
     "label": "Facturas",
@@ -251,7 +252,8 @@
     "invoiceRecords": "Registros de la factura",
     "recordsScope": "Registros vinculados al hallazgo",
     "openRecord": "Abrir registro",
-    "none": "Sin evidencia"
+    "none": "Sin evidencia",
+    "linkPath": "{{label}} ({{path}})"
   },
   "copy": {
     "copied": "Copiado",
@@ -292,7 +294,8 @@
     "agentProposed": "<label>Propuesta del agente: </label>{{actions}}.",
     "openPdf": "Abrir el PDF de la factura",
     "noSend": "Caldova registra el caso. No envía correos ni publica aprobaciones desde este panel.",
-    "reviewerNotes": "Notas del revisor ({{count}})"
+    "reviewerNotes": "Notas del revisor ({{count}})",
+    "actionSeparator": ", "
   },
   "notRun": {
     "activeTitle": "Los agentes están trabajando en esta factura",
@@ -315,7 +318,8 @@
     "loadingLines": "Cargando las partidas de la factura…",
     "noLines": "No se importaron partidas de la factura.",
     "oneLake": "Los documentos provienen de Microsoft OneLake",
-    "trail": "Trazabilidad de la decisión"
+    "trail": "Trazabilidad de la decisión",
+    "originalText": "Las descripciones de las líneas se muestran tal como aparecen en la factura."
   },
   "trail": {
     "assurance": {

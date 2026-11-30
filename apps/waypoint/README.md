@@ -108,7 +108,10 @@ npm run build
 The web UI ships in English (`en`), Latin American Spanish (`es`), and
 Traditional Chinese for Taiwan (`zh-TW`), using
 [i18next](https://www.i18next.com/) and `react-i18next`. Only the UI is
-translated. Agent findings, corpus data, and API messages stay in English.
+translated. Agent findings, corpus data, and API messages stay in English,
+except that run titles and summary lines are rebuilt from run data
+(`web/app/i18n/runText.ts`) and known category, scenario, action, evidence-type
+and classification ids get translated labels.
 
 - **Strings** live in `web/app/i18n/locales/<locale>/<namespace>.json`, with one
   namespace per page plus `common` for the shell and shared labels. English is
@@ -127,11 +130,17 @@ translated. Agent findings, corpus data, and API messages stay in English.
   English. `/auth/msal/callback` is never prefixed.
 - **Formatting:** use `useFormat()` from `web/app/i18n/format.ts` for currency,
   numbers, percentages, and dates. Don't call `toLocaleString()` or hardcode `$`.
-  Decision, run-status, and action labels come from `useLabels()` in
+  `zh-TW` always shows `2026/11/05 06:50` (24-hour, no seconds) and drops the
+  cents from whole amounts (`US$111,000`); pass `unitPrice: true` to keep them.
+  Decision, run-status, action, and category labels come from `useLabels()` in
   `web/app/i18n/labels.ts`.
+- **Chinese layout:** `ch`-based widths wrap Chinese at half the intended
+  measure; add `cjk:max-w-[40em]` next to them.
 - **Keep in English:** product, plane, and agent names (Caldova, Waypoint,
   Foundry, FoundryIQ, WorkIQ, WebIQ, FabricIQ, Microsoft 365, Teams, Copilot,
-  OneLake, Assurance Orchestrator, and so on) and acronyms such as MSA and RFT.
+  OneLake, Assurance Orchestrator, Contract Policy Expert, and so on) and
+  acronyms such as MSA and RFT. In `zh-TW`, "agent", Token, Prompt, Schema,
+  and pipeline also stay in English, per the Taiwan reviewer's glossary.
 
 To add a string, add the key to the English file and to every other locale,
 then use `t("key")` from `useTranslation("<namespace>")`. Use `{{name}}`
