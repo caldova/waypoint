@@ -10,7 +10,7 @@
     "overview": "總覽",
     "invoices": "發票",
     "activity": "活動",
-    "agent": "代理程式詳細資料",
+    "agent": "Agent 執行紀錄",
     "quality": "品質"
   },
   "userMenu": {
@@ -33,19 +33,19 @@
     },
     "activity": {
       "title": "活動 - Caldova",
-      "description": "即時檢視進行中與待處理的代理程式執行及其進度"
+      "description": "即時檢視進行中與待處理的 agent 執行及其進度"
     },
     "agent": {
-      "title": "執行紀錄 - Caldova",
-      "description": "彙整的代理程式工作：每張發票的執行、IQ 使用情形，以及每次執行找到的證據"
+      "title": "Agent 執行紀錄 - Caldova",
+      "description": "彙整的 agent 工作：每張發票的執行、IQ 使用情形，以及每次執行找到的證據"
     },
     "invoices": {
       "title": "發票 - Caldova",
-      "description": "Caldova 發票決策與代理程式脈絡"
+      "description": "Caldova 發票決策與 agent 判斷依據"
     },
     "quality": {
       "title": "品質與最佳化 - Caldova",
-      "description": "Caldova 代理程式的品質譜系、就緒狀態，以及受管控的 GitHub 作業"
+      "description": "Caldova agent 的品質譜系（lineage）、就緒狀態，以及受控的 GitHub 作業"
     }
   },
   "error": {
@@ -75,9 +75,26 @@
   },
   "action": {
     "recommend_recover": "建議追回",
-    "draft_supplier_dispute": "草擬供應商爭議",
+    "draft_supplier_dispute": "草擬供應商爭議函",
     "request_legal_escalation": "申請呈報法務",
-    "request_quality_review": "申請品質審查"
+    "request_quality_review": "申請品質審查",
+    "withhold_disputed_amount": "暫扣爭議金額",
+    "approve_payment": "核准付款",
+    "approve_invoice": "核准發票",
+    "escalate_legal_ip_review": "呈報法務與 IP 審查",
+    "escalate_quality_release_review": "呈報品質放行審查",
+    "escalate_quality_deviation": "呈報品質偏差",
+    "escalate_human_review": "呈報人工審查",
+    "escalate_high_severity_duplicate_invoice": "呈報高嚴重度重複發票",
+    "pay_undisputed_amount_if_other_controls_pass": "其他控制通過後支付無爭議金額",
+    "request_approved_scope_change_acceptance_and_supporting_records": "要求提供已核准的範圍變更、驗收與佐證紀錄",
+    "request_supplier_backup_or_credit": "要求供應商提供佐證或折讓",
+    "request_supplier_credit_or_backup": "要求供應商提供折讓或佐證",
+    "close_assurance_case": "稽核案件結案",
+    "close_no_recovery": "結案，無需追回",
+    "record_no_recovery": "記錄無需追回",
+    "retain_evidence_gaps_for_audit": "保留證據缺口供稽核",
+    "retain_evidence_trail": "保留證據軌跡"
   },
   "planeScope": {
     "foundryiq": "合約條款與財務政策",
@@ -90,7 +107,74 @@
   },
   "score": {
     "confidence": "信賴度 {{value}}%",
-    "evidenceScore": "證據分數 {{value}}%"
+    "evidenceScore": "信賴度 {{value}}%"
   },
-  "unknown": "未知"
+  "unknown": "未知",
+  "category": {
+    "api_handling": "原料藥（API）處理",
+    "approved_quality_work": "已核准品質作業",
+    "approved_surge_work": "已核准增產作業",
+    "batch_reconciliation": "批次紀錄對帳",
+    "duplicate_invoice": "重複發票",
+    "duplicate_qa_charge": "重複品保（QA）費用",
+    "ip_sensitive_tooling": "涉及 IP 的治具設定",
+    "matched_cleaning": "清潔費（比對相符）",
+    "matched_conversion": "加工費（比對相符）",
+    "matched_production": "生產費（比對相符）",
+    "overtime_premium": "加班加成費",
+    "packaging_changeover": "包裝線換線",
+    "quality_deviation": "品質偏差",
+    "quality_hold": "品質暫停放行",
+    "rate_card_minimum": "費率表最低收費",
+    "storage_condition": "儲存條件",
+    "tech_transfer": "技術移轉",
+    "unmatched_invoice": "無法比對的發票"
+  },
+  "scenario": {
+    "api-handling": "原料藥（API）處理",
+    "approved-surge": "已核准增產",
+    "duplicate-submission": "重複提交",
+    "ip-sensitive-work": "涉及 IP 的作業",
+    "matched-production": "生產（比對相符）",
+    "quality-release": "品質放行",
+    "storage-condition": "儲存條件",
+    "surge-capacity": "增產產能",
+    "unmatched-invoice": "無法比對的發票"
+  },
+  "evidenceType": {
+    "batch_plan": "批次計畫",
+    "batch_profile": "批次規格",
+    "batch_record": "批次紀錄",
+    "capacity_agreement": "產能合約",
+    "contract": "合約",
+    "deviation_log": "偏差日誌",
+    "deviation_record": "偏差紀錄",
+    "email": "電子郵件",
+    "invoice_pdf": "發票 PDF",
+    "production_plan": "生產計畫",
+    "production_schedule": "生產排程",
+    "purchase_order": "採購單",
+    "qa_hold_log": "品保暫停放行紀錄",
+    "qa_protocol": "品保計畫書",
+    "qa_release_log": "品保放行紀錄",
+    "supplier_submission": "供應商提交資料"
+  },
+  "draftType": {
+    "supplier_dispute": "供應商爭議函",
+    "approval_summary": "核准摘要",
+    "escalation_packet": "呈報資料包"
+  },
+  "classification": {
+    "standard": "一般",
+    "confidential": "機密",
+    "ip_sensitive": "涉及 IP",
+    "supporting": "佐證",
+    "context": "背景"
+  },
+  "runSummary": {
+    "line": "{{decision}} {{invoice}}：風險金額 {{amount}}，共 {{findings}}，諮詢 {{experts}}。",
+    "findings_other": "{{count}} 項發現事項",
+    "experts_other": "{{count}} 個專家 agent",
+    "title": "稽核：{{invoice}}"
+  }
 }

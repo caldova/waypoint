@@ -1,9 +1,10 @@
 {
   "header": {
     "title": "Ejecuciones activas y pendientes",
-    "description": "Ejecuciones en vivo abiertas por el proceso de aseguramiento, que se actualizan automáticamente. Abre una ejecución para revisar la distribución completa entre expertos en Detalles del agente.",
+    "description": "Ejecuciones en vivo abiertas por el proceso de aseguramiento, que se actualizan automáticamente. Abre una ejecución para revisar la distribución completa entre expertos en Ejecuciones de agentes.",
     "updatedAgo": "Actualizado hace {{duration}}",
-    "refresh": "Actualizar"
+    "refresh": "Actualizar",
+    "updatedJustNow": "Actualizado hace un momento"
   },
   "focus": {
     "reused": "Se reutilizó la ejecución de aseguramiento activa de la factura {{invoice}}; no se inició una ejecución duplicada en Foundry.",
@@ -20,10 +21,10 @@
     "loading": "Cargando…",
     "noActive": "No hay ejecuciones en curso en este momento.",
     "startFromQueue": "Las ejecuciones se inician desde la <invoiceLink>cola de facturas</invoiceLink>.",
-    "reviewCompleted_one": "<button>Revisa {{count}} ejecución completada recientemente</button>.",
-    "reviewCompleted_many": "<button>Revisa las {{count}} ejecuciones completadas recientemente</button>.",
-    "reviewCompleted_other": "<button>Revisa las {{count}} ejecuciones completadas recientemente</button>.",
-    "noPending": "No hay nada en cola."
+    "noPending": "No hay nada en cola.",
+    "startOrReview_one": "Las ejecuciones se inician desde la <invoiceLink>cola de facturas</invoiceLink>, o <button>revisa {{count}} ejecución completada recientemente</button>.",
+    "startOrReview_many": "Las ejecuciones se inician desde la <invoiceLink>cola de facturas</invoiceLink>, o <button>revisa las {{count}} ejecuciones completadas recientemente</button>.",
+    "startOrReview_other": "Las ejecuciones se inician desde la <invoiceLink>cola de facturas</invoiceLink>, o <button>revisa las {{count}} ejecuciones completadas recientemente</button>."
   },
   "run": {
     "invoice": "Factura {{invoice}}",

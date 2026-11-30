@@ -48,7 +48,7 @@ export default function Home() {
               >
                 {t("hero.heading")}
               </h1>
-              <p className="mt-3 max-w-[65ch] text-base leading-7 text-slate-600">
+              <p className="mt-3 max-w-[65ch] text-base leading-7 text-slate-600 cjk:max-w-[40em]">
                 {t("hero.body")}
               </p>
 

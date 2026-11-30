@@ -31,7 +31,7 @@
   "hero": {
     "schemaVersion": "Schema v{{version}}",
     "title": "Quality & optimization",
-    "description": "Follow one controlled loop: generate invoice evidence, inspect its trace, measure the agent, improve it, and require approval before release. GitHub Actions and Foundry own the work; this browser only explains the path and links to it.",
+    "description": "Follow one controlled loop: generate invoice evidence, inspect its trace, measure the agent, improve it, and require approval before release. GitHub Actions and Foundry own the work; this page only explains the path and links to it.",
     "openWorkflow": "Open agent quality workflow",
     "openFoundry": "Open Foundry project"
   },
@@ -94,13 +94,54 @@
     "workflowOption": "Workflow option: {{id}}",
     "viewPrerequisites": "View prerequisites",
     "openInActionsAriaLabel": "Open {{operation}} in GitHub Actions",
-    "openInActions": "Open in GitHub Actions"
+    "openInActions": "Open in GitHub Actions",
+    "purpose": {
+      "invoice-run": "Generate a governed assurance run for one invoice.",
+      "trace-export": "Export sanitized trace metadata for a completed or active run.",
+      "eval-run": "Start a reviewed evaluation and capture its Foundry run identity.",
+      "quality-status": "Check datasets, grader, lineage, and readiness before improvement work.",
+      "optimizer-start": "Start a bounded candidate search without applying or deploying a result.",
+      "rft-prepare": "Validate the reviewed RFT package against accepted optimizer lineage.",
+      "rft-submit": "Submit live training only after review, spend acknowledgement, and an approved command."
+    },
+    "prerequisite": {
+      "deployedOrchestrator": "Deployed assurance-orchestrator",
+      "foundryEndpoint": "Foundry project endpoint",
+      "azureOidc": "Azure OIDC repository variables",
+      "traceId": "Trace ID",
+      "logAnalyticsWorkspace": "Log Analytics workspace customer ID",
+      "reviewedEvalConfig": "Reviewed eval config",
+      "evaluatorDeployment": "Existing evaluator model deployment",
+      "caliberDatasets": "Committed Caliber datasets and grader",
+      "optimizerReadyAgent": "Optimizer-ready hosted agent",
+      "evalAndOptimizationDeployments": "Existing eval and optimization model deployments",
+      "reviewedDatasets": "Reviewed train and validation datasets",
+      "reviewedGrader": "Reviewed Python grader",
+      "acceptedLineage": "Accepted optimizer lineage",
+      "environmentApproval": "quality-rft-submit environment approval",
+      "spendConfirmation": "Explicit live-spend confirmation",
+      "submissionCommand": "First-class committed submission command"
+    }
   },
   "evidence": {
     "title": "Evidence freshness & source",
     "reviewed": "Reviewed {{date}}",
     "source": "Source",
-    "staleAfter": "Stale after {{date}}"
+    "staleAfter": "Stale after {{date}}",
+    "checks": {
+      "workflowContract": {
+        "name": "Operations workflow contract",
+        "detail": "Manual dispatch, OIDC, bounded operations, protected RFT gate, and sanitized artifacts are represented by the committed workflow."
+      },
+      "lineage": {
+        "name": "Optimizer and RFT lineage",
+        "detail": "Identifiers and aggregate outcomes are preserved from reviewed commit-safe quality evidence."
+      },
+      "liveStatus": {
+        "name": "Live Foundry job status",
+        "detail": "This static manifest does not query Foundry. Open the workflow run or Foundry project for current status."
+      }
+    }
   },
   "evidenceState": {
     "current": {

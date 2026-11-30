@@ -21,7 +21,8 @@
     "pending_other": "{{count}} pending",
     "readyToRun_one": "{{count}} ready to run",
     "readyToRun_other": "{{count}} ready to run",
-    "line": "{{facts}}. Human approvals and citations stay attached to every recommendation."
+    "line": "{{facts}}. Human approvals and citations stay attached to every recommendation.",
+    "separator": " · "
   },
   "list": {
     "label": "Invoices",
@@ -234,7 +235,8 @@
     "invoiceRecords": "Invoice records",
     "recordsScope": "Records attached to the finding",
     "openRecord": "Open record",
-    "none": "No evidence"
+    "none": "No evidence",
+    "linkPath": "{{label}} ({{path}})"
   },
   "copy": {
     "copied": "Copied",
@@ -275,7 +277,8 @@
     "agentProposed": "<label>Agent proposed: </label>{{actions}}.",
     "openPdf": "Open invoice PDF",
     "noSend": "Caldova records the case. It doesn't send email or post approvals from this panel.",
-    "reviewerNotes": "Reviewer notes ({{count}})"
+    "reviewerNotes": "Reviewer notes ({{count}})",
+    "actionSeparator": ", "
   },
   "notRun": {
     "activeTitle": "Agents are working on this invoice",
@@ -297,7 +300,8 @@
     "loadingLines": "Loading invoice lines…",
     "noLines": "No invoice lines were imported.",
     "oneLake": "Documents come from Microsoft OneLake",
-    "trail": "Decision trail"
+    "trail": "Decision trail",
+    "originalText": "Line descriptions are shown as written on the invoice."
   },
   "trail": {
     "assurance": {
