@@ -18,6 +18,7 @@ snapshot of the live data. There's no backend: no sign-in, no Foundry, no API.
 | Rendering | Every page is prerendered in English, Spanish (`/es/`), and Traditional Chinese for Taiwan (`/zh-TW/`); `404.html` covers other paths |
 | Sign-in | Starts signed in as "Caldova Analyst". Sign out / Sign in just toggle locally |
 | Data | `lib/staticApi.ts` answers `/api/*` from `static-data/snapshot.json` |
+| Agent text in Chinese | On `/zh-TW/` pages, agent-written text (reasoning, evidence summaries and claims, reviewer notes) comes from `static-data/snapshot.zh-TW.json`. Contract and policy quotes, supplier letters, invoice lines, ids and numbers stay in English. Any string not in the file shows in English |
 | Dates | Shifted forward by whole days so the newest run is always recent |
 | Run assurance | Single and batch runs are simulated: the run shows up in Activity, experts report one by one, and after ~30s it completes with that invoice's latest real result |
 | Telemetry | Off |
@@ -48,6 +49,10 @@ The snapshot comes from the live API as a signed-in user.
    `WAYPOINT_SCRUB_FILE` at a copy outside the repo. **The repo is public**, so
    check `git diff` before pushing.
 4. Commit `static-data/` and push to `snapshot/clone`.
+5. A new capture brings new agent text, which shows in English on `/zh-TW/`
+   until it is added to `static-data/snapshot.zh-TW.json` (English string →
+   Taiwan Chinese). Have a native speaker review new translations before a
+   Taipei event.
 
 `WAYPOINT_API_KEY` (reader `x-api-key`) also works if the API has key auth enabled.
 

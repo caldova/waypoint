@@ -17,6 +17,7 @@ import {
 } from "../../lib/lineDiff";
 import review from "../data/optimizerReview.json";
 import { useFormat } from "../i18n/format";
+import { KeepIds } from "./KeepIds";
 
 interface ToolSpec {
   type?: string;
@@ -65,16 +66,18 @@ export function OptimizerPanel() {
     >
       <header className="border-b border-slate-100 p-5 lg:p-6">
         <h2 id={titleId} className="text-xl font-semibold tracking-tight text-slate-950">
-          {t("optimizerReview.title", { model: job.evalModel })}
+          <KeepIds text={t("optimizerReview.title", { model: job.evalModel })} />
         </h2>
         <p className="mt-2 max-w-[80ch] text-sm leading-6 text-slate-600">
-          {t("optimizerReview.intro", {
-            agent: job.agentName,
-            version: job.agentVersion,
-            optimizationModel: job.optimizationModel,
-            evalModel: job.evalModel,
-            candidate: candidate.name,
-          })}
+          <KeepIds
+            text={t("optimizerReview.intro", {
+              agent: job.agentName,
+              version: job.agentVersion,
+              optimizationModel: job.optimizationModel,
+              evalModel: job.evalModel,
+              candidate: candidate.name,
+            })}
+          />
         </p>
         <p className="mt-2 break-words font-mono text-xs text-slate-500">
           {t("optimizerReview.setup", {
@@ -273,7 +276,11 @@ function Leaderboard() {
                 <tr key={entry.candidate_id} className={isWinner ? "bg-emerald-50" : undefined}>
                   <td className="px-3 py-2 font-mono tabular-nums text-slate-700 sm:px-4">{index + 1}</td>
                   <td className="px-3 py-2 sm:px-4">
-                    <p className="font-semibold text-slate-950">{entry.name}</p>
+                    <p className="font-semibold text-slate-950">
+                      {isBaseline && entry.name === "baseline"
+                        ? t("optimizerReview.leaderboard.baseline")
+                        : entry.name}
+                    </p>
                     <p className="truncate font-mono text-xs text-slate-500" title={entry.candidate_id}>
                       {entry.candidate_id}
                     </p>
@@ -281,7 +288,7 @@ function Leaderboard() {
                   <td className="px-3 py-2 sm:px-4">
                     <div className="flex items-center gap-3">
                       <span className="w-14 shrink-0 font-mono tabular-nums text-slate-900">
-                        {entry.avg_score.toFixed(4)}
+                        {score3(entry.avg_score)}
                       </span>
                       <span className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
                         <span

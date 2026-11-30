@@ -348,7 +348,7 @@
     },
     "swap": {
       "ariaLabel": "Agente y modelo",
-      "agentName": "Experto en contratos y políticas",
+      "agentName": "Contract Policy Expert",
       "optimizedLabel": "Recursos optimizados",
       "optimizedDetail": "Instrucciones y contrato de la herramienta de recuperación de {{candidate}}, de {{job}}.",
       "tunedLabel": "Mismos recursos + modelo ajustado",

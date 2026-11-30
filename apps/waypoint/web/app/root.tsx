@@ -21,7 +21,7 @@ import type { HeadersFunction, LinksFunction } from "react-router";
 import { useTranslation } from "react-i18next";
 import { AuthProvider } from "./components/AuthProvider";
 import { LocaleProvider, useLocale } from "./i18n/LocaleProvider";
-import { withBase } from "../lib/staticMode";
+import { STATIC_MODE, withBase } from "../lib/staticMode";
 import type { loader } from "./root.loader";
 
 import "./app.css";
@@ -78,6 +78,7 @@ function Document({ children }: { children: React.ReactNode }) {
 export default function App() {
   const { otelConfig, msalConfig, env, qualityOperations, buildVersion } =
     useLoaderData<typeof loader>();
+  const { locale } = useLocale();
 
   // Initialize telemetry on mount
   useEffect(() => {
@@ -109,7 +110,9 @@ export default function App() {
 
   return (
     <AuthProvider localMode={env.localMode} msalConfig={msalConfig}>
-      <Outlet context={{ env, qualityOperations, buildVersion }} />
+      {/* The static clone's API answers in the page's language, so a language
+          switch remounts the page to fetch its data again. */}
+      <Outlet key={STATIC_MODE ? locale : undefined} context={{ env, qualityOperations, buildVersion }} />
     </AuthProvider>
   );
 }

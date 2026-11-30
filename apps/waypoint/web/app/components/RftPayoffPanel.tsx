@@ -20,6 +20,7 @@ import {
   type PayoffStageId,
 } from "../data/rftPayoff";
 import { useFormat, type Formatters } from "../i18n/format";
+import { KeepIds } from "./KeepIds";
 
 const STAGE_STYLES: Record<PayoffStageId, { bar: string }> = {
   baseline: { bar: "bg-amber-500" },
@@ -71,8 +72,8 @@ function shortId(id: string, keep = 9): string {
   return id.length > keep + 1 ? `${id.slice(0, keep)}…` : id;
 }
 
-function money(fmt: Formatters, value: number): string {
-  return fmt.currency(value, "USD", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function money(fmt: Formatters, value: number, unitPrice = false): string {
+  return fmt.currency(value, "USD", { minimumFractionDigits: 2, maximumFractionDigits: 2, unitPrice });
 }
 
 function stageById(id: PayoffStageId): PayoffStage {
@@ -89,7 +90,7 @@ export function RftPayoffPanel() {
     >
       <header className="border-b border-slate-100 p-5 lg:p-6">
         <h2 id={titleId} className="text-xl font-semibold tracking-tight text-slate-950">
-          {t("rftPayoff.title")}
+          <KeepIds text={t("rftPayoff.title")} />
         </h2>
         <p className="mt-2 max-w-[80ch] text-sm leading-6 text-slate-600">
           {t("rftPayoff.intro", {
@@ -178,7 +179,9 @@ function StageCard({ stage }: { stage: PayoffStage }) {
         ))}
       </div>
       <p className="mt-3 flex-1 text-xs leading-5 text-slate-600">
-        {t(`rftPayoff.stages.${stage.id}.detail`, { candidate: RFT_PAYOFF.optimizer.candidate })}
+        <KeepIds
+          text={t(`rftPayoff.stages.${stage.id}.detail`, { candidate: RFT_PAYOFF.optimizer.candidate })}
+        />
       </p>
       <div className="mt-3 space-y-0.5 border-t border-slate-100 pt-2 font-mono text-xs text-slate-600">
         <p className="truncate" title={stage.model}>
@@ -402,7 +405,7 @@ function CostCard({
         </div>
         <p className="text-xs text-slate-600 sm:text-right">
           {t("rftPayoff.cost.perUnit", {
-            amount: money(fmt, perUnit),
+            amount: money(fmt, perUnit, true),
             unit: fmt.number(cost.unitSize),
           })}
         </p>
@@ -619,7 +622,9 @@ function ComparisonTable() {
                     </td>
                   ),
                 )}
-                <td className="px-4 py-3 text-slate-600">{row.takeaway}</td>
+                <td className="px-4 py-3 text-slate-600">
+                  <KeepIds text={row.takeaway} />
+                </td>
               </tr>
             ))}
           </tbody>

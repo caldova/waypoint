@@ -6,6 +6,12 @@
  * requests the pages make. Timestamps are moved forward so the activity always
  * looks recent, and "Run assurance" plays back a simulated run that finishes
  * with the invoice's existing result.
+ *
+ * On `/zh-TW/` pages, agent-written text (reasoning, evidence summaries and
+ * claims, reviewer notes) is swapped for the reviewed translations in
+ * `static-data/snapshot.zh-TW.json`. Contract and policy quotations, supplier
+ * letters, ids and numbers stay as recorded. A string without a translation
+ * shows in English.
  */
 
 import { withBase } from "./staticMode";
@@ -71,6 +77,19 @@ const ISO_DATETIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2
 
 let snapshotPromise: Promise<StaticSnapshot> | null = null;
 
+/** Locales with a translation file for the snapshot's agent-written text. */
+const TRANSLATED_LOCALES = ["zh-TW"] as const;
+type TranslatedLocale = (typeof TRANSLATED_LOCALES)[number];
+
+interface StaticTranslations {
+  schema_version: number;
+  locale: string;
+  /** English snapshot string -> translation. */
+  strings: Record<string, string>;
+}
+
+const translationPromises = new Map<TranslatedLocale, Promise<Record<string, string> | null>>();
+
 export async function staticFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   const request = input instanceof Request ? input : null;
   const url = new URL(request ? request.url : String(input), window.location.origin);
@@ -109,10 +128,10 @@ async function handleGet(snapshot: StaticSnapshot, path: string, params: URLSear
   if (path === "/api/runs") {
     const caseId = params.get("case_id");
     const runs = allRuns(snapshot).filter((run) => !caseId || run.case_id === caseId);
-    return json(runs);
+    return json(await translated(runs));
   }
   if (path === "/api/invoice-decisions") {
-    return json(invoiceDecisions(snapshot));
+    return json(await translated(invoiceDecisions(snapshot)));
   }
   const pdf = /^\/api\/invoices\/([^/]+)\/pdf$/.exec(path);
   if (pdf) {
@@ -127,7 +146,52 @@ async function handleGet(snapshot: StaticSnapshot, path: string, params: URLSear
   if (body === undefined) {
     return json({ detail: "Not Found" }, 404, "Not Found");
   }
-  return json(body);
+  return json(await translated(body));
+}
+
+// ---------------------------------------------------------------------------
+// Translated agent text
+// ---------------------------------------------------------------------------
+
+/** The page's language, from its URL (`/zh-TW/...`), when it has a translation file. */
+function translationLocale(): TranslatedLocale | null {
+  const [, first = ""] = stripBase(window.location.pathname).split("/");
+  return TRANSLATED_LOCALES.find((locale) => locale.toLowerCase() === first.toLowerCase()) ?? null;
+}
+
+function loadTranslations(locale: TranslatedLocale): Promise<Record<string, string> | null> {
+  let promise = translationPromises.get(locale);
+  if (!promise) {
+    promise = fetch(withBase(`/static-data/snapshot.${locale}.json`))
+      .then(async (response) => (response.ok ? ((await response.json()) as StaticTranslations).strings : null))
+      // Missing or broken translations fall back to the recorded English.
+      .catch(() => null);
+    translationPromises.set(locale, promise);
+  }
+  return promise;
+}
+
+async function translated<T>(body: T): Promise<T> {
+  const locale = translationLocale();
+  const strings = locale ? await loadTranslations(locale) : null;
+  return strings ? (translateStrings(body, strings) as T) : body;
+}
+
+function translateStrings(value: unknown, strings: Record<string, string>): unknown {
+  if (typeof value === "string") {
+    return Object.prototype.hasOwnProperty.call(strings, value) ? strings[value] : value;
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => translateStrings(item, strings));
+  }
+  if (value && typeof value === "object") {
+    const result: JsonObject = {};
+    for (const [key, item] of Object.entries(value)) {
+      result[key] = translateStrings(item, strings);
+    }
+    return result;
+  }
+  return value;
 }
 
 /** Same normalization the snapshot script uses for its keys. */

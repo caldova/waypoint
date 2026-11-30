@@ -346,7 +346,7 @@
     },
     "swap": {
       "ariaLabel": "Agent and model",
-      "agentName": "Contract-policy expert",
+      "agentName": "Contract Policy Expert",
       "optimizedLabel": "Optimized assets",
       "optimizedDetail": "{{candidate}} instructions and retrieval-tool contract from {{job}}.",
       "tunedLabel": "Same assets + tuned model",
