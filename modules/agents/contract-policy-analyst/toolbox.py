@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import uuid
 from collections.abc import Sequence
 from typing import Any
@@ -17,6 +18,10 @@ from castia.inference.tools import Tool
 from opentelemetry import trace
 
 _KB_TOOL_NAME = "contracts-kb-mcp___knowledge_base_retrieve"
+_KB_TOOL_SUFFIX = "___knowledge_base_retrieve"
+# Isolated test toolboxes federate the KB under their own connection name; the
+# model-facing name stays _KB_TOOL_NAME so prompts and trained models are unchanged.
+_UPSTREAM_TOOL_ENV = "CPA_TOOLBOX_UPSTREAM_TOOL"
 # Telemetry label for the execute_tool span's gen_ai.tool.type. Castia 0.10 has
 # no Tool.kind, so the impl stamps it onto the active execute_tool span.
 FOUNDRY_IQ = "foundry_iq"
@@ -60,6 +65,7 @@ def foundryiq_runtime_tools(
     """
     if not resolve_toolbox_endpoint():
         return []
+    upstream_tool_name()  # fail the request, not the tool call, on a bad override
 
     optimized = _optimized_function(tool_definitions)
     if tool_definitions:
@@ -87,6 +93,14 @@ def validate_tool_definitions(tool_definitions: Sequence[dict[str, Any]]) -> Non
         raise ValueError("Candidate changed the FoundryIQ query schema, not just its description.")
     if set(function) - {"name", "description", "parameters"}:
         raise ValueError("Candidate contains unsupported function fields.")
+
+
+def upstream_tool_name() -> str:
+    name = os.getenv(_UPSTREAM_TOOL_ENV, "").strip() or _KB_TOOL_NAME
+    prefix = name.removesuffix(_KB_TOOL_SUFFIX)
+    if not name.endswith(_KB_TOOL_SUFFIX) or not prefix or "___" in prefix:
+        raise ValueError(f"{_UPSTREAM_TOOL_ENV} must be '<connection>{_KB_TOOL_SUFFIX}'.")
+    return name
 
 
 def _optimized_function(tool_definitions: Sequence[dict[str, Any]]) -> dict[str, Any]:
@@ -145,7 +159,7 @@ async def _call_foundryiq_toolbox(activity: Any, **kwargs: Any) -> dict[str, Any
         "id": str(uuid.uuid4()),
         "method": "tools/call",
         "params": {
-            "name": _KB_TOOL_NAME,
+            "name": upstream_tool_name(),
             "arguments": {"query_variants": [cleaned[:400]]},
         },
     }

@@ -300,6 +300,19 @@ def test_dispatches_real_tool_name_and_query_variants(monkeypatch):
         "arguments": {"query_variants": ["Supplier clause"]},
     }
 
+    monkeypatch.setenv("CPA_TOOLBOX_UPSTREAM_TOOL", "cpa-ftv2-kb-mcp___knowledge_base_retrieve")
+    asyncio.run(toolbox._call_foundryiq_toolbox(None, query="Supplier clause"))
+    assert requests[1][1]["json"]["params"]["name"] == "cpa-ftv2-kb-mcp___knowledge_base_retrieve"
+    assert toolbox.foundryiq_runtime_tools(baseline())[0].name == "contracts-kb-mcp___knowledge_base_retrieve"
+
+
+@pytest.mark.parametrize("value", ["knowledge_base_retrieve", "x___other_tool", "a___b___knowledge_base_retrieve"])
+def test_rejects_malformed_upstream_tool_override(monkeypatch, value):
+    monkeypatch.setattr(toolbox, "resolve_toolbox_endpoint", lambda: "https://example.invalid/mcp")
+    monkeypatch.setenv("CPA_TOOLBOX_UPSTREAM_TOOL", value)
+    with pytest.raises(ValueError, match="CPA_TOOLBOX_UPSTREAM_TOOL"):
+        toolbox.foundryiq_runtime_tools(baseline())
+
 
 def test_canary_hash_ignores_generated_summary_and_request_ids():
     from scripts.retrieval_canary import reference_fingerprint

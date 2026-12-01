@@ -8,6 +8,10 @@ param(
 $ErrorActionPreference = 'Stop'
 $agent = 'contract-policy-analyst'
 $root = Split-Path $PSScriptRoot -Parent
+$evals = Join-Path (Split-Path (Split-Path $root -Parent) -Parent) 'evals'
+$profile = uv run --no-sync --directory $evals python -c "from caliber.caldova_auth import assert_profile_tenant,configure_process; assert_profile_tenant(); print(configure_process())"
+if ($LASTEXITCODE) { throw 'Pinned Caldova authentication is unavailable; no login was attempted.' }
+$env:AZURE_CONFIG_DIR = "$profile".Trim()
 $localDir = if ($Release -eq 'baseline') { '' } else { "releases/$Release" }
 $releaseDir = if ($localDir) { Join-Path $root "releases\$Release" } else { Join-Path $root '.agent_configs' }
 $configDir = Join-Path $releaseDir 'baseline'
@@ -25,7 +29,7 @@ try {
     $env:AZURE_DEV_USER_AGENT = 'microsoft_foundry_skill'
     $endpoint = (azd env get-value FOUNDRY_PROJECT_ENDPOINT -e $Environment).Trim()
     if ($LASTEXITCODE) { throw 'Cannot resolve deployment environment.' }
-    $token = az account get-access-token --resource https://ai.azure.com --query accessToken -o tsv
+    $token = uv run --no-sync --directory $evals python -c "from caliber.caldova_auth import token; print(token('https://ai.azure.com/.default'))"
     if ($LASTEXITCODE) { throw 'Existing Azure authentication is unavailable; no login was attempted.' }
     $headers = @{ Authorization = "Bearer $token" }
     $versionsUrl = "$endpoint/agents/$agent/versions?api-version=v1&limit=1"

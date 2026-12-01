@@ -62,7 +62,30 @@ instructions and tool definitions remain unchanged. HTTP request instructions,
 tools, and capture metadata do not override the startup configuration. Castia
 0.19.0 has no candidate channel in its request context.
 
+### Caldova CLI profile for the MAI-2 finish line
+
+The RFT poller, `mai2_eval.py`, `final_test.py`, fa1 `sanity.py`, and
+`scripts\deploy_version.ps1` use `caliber.caldova_auth` from `modules\evals`.
+It sets `AZURE_CONFIG_DIR` to `$HOME\.azure-caldova` for the process and its
+children, including freeze, deploy and restore. Set `CALDOVA_AZURE_CONFIG_DIR`
+to override that folder. An inherited `AZURE_CONFIG_DIR` cannot select another
+profile. Tokens still require the Caldova subscription and tenant; azd also
+checks the selected profile's tenant before running.
+
+These commands never change the global `$HOME\.azure` profile. If authentication
+expires, stop and coordinate with Seth. Only he should renew the dedicated profile.
+
+```powershell
+$env:AZURE_CONFIG_DIR = "$HOME\.azure-caldova"
+az login --tenant edef9257-76cc-4e7f-a39c-d909c4122a9e
+```
+
 ### Optimizer flow (azd agents extension 1.2.0)
+
+Direct `azd ai agent optimize` and `python -m castia optimize` invocations do
+not enforce the local final-test-v2 source denylist. Use a guarded repo-local
+CPA intake and keep the held-out test out of optimizer inputs; the registry is
+not a platform-wide access control.
 
 Probe job `opt_b3e66152116048cea11621393d52835e` established the working path:
 
