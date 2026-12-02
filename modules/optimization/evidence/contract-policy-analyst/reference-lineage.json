@@ -1,0 +1,135 @@
+{
+  "agent": "contract-policy-analyst",
+  "description": "Committed, hash-anchored reference lineage for the live contract-policy-analyst Agent Optimizer job and the baseline/optimized/MAI-2 evals shown by the optimizer-diff and rft-cost-quality canvases. Every entry sets reference_only: true.",
+  "schema_version": "1",
+  "snapshots": [
+    {
+      "agent": "contract-policy-analyst",
+      "approvals": [],
+      "created_at": "2026-12-02T22:51:49Z",
+      "environment": "foundry-portal",
+      "hashes": {
+        "dataset": {
+          "available": false,
+          "identifier": "",
+          "label": "dataset",
+          "sha256": null
+        },
+        "grader": {
+          "available": false,
+          "identifier": "",
+          "label": "grader",
+          "sha256": null
+        },
+        "model_deployment": {
+          "available": true,
+          "identifier": "gpt-6-astra",
+          "label": "model_deployment",
+          "sha256": "576a599a64cb3dde05f18ebb3e26e3d5bcbf4b108ff92da24f5229188fa0972a"
+        },
+        "prompt_config": {
+          "available": true,
+          "identifier": "../optimization/extensions/optimizer-diff-canvas/fixtures/opt_53b48f6b21be4374b3ee66c661ae48a2/candidate_3-config.json",
+          "label": "prompt_config",
+          "sha256": "159234e19d78da03fb57992364a101f2c7df82f5f0e41cdc1aaf2c5ddbc24806"
+        },
+        "rubric_eval_config": {
+          "available": false,
+          "identifier": "",
+          "label": "rubric_eval_config",
+          "sha256": null
+        }
+      },
+      "metrics": {
+        "baseline_agent_version": "15",
+        "baseline_avg_score": 0.7838541666666666,
+        "baseline_candidate_id": "cand_opt_53b48f6b21be4374b3ee66c661ae48a2_0000",
+        "candidates_completed": 4,
+        "eval_id": "eval_dcce486c597b47c5917bb45ca7420ee1",
+        "golden_avg_score": 0.9878125,
+        "golden_candidate_id": "cand_opt_53b48f6b21be4374b3ee66c661ae48a2_0003",
+        "golden_candidate_name": "candidate_3",
+        "golden_mutation_strategy": "instructions + tools"
+      },
+      "model": {
+        "base_model": "gpt-6-astra",
+        "deployment": "gpt-6-astra"
+      },
+      "notes": "Live Agent Optimizer job for contract-policy-analyst, fetched read-only from Foundry. Only the sanitized baseline/candidate_3 config and results fixtures under modules/optimization/extensions/optimizer-diff-canvas/fixtures/ are committed; raw payloads stay outside the repo, so this snapshot is reference_only. Agent v20 runs an earlier cleaned prompt (candidate_2-clean-fa1), not candidate_3.",
+      "operation_id": "opt_53b48f6b21be4374b3ee66c661ae48a2",
+      "operation_kind": "agent_optimizer",
+      "reference_only": true,
+      "review_status": "draft",
+      "schema_version": "1",
+      "snapshot_id": "9639d7e98b783b2f51531f611caa22d304a3573ccaa451f654b16626aa88e2f5",
+      "source_commit": "f98794cada07fe036ed67004e7ea8381c0aae870"
+    },
+    {
+      "agent": "contract-policy-analyst",
+      "approvals": [],
+      "created_at": "2026-12-02T22:51:49Z",
+      "environment": "foundry-portal",
+      "hashes": {
+        "dataset": {
+          "available": false,
+          "identifier": "",
+          "label": "dataset",
+          "sha256": null
+        },
+        "grader": {
+          "available": false,
+          "identifier": "",
+          "label": "grader",
+          "sha256": null
+        },
+        "model_deployment": {
+          "available": true,
+          "identifier": "gpt-6-astra",
+          "label": "model_deployment",
+          "sha256": "576a599a64cb3dde05f18ebb3e26e3d5bcbf4b108ff92da24f5229188fa0972a"
+        },
+        "prompt_config": {
+          "available": false,
+          "identifier": "",
+          "label": "prompt_config",
+          "sha256": null
+        },
+        "rubric_eval_config": {
+          "available": false,
+          "identifier": "",
+          "label": "rubric_eval_config",
+          "sha256": null
+        }
+      },
+      "metrics": {
+        "baseline_agent_version": "15",
+        "baseline_eval_id": "eval_e8393105c983411080362f4b735573b0",
+        "baseline_passed": 340,
+        "baseline_total": 500,
+        "mai2_comparison_passed": 98,
+        "mai2_comparison_run_id": "evalrun_aa163ad4cbd046fc90952738eb415fd8",
+        "mai2_comparison_total": 100,
+        "mai2_eval_id": "eval_022f95c469614c93865286a408cadd22",
+        "mai2_passed": 77,
+        "mai2_run_id": "evalrun_d8eced70322a4cf488d558b358d9b573",
+        "mai2_total": 100,
+        "optimized_agent_version": "20",
+        "optimized_eval_id": "eval_c3f29c8d9e0e408db09d5fcfed8ef563",
+        "optimized_passed": 490,
+        "optimized_total": 500
+      },
+      "model": {
+        "base_model": "gpt-6-astra",
+        "deployment": "gpt-6-astra"
+      },
+      "notes": "Hosted-agent evals for contract-policy-analyst v15 (baseline) and v20 (optimized prompt), plus a graded upload of MAI-2 Flash responses with the same prompt. The MAI-2 run does not record which deployment or fine-tuned checkpoint produced its responses. Raw output items stay outside the repo, so this snapshot is reference_only.",
+      "operation_id": "eval_c3f29c8d9e0e408db09d5fcfed8ef563",
+      "operation_kind": "eval",
+      "reference_only": true,
+      "review_status": "draft",
+      "schema_version": "1",
+      "snapshot_id": "85ed2b72fb2ef71e8843822e94aded549ebb46448769c2317abab80ec1e2d0cf",
+      "source_commit": "f98794cada07fe036ed67004e7ea8381c0aae870"
+    }
+  ]
+}

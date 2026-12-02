@@ -217,6 +217,6 @@ version, current eval dataset/evaluator versions, and current candidate model.
 See `../../evals/docs/QUALITY_LINEAGE.md` for the full lineage schema and the
 fail-closed gate commands
 (`caliber lineage snapshot|verify|report`, `caliber gates check`) that
-consume it. The `optimizer-diff` and `rft-cost-quality` canvases load this
-same file and surface a `Lineage: reference-only` badge alongside the numbers
-above without altering them.
+consume it. The `optimizer-diff` and `rft-cost-quality` canvases used to show
+these numbers; they now show the live `contract-policy-analyst` results and
+read `../evidence/contract-policy-analyst/reference-lineage.json` instead.

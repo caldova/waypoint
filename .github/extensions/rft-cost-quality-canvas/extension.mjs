@@ -2,150 +2,110 @@
 // RFT cost and quality comparison canvas with interactive cost slider.
 
 import { createServer } from "node:http";
-import { dirname, join } from "node:path";
+import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { joinSession, createCanvas } from "@github/copilot-sdk/extension";
 import { lineageBadgeHtml, resolveLineageStatus } from "../shared/lineage-evidence.mjs";
 
 const servers = new Map();
 const extensionDir = dirname(fileURLToPath(import.meta.url));
-const agentName = "contract-policy-expert";
-// The MAI RFT serving deployment reuses the accepted candidate_14 optimized
-// assets; the committed fixture config is what we re-hash here.
-const goldenConfigPath = join(
-    extensionDir,
-    "..",
-    "optimizer-diff-canvas",
-    "fixtures",
-    "opt_2fb58fc1723e461d9a1496907d029ac8",
-    "candidate_14-config.json",
-);
+const agentName = "contract-policy-analyst";
 
+// Every value below comes from read-only Foundry GETs of the live runs.
+// Raw eval output items and run payloads stay outside the repo.
 const metrics = {
-    headline: "RFT moves the optimized agent from gpt-6-astra to MAI.",
+    headline: "Optimization took the analyst from 68% to 98%. MAI-2 with the same prompt reached 77%.",
     talkTrack:
-        "The fresh Foundry replay starts from a deliberately mediocre baseline, applies candidate_14, then swaps only the model deployment to the MAI RFT model. Optimized passed 120/120 rows. Tuned MAI also passed 120/120.",
-    baselineFoundryMean: "61.7%",
-    optimizedFoundryMean: "100%",
-    tunedFoundryMean: "100%",
-    baselineAgentVersion: "6",
-    optimizedAgentVersion: "7",
-    tunedAgentVersion: "10",
-    baselineFoundryEvalId: "eval_2d5a13a976c14355aee3317f87e5e171",
-    optimizedFoundryEvalId: "eval_9421539dcd754815b8c5443bca0e971c",
-    tunedFoundryEvalId: "eval_4031396f93ac47418b78477ab712fd7e",
-    baselinePassCounts: "16/24, 15/24, 11/24, 14/24, 18/24",
-    optimizedPassCounts: "24/24, 24/24, 24/24, 24/24, 24/24",
-    tunedPassCounts: "24/24, 24/24, 24/24, 24/24, 24/24",
-    optimizerCandidateScore: 0.8000013333333332,
-    optimizerBaselineScore: 0.455684,
-    optimizerCandidatePassRate: "winner by score",
+        "The baseline agent (v15) passed 340 of 500 graded rows. The optimized agent (v20) passed 490 of 500. MAI-2 Flash with the same optimized prompt passed 77 of 100, against 98 of 100 for v20 on the same rows. Optimization did the heavy lifting; MAI-2 is not at parity yet.",
+    baselineFoundryMean: "68.0%",
+    optimizedFoundryMean: "98.0%",
+    tunedFoundryMean: "77.0%",
+    baselineAgentVersion: "15",
+    optimizedAgentVersion: "20",
+    baselineFoundryEvalId: "eval_e8393105c983411080362f4b735573b0",
+    optimizedFoundryEvalId: "eval_c3f29c8d9e0e408db09d5fcfed8ef563",
+    tunedFoundryEvalId: "eval_022f95c469614c93865286a408cadd22",
+    tunedFoundryRunId: "evalrun_d8eced70322a4cf488d558b358d9b573",
+    tunedComparisonRunId: "evalrun_aa163ad4cbd046fc90952738eb415fd8",
+    baselinePassCounts: "69/100, 69/100, 66/100, 68/100, 68/100",
+    optimizedPassCounts: "98/100, 99/100, 98/100, 98/100, 97/100",
+    tunedPassCounts: "77/100 (one run); v20 on the same rows: 98/100",
+    optimizerBaselineScore: 0.7838541666666666,
+    optimizerCandidateScore: 0.9878125,
     tokenCostBasis:
-        "Estimated cost using published Azure Global Standard token rates: GPT-6 Astra at $10 input / $50 output per 1M tokens and Microsoft Code 1.1 Flash at $0.20 input / $1.20 output per 1M tokens. Foundry hosted-agent eval usage fields reported zero, so token volume uses local o200k_base counts from actual eval input text and final assistant output text across five 24-row runs. This is an estimate before discounts, taxes, cache effects, tools, hosting, and provisioned-capacity charges.",
+        "Token counts are the agent usage Foundry recorded for the hosted-agent eval runs (five 100-row runs per stage, tool calls included), priced at the published Azure Global Standard rate for GPT-6 Astra: $10 input / $50 output per 1M tokens. This is an estimate before cached-input discounts, taxes, tools, hosting, and provisioned-capacity charges. The MAI-2 run graded responses generated outside the eval, so Foundry recorded no generation usage for it and it is left off the estimate.",
     artifactArchiveNote:
-        "Raw eval output-items and run payloads are archived outside the repo; this canvas keeps commit-safe IDs and aggregate counts.",
-    optimizerJob: "opt_2fb58fc1723e461d9a1496907d029ac8",
-    optimizerCandidate: "candidate_14 / cand_opt_2fb58fc1723e461d9a1496907d029ac8_0014",
-    optimizedFoundryRunId: "five sequential native Foundry eval runs",
-    optimizedForgeVersion: "7",
-    rftJob: "ftjob-44f31c01823d4e13a213dddf0d22fb55",
-    rftDeployment: "contract-policy-expert-mai-rft-v2-pt09",
-    fineTunedModel: "mai-code-1.1-flash-2026-08-27.ft-44f31c01823d4e13a213dddf0d22fb55-cpe-v2-pt09",
-    costStatus: "Token estimate",
-    observedRequestCount: 120,
+        "Raw eval output items and run payloads stay outside the repo; this canvas keeps commit-safe IDs and aggregate counts.",
+    optimizerJob: "opt_53b48f6b21be4374b3ee66c661ae48a2",
+    optimizerCandidate: "candidate_3 / cand_opt_53b48f6b21be4374b3ee66c661ae48a2_0003",
+    tunedModelLabel: "MAI-2 Flash",
+    costStatus: "Astra measured",
+    observedRequestCount: 500,
     usageUnitSize: 10000,
     tokenOptions: [
         {
-            id: "optimized",
-            label: "Astra",
+            id: "baseline",
+            label: "Baseline v15",
             model: "gpt-6-astra",
-            inputTokens: 118530,
-            outputTokens: 164282,
+            inputTokens: 18401107,
+            outputTokens: 556236,
             inputPricePerMillion: 10.0,
             outputPricePerMillion: 50.0,
-            quality: "120/120 passed rows",
+            quality: "340/500 passed rows",
         },
         {
-            id: "tuned",
-            label: "Tuned MAI",
-            model: "contract-policy-expert-mai-rft-v2-pt09",
-            inputTokens: 118530,
-            outputTokens: 178656,
-            inputPricePerMillion: 0.2,
-            outputPricePerMillion: 1.2,
-            quality: "120/120 passed rows",
+            id: "optimized",
+            label: "Optimized v20",
+            model: "gpt-6-astra",
+            inputTokens: 19758682,
+            outputTokens: 547257,
+            inputPricePerMillion: 10.0,
+            outputPricePerMillion: 50.0,
+            quality: "490/500 passed rows",
         },
     ],
     comparisonRows: [
         {
-            area: "Foundry agent mean",
-            baseline: "61.7% over five 24-row runs",
-            optimized: "100% over five 24-row runs",
-            tuned: "100% over five 24-row runs",
-            takeaway: "Tuned MAI matches optimized.",
+            area: "Foundry agent eval",
+            baseline: "68.0% over five 100-row runs",
+            optimized: "98.0% over five 100-row runs",
+            tuned: "77.0% over one 100-row run",
+            takeaway: "Same rubric for every stage.",
         },
         {
             area: "Run spread",
-            baseline: "11/24 to 18/24",
-            optimized: "24/24 every run",
-            tuned: "24/24 every run",
-            takeaway: "The optimized assets remove the noisy baseline behavior.",
+            baseline: "66/100 to 69/100",
+            optimized: "97/100 to 99/100",
+            tuned: "77/100; v20 on the same rows 98/100",
+            takeaway: "The optimized prompt is steady run to run.",
         },
         {
-            area: "Optimizer candidate",
-            baseline: "Optimizer train score 0.456",
-            optimized: "candidate_14 train score 0.800",
-            tuned: "Same optimized assets",
-            takeaway: "Optimizer changed instructions and the retrieval tool contract.",
+            area: "Optimizer job",
+            baseline: "Baseline score 0.784",
+            optimized: "Best, candidate_3, 0.988",
+            tuned: "Not applicable",
+            takeaway: "v20 runs an earlier cleaned prompt (fa1), not candidate_3.",
         },
         {
-            area: "Applied assets eval",
-            baseline: "Agent v6, eval_2d5a...",
-            optimized: "Agent v7, eval_9421...",
-            tuned: "Agent v10, eval_4031...",
-            takeaway: "All three are hosted-agent evals with the same held-out dataset and rubric.",
-        },
-        {
-            area: "Behavior target",
-            baseline: "Loose triage evidence behavior",
-            optimized: "Strict evidence JSON from candidate_14",
-            tuned: "Same behavior target",
-            takeaway: "RFT is a model swap after the optimizer fixed the behavior.",
+            area: "Agent and eval",
+            baseline: "Agent v15, eval_e839...",
+            optimized: "Agent v20, eval_c3f2...",
+            tuned: "Uploaded responses, eval_022f...",
+            takeaway: "MAI-2 responses were generated outside the eval and graded by the same rubric.",
         },
         {
             area: "Model",
             baseline: "gpt-6-astra",
             optimized: "gpt-6-astra",
-            tuned: "MAI fine-tuned deployment",
-            takeaway: "The tuned run swaps the model from gpt-6-astra to the MAI RFT deployment.",
+            tuned: "MAI-2 Flash",
+            takeaway: "The eval run doesn't record which MAI-2 deployment or fine-tuned checkpoint produced the responses.",
         },
         {
-            area: "RFT job",
-            baseline: "Not applicable",
-            optimized: "Not applicable",
-            tuned: "ftjob-44f31c01823d4e13a213dddf0d22fb55",
-            takeaway: "This is the preserved successful MAI RFT job.",
-        },
-        {
-            area: "Fine-tuned model",
-            baseline: "Not applicable",
-            optimized: "Not applicable",
-            tuned: "mai-code-1.1-flash-2026-08-27.ft-44f31...-cpe-v2-pt09",
-            takeaway: "Deployable MAI contract-policy expert model.",
-        },
-        {
-            area: "RFT deployment",
-            baseline: "Not applicable",
-            optimized: "Not applicable",
-            tuned: "contract-policy-expert-mai-rft-v2-pt09",
-            takeaway: "Serving comparison uses the tuned deployment.",
-        },
-        {
-            area: "Cost evidence",
-            baseline: "Not modeled",
-            optimized: "~988 input + ~1,369 output tokens/request",
-            tuned: "~988 input + ~1,489 output tokens/request",
-            takeaway: "Uses published Global Standard token rates; actual bill can differ by discount, cache, tools, hosting, or capacity model.",
+            area: "Measured tokens",
+            baseline: "~36,802 input + ~1,112 output per request",
+            optimized: "~39,517 input + ~1,095 output per request",
+            tuned: "Not recorded",
+            takeaway: "Foundry agent usage, tool calls included.",
         },
     ],
 };
@@ -167,9 +127,7 @@ function rftLineageStatus() {
     return resolveLineageStatus({
         extensionDir,
         agent: agentName,
-        operationId: metrics.rftJob,
-        componentKey: "prompt_config",
-        currentFilePath: goldenConfigPath,
+        operationId: metrics.optimizedFoundryEvalId,
     });
 }
 
@@ -177,12 +135,12 @@ function renderDecisionStrip(lineage) {
     return `<section class="decision-strip" aria-label="RFT result summary">
         <div class="strip-score"><i class="mark mark-blue" aria-hidden="true"></i><span>Baseline</span><strong>${escapeHtml(metrics.baselineFoundryMean)}</strong></div>
         <div class="strip-lift"><i class="mark mark-green" aria-hidden="true"></i><span>Optimized</span><strong>${escapeHtml(metrics.optimizedFoundryMean)}</strong></div>
-        <div class="strip-state"><i class="mark mark-yellow" aria-hidden="true"></i><span>Tuned MAI</span><strong>${escapeHtml(metrics.tunedFoundryMean)}</strong></div>
+        <div class="strip-state"><i class="mark mark-yellow" aria-hidden="true"></i><span>MAI-2 + prompt</span><strong>${escapeHtml(metrics.tunedFoundryMean)}</strong></div>
         <div class="strip-proof"><i class="mark mark-purple" aria-hidden="true"></i><span>Cost</span><strong>${escapeHtml(metrics.costStatus)}</strong></div>
       </section>
       <details class="lineage-note">
         <summary>What lineage means</summary>
-        <p>Reference-only means this is a saved review artifact, not proof of what is deployed now. Hash match means the rendered optimized config matches the recorded snapshot.</p>
+        <p>Reference-only means this is a saved review artifact, not proof of what is deployed now. The snapshot records the eval IDs and pass counts shown here.</p>
         <p>Snapshot <code>${escapeHtml(lineage.snapshotId ? lineage.snapshotId.slice(0, 12) : "not found")}</code>. Evidence file <code>${escapeHtml(lineage.referencePath ?? "not found")}</code>.</p>
       </details>`;
 }
@@ -805,16 +763,16 @@ function renderHtml(instanceId) {
 <body>
   <main>
     <section class="hero" aria-labelledby="page-title">
-      <div class="eyebrow">Contract-policy expert MAI RFT payoff</div>
+      <div class="eyebrow">Contract Policy Analyst: optimization and MAI-2</div>
       <h1 id="page-title">${escapeHtml(metrics.headline)}</h1>
-      <p>These are full Foundry hosted-agent evals for <code>contract-policy-expert</code>, not model-only completions. Each stage uses five sequential 24-row runs against the same held-out dataset and rubric.</p>
+      <p>Baseline and optimized are full Foundry hosted-agent evals for <code>contract-policy-analyst</code>, five 100-row runs each. The MAI-2 run grades uploaded responses for the same 100 rows with the same rubric.</p>
     </section>
 
     <section aria-label="Evidence and lineage">
       <div class="link-row">
         <span class="meta">Baseline eval: <code>${escapeHtml(metrics.baselineFoundryEvalId)}</code></span>
         <span class="meta">Optimized eval: <code>${escapeHtml(metrics.optimizedFoundryEvalId)}</code></span>
-        <span class="meta">Tuned eval: <code>${escapeHtml(metrics.tunedFoundryEvalId)}</code></span>
+        <span class="meta">MAI-2 eval: <code>${escapeHtml(metrics.tunedFoundryEvalId)}</code></span>
         <span class="meta">${lineageBadgeHtml(lineage.status, lineage.reviewStatus ? `review: ${lineage.reviewStatus}` : undefined)}</span>
         <span class="meta">${escapeHtml(metrics.artifactArchiveNote)}</span>
       </div>
@@ -825,17 +783,17 @@ function renderHtml(instanceId) {
       <div class="section-label">Agent + model</div>
       <div class="compare-grid">
         <article class="agent-card">
-          <div class="agent-label">Optimized assets</div>
-          <h2>Contract-policy expert</h2>
+          <div class="agent-label">Optimized prompt</div>
+          <h2>Contract Policy Analyst v${escapeHtml(metrics.optimizedAgentVersion)}</h2>
           <div class="agent-model">gpt-6-astra</div>
-          <p>candidate_14 instructions and retrieval-tool contract from <code>opt_2fb58...</code>.</p>
+          <p>Hosted agent with the optimized prompt, evaluated end to end with retrieval.</p>
         </article>
         <article class="agent-card">
-          <div class="agent-label">Same assets + tuned model</div>
-          <h2>Contract-policy expert</h2>
-          <div class="agent-model">${escapeHtml(metrics.rftDeployment)}</div>
-          <p>The same optimized assets, swapping only to the MAI fine-tuned model deployment.</p>
-          <div class="source"><span class="mono-truncate" title="${escapeHtml(metrics.fineTunedModel)}">${escapeHtml(metrics.fineTunedModel)}</span></div>
+          <div class="agent-label">Same prompt + MAI-2</div>
+          <h2>Contract Policy Analyst</h2>
+          <div class="agent-model">${escapeHtml(metrics.tunedModelLabel)}</div>
+          <p>Responses from MAI-2 Flash with the same optimized prompt, uploaded and graded by the same rubric. The run doesn't record which deployment or checkpoint produced them.</p>
+          <div class="source"><span class="mono-truncate" title="${escapeHtml(metrics.tunedFoundryRunId)}">${escapeHtml(metrics.tunedFoundryRunId)}</span></div>
         </article>
       </div>
     </section>
@@ -846,19 +804,19 @@ function renderHtml(instanceId) {
         <article class="performance-card">
           <div class="metric-label">Baseline mean</div>
           <div class="metric-value">${escapeHtml(metrics.baselineFoundryMean)}</div>
-          <p>Version ${escapeHtml(metrics.baselineAgentVersion)} with the intentionally weak baseline assets.</p>
+          <p>Version ${escapeHtml(metrics.baselineAgentVersion)} with the baseline prompt on gpt-6-astra.</p>
           <div class="source"><span class="mono-truncate" title="${escapeHtml(metrics.baselineFoundryEvalId)}">${escapeHtml(metrics.baselineFoundryEvalId)}</span><br /><span class="mono-truncate" title="${escapeHtml(metrics.baselinePassCounts)}">${escapeHtml(metrics.baselinePassCounts)}</span></div>
         </article>
         <article class="performance-card">
           <div class="metric-label">Optimized mean</div>
           <div class="metric-value">${escapeHtml(metrics.optimizedFoundryMean)}</div>
-          <p>Version ${escapeHtml(metrics.optimizedAgentVersion)} with candidate_14 assets on gpt-6-astra.</p>
+          <p>Version ${escapeHtml(metrics.optimizedAgentVersion)} with the optimized prompt on gpt-6-astra.</p>
           <div class="source"><span class="mono-truncate" title="${escapeHtml(metrics.optimizedFoundryEvalId)}">${escapeHtml(metrics.optimizedFoundryEvalId)}</span><br /><span class="mono-truncate" title="${escapeHtml(metrics.optimizedPassCounts)}">${escapeHtml(metrics.optimizedPassCounts)}</span></div>
         </article>
         <article class="performance-card">
-          <div class="metric-label">Tuned MAI mean</div>
+          <div class="metric-label">MAI-2 + optimized prompt</div>
           <div class="metric-value">${escapeHtml(metrics.tunedFoundryMean)}</div>
-          <p>Version ${escapeHtml(metrics.tunedAgentVersion)} changes only the model deployment.</p>
+          <p>One run so far. Same rows and rubric as v${escapeHtml(metrics.optimizedAgentVersion)}.</p>
           <div class="source"><span class="mono-truncate" title="${escapeHtml(metrics.tunedFoundryEvalId)}">${escapeHtml(metrics.tunedFoundryEvalId)}</span><br /><span class="mono-truncate" title="${escapeHtml(metrics.tunedPassCounts)}">${escapeHtml(metrics.tunedPassCounts)}</span></div>
         </article>
       </div>
@@ -866,7 +824,7 @@ function renderHtml(instanceId) {
 
     <section class="slider-card" aria-labelledby="cost-title">
       <div class="slider-head">
-        <h2 id="cost-title">Estimated cost: Astra vs RFT MAI</h2>
+        <h2 id="cost-title">Estimated cost on Astra: baseline vs optimized</h2>
         <div class="volume"><span id="volume-label"></span> evidence requests</div>
       </div>
       <input id="volume-slider" type="range" min="10000" max="5000000" step="10000" value="10000" aria-label="Evidence request volume" />
@@ -889,7 +847,7 @@ function renderHtml(instanceId) {
               <th>Area</th>
               <th>Baseline</th>
               <th>Optimized</th>
-              <th>Tuned MAI</th>
+              <th>MAI-2 + prompt</th>
               <th>Takeaway</th>
             </tr>
           </thead>
@@ -903,10 +861,9 @@ function renderHtml(instanceId) {
         <div class="lineage">
           <span>Optimizer: <code>${escapeHtml(metrics.optimizerJob)}</code></span>
           <span>Candidate: <code>${escapeHtml(metrics.optimizerCandidate)}</code></span>
-          <span>Foundry eval: <code>${escapeHtml(metrics.optimizedFoundryEvalId)}</code></span>
-          <span>Eval run: <code>${escapeHtml(metrics.optimizedFoundryRunId)}</code></span>
-          <span>RFT: <code>${escapeHtml(metrics.rftJob)}</code></span>
-          <span>RFT deployment: <code>${escapeHtml(metrics.rftDeployment)}</code></span>
+          <span>Optimized eval: <code>${escapeHtml(metrics.optimizedFoundryEvalId)}</code></span>
+          <span>MAI-2 run: <code>${escapeHtml(metrics.tunedFoundryRunId)}</code></span>
+          <span>v20 comparison run: <code>${escapeHtml(metrics.tunedComparisonRunId)}</code></span>
         </div>
       </section>
     </section>
@@ -928,7 +885,7 @@ function renderHtml(instanceId) {
       "<td data-label=\\"Area\\" title=\\"" + escapeHtml(row.area) + "\\">" + escapeHtml(row.area) + "</td>" +
       "<td data-label=\\"Baseline\\" title=\\"" + escapeHtml(row.baseline) + "\\">" + escapeHtml(row.baseline) + "</td>" +
       "<td data-label=\\"Optimized\\" title=\\"" + escapeHtml(row.optimized) + "\\">" + escapeHtml(row.optimized) + "</td>" +
-      "<td data-label=\\"Tuned MAI\\" title=\\"" + escapeHtml(row.tuned) + "\\">" + escapeHtml(row.tuned) + "</td>" +
+      "<td data-label=\\"MAI-2 + prompt\\" title=\\"" + escapeHtml(row.tuned) + "\\">" + escapeHtml(row.tuned) + "</td>" +
       "<td data-label=\\"Takeaway\\" class=\\"takeaway\\" title=\\"" + escapeHtml(row.takeaway) + "\\">" + escapeHtml(row.takeaway) + "</td>" +
       "</tr>"
     )).join("");
@@ -981,15 +938,15 @@ function renderHtml(instanceId) {
       };
       const estimates = metrics.tokenOptions.map((option) => ({ option, estimate: estimateTokens(option, requestVolume) }));
       const maxTokens = Math.max(...estimates.map(({ estimate }) => estimate.totalTokenVolume));
+      const baseline = estimates.find(({ option }) => option.id === "baseline").estimate;
       const optimized = estimates.find(({ option }) => option.id === "optimized").estimate;
-      const tuned = estimates.find(({ option }) => option.id === "tuned").estimate;
-      const extraOutput = tuned.outputTokenVolume - optimized.outputTokenVolume;
-      const outputDeltaPct = (extraOutput / optimized.outputTokenVolume) * 100;
-      const costDelta = optimized.cost - tuned.cost;
+      const extraTokens = optimized.totalTokenVolume - baseline.totalTokenVolume;
+      const tokenDeltaPct = (extraTokens / baseline.totalTokenVolume) * 100;
+      const costDelta = optimized.cost - baseline.cost;
       const hasPrices = estimates.some(({ estimate }) => estimate.inputPrice > 0 || estimate.outputPrice > 0);
       volumeLabel.textContent = formatter.format(requestVolume);
       tokenCards.innerHTML = estimates.map(({ option, estimate }) => {
-        const extraClass = option.id === "tuned" ? " is-rft" : "";
+        const extraClass = option.id === "optimized" ? " is-rft" : "";
         const perRequestInput = Math.round(option.inputTokens / metrics.observedRequestCount);
         const perRequestOutput = Math.round(option.outputTokens / metrics.observedRequestCount);
         const per10kCost = estimateTokens(option, metrics.usageUnitSize).cost;
@@ -1009,11 +966,11 @@ function renderHtml(instanceId) {
         );
       }).join("");
       if (!hasPrices) {
-        tokenDelta.textContent = "Enter input/output prices per 1M tokens above to calculate cost. Token volume: RFT MAI emits " + formatter.format(extraOutput) + " more output tokens than Astra (" + outputDeltaPct.toFixed(1) + "%).";
+        tokenDelta.textContent = "Enter input/output prices per 1M tokens above to calculate cost. Token volume: optimized uses " + formatter.format(extraTokens) + " more tokens than baseline (" + tokenDeltaPct.toFixed(1) + "%).";
       } else if (costDelta >= 0) {
-        tokenDelta.textContent = "At " + formatter.format(requestVolume) + " requests, RFT MAI is $" + currencyFormatter.format(costDelta) + " lower than Astra under these price assumptions.";
+        tokenDelta.textContent = "At " + formatter.format(requestVolume) + " requests, optimized costs $" + currencyFormatter.format(costDelta) + " more than baseline (" + tokenDeltaPct.toFixed(1) + "% more tokens) for " + (parseFloat(metrics.optimizedFoundryMean) - parseFloat(metrics.baselineFoundryMean)).toFixed(1) + " more points of pass rate.";
       } else {
-        tokenDelta.textContent = "At " + formatter.format(requestVolume) + " requests, RFT MAI is $" + currencyFormatter.format(Math.abs(costDelta)) + " higher than Astra under these price assumptions.";
+        tokenDelta.textContent = "At " + formatter.format(requestVolume) + " requests, optimized costs $" + currencyFormatter.format(Math.abs(costDelta)) + " less than baseline under these price assumptions.";
       }
     }
 
@@ -1056,7 +1013,7 @@ await joinSession({
             id: "rft-cost-quality",
             displayName: "RFT Cost Quality",
             description:
-                "RFT quality comparison for the current MAI tuned model, with cost evidence marked pending until measured usage is captured.",
+                "Contract Policy Analyst quality across baseline, optimized, and MAI-2 evals, with measured Astra token cost.",
             actions: [
                 {
                     name: "get_metrics",

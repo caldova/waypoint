@@ -97,10 +97,12 @@ demo narrative, not a live promotion basis.
 
 The `optimizer-diff` and `rft-cost-quality` canvases
 (`modules/optimization/extensions/*-canvas/extension.mjs`, mirrored under
-`.github/extensions/*-canvas/`) load this same file via the shared
+`.github/extensions/*-canvas/`) load reference lineage via the shared
 `modules/optimization/extensions/shared/lineage-evidence.mjs` module and
-surface a `Lineage: reference-only` badge alongside the original historical
-numbers — the numbers themselves were not altered, only annotated.
+surface a `Lineage: reference-only` badge alongside their numbers. They now
+show the live `contract-policy-analyst` optimizer job and evals, so they read
+`modules/optimization/evidence/contract-policy-analyst/reference-lineage.json`;
+this `contract-policy-expert` file stays as historical evidence.
 
 ## Fail-closed gates
 

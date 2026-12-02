@@ -1,0 +1,9 @@
+{
+  "candidateId": "cand_opt_53b48f6b21be4374b3ee66c661ae48a2_0000",
+  "candidateName": "baseline",
+  "avgScore": 0.7838541666666666,
+  "avgTokens": 36300.7,
+  "passRate": null,
+  "evalId": "eval_dcce486c597b47c5917bb45ca7420ee1",
+  "evalRunId": "evalrun_50d0a2a6b73a425ab3b9c0c00767d6cf"
+}

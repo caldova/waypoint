@@ -1,0 +1,69 @@
+{
+  "candidateId": "cand_opt_53b48f6b21be4374b3ee66c661ae48a2_0003",
+  "candidateName": "candidate_3",
+  "avgScore": 0.9878125,
+  "avgTokens": 41651.96666666667,
+  "passRate": null,
+  "evalId": "eval_dcce486c597b47c5917bb45ca7420ee1",
+  "evalRunId": "evalrun_a1fbe830400c42b8853c82947df32263",
+  "mutations": {
+    "strategy": "instructions + tools"
+  },
+  "leaderboard": [
+    {
+      "name": "baseline",
+      "avg_score": 0.7838541666666666,
+      "avg_tokens": 36300.7,
+      "candidate_id": "cand_opt_53b48f6b21be4374b3ee66c661ae48a2_0000",
+      "eval_id": "eval_dcce486c597b47c5917bb45ca7420ee1",
+      "eval_run_id": "evalrun_50d0a2a6b73a425ab3b9c0c00767d6cf",
+      "mutations": []
+    },
+    {
+      "name": "candidate_1",
+      "avg_score": 0.8561458333333333,
+      "avg_tokens": 35949.15,
+      "candidate_id": "cand_opt_53b48f6b21be4374b3ee66c661ae48a2_0001",
+      "eval_id": "eval_dcce486c597b47c5917bb45ca7420ee1",
+      "eval_run_id": "evalrun_b37d95e88d124456b13a337fe943b308",
+      "mutations": [
+        "instructions"
+      ]
+    },
+    {
+      "name": "candidate_2",
+      "avg_score": 0.9325,
+      "avg_tokens": 37994.72268907563,
+      "candidate_id": "cand_opt_53b48f6b21be4374b3ee66c661ae48a2_0002",
+      "eval_id": "eval_dcce486c597b47c5917bb45ca7420ee1",
+      "eval_run_id": "evalrun_a8206c9b6f564c9faf5ba6409317a65a",
+      "mutations": [
+        "instructions"
+      ]
+    },
+    {
+      "name": "candidate_3",
+      "avg_score": 0.9878125,
+      "avg_tokens": 41651.96666666667,
+      "candidate_id": "cand_opt_53b48f6b21be4374b3ee66c661ae48a2_0003",
+      "eval_id": "eval_dcce486c597b47c5917bb45ca7420ee1",
+      "eval_run_id": "evalrun_a1fbe830400c42b8853c82947df32263",
+      "mutations": [
+        "instructions",
+        "tools"
+      ]
+    },
+    {
+      "name": "candidate_4",
+      "avg_score": 0.9561458333333334,
+      "avg_tokens": 39952.64166666667,
+      "candidate_id": "cand_opt_53b48f6b21be4374b3ee66c661ae48a2_0004",
+      "eval_id": "eval_dcce486c597b47c5917bb45ca7420ee1",
+      "eval_run_id": "evalrun_d45aab3ec1c44db690bece538b172127",
+      "mutations": [
+        "instructions",
+        "tools"
+      ]
+    }
+  ]
+}

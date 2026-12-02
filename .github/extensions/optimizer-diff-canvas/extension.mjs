@@ -5,11 +5,11 @@ import { fileURLToPath } from "node:url";
 import { joinSession, createCanvas } from "@github/copilot-sdk/extension";
 import { lineageBadgeHtml, resolveLineageStatus } from "../shared/lineage-evidence.mjs";
 
-const jobId = "opt_2fb58fc1723e461d9a1496907d029ac8";
-const baselineId = "cand_opt_2fb58fc1723e461d9a1496907d029ac8_0000";
-const candidateLabel = "candidate_14";
-const candidateId = "cand_opt_2fb58fc1723e461d9a1496907d029ac8_0014";
-const agentName = "contract-policy-expert";
+const jobId = "opt_53b48f6b21be4374b3ee66c661ae48a2";
+const baselineId = "cand_opt_53b48f6b21be4374b3ee66c661ae48a2_0000";
+const candidateLabel = "candidate_3";
+const candidateId = "cand_opt_53b48f6b21be4374b3ee66c661ae48a2_0003";
+const agentName = "contract-policy-analyst";
 const extensionDir = dirname(fileURLToPath(import.meta.url));
 const fixtureDir = join(extensionDir, "fixtures", jobId);
 const servers = new Map();
@@ -31,7 +31,7 @@ const keywordGroups = [
     {
         label: "Invoice evidence shape",
         terms: ["expert_evidence", "invoice_id", "schema", "json"],
-        meaning: "Contract Policy Expert is being told to return the exact evidence packet shape for invoice review.",
+        meaning: "Contract Policy Analyst is being told to return the exact evidence packet shape for invoice review.",
         business: "Finance reviewers and downstream checks can compare invoice findings without parsing free-form prose.",
     },
     {
@@ -55,7 +55,7 @@ const keywordGroups = [
     {
         label: "Read-only finance boundary",
         terms: ["read-only", "do not approve", "do not reconcile", "writeback", "recovery"],
-        meaning: "Contract Policy Expert should explain evidence only; it must not approve invoices, reconcile payments, trigger recovery, or write back to finance systems.",
+        meaning: "Contract Policy Analyst should report evidence only; it must not approve invoices, reconcile payments, trigger recovery, or write back to finance systems.",
         business: "Keeps the agent in an advisory review lane while humans or controlled systems make operational decisions.",
     },
 ];
@@ -141,6 +141,11 @@ function formatPercent(value) {
 
 function formatScore(value) {
     return Number(value || 0).toFixed(4);
+}
+
+function formatDuration(ms) {
+    const minutes = Math.floor(Number(ms) / 60000);
+    return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
 }
 
 function formatShortScore(value) {
@@ -262,7 +267,7 @@ function renderMetric(label, value, detail) {
 
 function renderMetricHelp() {
     return `<section class="metric-help card">
-        <span><b>Quality</b> is the average evaluator score for grounding, citations, evidence shape, gap handling, and read-only behavior. This job reports scores and eval run IDs. It does not report pass thresholds.</span>
+        <span><b>Quality</b> is the average evaluator score for grounding, citations, evidence shape, gap handling, and read-only behavior. This job reports scores and eval run IDs. It does not report pass rates.</span>
       </section>`;
 }
 
@@ -400,19 +405,19 @@ function renderBusinessSummary() {
           <tbody>
             <tr>
               <th scope="row"><i class="mark mark-blue" aria-hidden="true"></i>Output</th>
-              <td>Moved from a loose reviewer note to one strict evidence JSON object. Approval, hold, and dispute language are fenced off.</td>
+              <td>Moved from "return the format the request asks for" to one strict evidence JSON shape with evidence rows, a summary, and an unsupported list.</td>
             </tr>
             <tr>
               <th scope="row"><i class="mark mark-purple" aria-hidden="true"></i>Evidence</th>
-              <td>Contract and policy claims now have to come from FoundryIQ context, especially <code>retrieved_context</code>.</td>
+              <td>Retrieve the invoice, the line, the supplier SOW, the family evidence policy, and the linked observations, then cite each exact <code>source_ref</code>. Evidence from another line or service is never transferred.</td>
             </tr>
             <tr>
-              <th scope="row"><i class="mark mark-yellow" aria-hidden="true"></i>Gaps</th>
-              <td>Missing source documents, rate gaps, release status, and identifier-only references become controller checks.</td>
+              <th scope="row"><i class="mark mark-yellow" aria-hidden="true"></i>Direction</th>
+              <td>Clear rules for when a row <code>supports</code> approve, recover, escalate, review, or unknown, plus SOW arithmetic for accepted quantity, timing windows, caps, and credits.</td>
             </tr>
             <tr>
               <th scope="row"><i class="mark mark-green" aria-hidden="true"></i>Boundary</th>
-              <td><code>decision</code> and <code>recommended_finance_action</code> stay null when the request says not to decide. No system action is claimed.</td>
+              <td><code>supports</code> describes evidence direction only. The controller decides; the agent never approves, pays, disputes, or writes back.</td>
             </tr>
           </tbody>
         </table>
@@ -421,12 +426,12 @@ function renderBusinessSummary() {
 
 function renderSurfaceExplainer() {
     return `<section class="card explainer">
-        <div class="section-head"><h2>Changed assets</h2><span>What candidate_14 actually changed</span></div>
+        <div class="section-head"><h2>Changed assets</h2><span>What ${escapeHtml(candidateLabel)} actually changed</span></div>
         <table class="review-table compact">
           <tbody>
-            <tr><th scope="row">Main prompt</th><td>Changed from loose triage guidance to a strict evidence JSON contract.</td></tr>
-            <tr><th scope="row">Retrieval tool</th><td>Description tightened, and <code>query</code> became required.</td></tr>
-            <tr><th scope="row">No change</th><td>Model, agent version, skills, and tool name stayed the same.</td></tr>
+            <tr><th scope="row">Main prompt</th><td>Changed from a short read-only brief to a detailed evidence contract: JSON shape, support-direction rules, and arithmetic rules.</td></tr>
+            <tr><th scope="row">Retrieval tool</th><td>Description and <code>query</code> guidance rewritten around exact identifiers and wrong-item records.</td></tr>
+            <tr><th scope="row">No change</th><td>Model, skills, tool name, and tool inputs stayed the same.</td></tr>
           </tbody>
         </table>
       </section>`;
@@ -461,7 +466,7 @@ function renderToolInventory(baselineTools, candidateTools) {
     const names = [...new Set([...before.keys(), ...after.keys()])];
     return `<section class="card" id="tool">
         <div class="section-head"><h2>Retrieval tool changes</h2><span>Description and schema</span></div>
-        <p class="section-note">The tool name stayed the same. candidate_14 tightened how the tool is described and made the search query required.</p>
+        <p class="section-note">The tool name and inputs stayed the same. ${escapeHtml(candidateLabel)} rewrote how the tool and its search query are described.</p>
         <div class="inventory">
           ${names
               .map((name) => {
@@ -934,8 +939,8 @@ function renderHtml() {
     <main>
       <header>
         <div>
-          <h1>Contract Policy Expert optimizer review</h1>
-          <p>Foundry Agent Optimizer job. Baseline agent version ${escapeHtml(job.inputs?.agent?.agent_version ?? "unknown")} to ${candidateLabel}.</p>
+          <h1>Contract Policy Analyst optimizer review</h1>
+          <p>Foundry Agent Optimizer job${job.inputs?.options?.goal === "improve_quality" ? " (Improve quality)" : ""}. Baseline agent version ${escapeHtml(job.inputs?.agent?.agent_version ?? "unknown")} to ${candidateLabel}. ${escapeHtml(String(job.progress?.candidates_completed ?? candidatesEvaluated))} candidates${job.run_duration_ms ? ` in ${escapeHtml(formatDuration(job.run_duration_ms))}` : ""}.</p>
         </div>
         <div class="meta">
           <div>Status <strong>${escapeHtml(job.status)}</strong></div>
