@@ -106,6 +106,12 @@ class ReviewTableWidthTest(unittest.TestCase):
             self.assertTrue(all(width > 0 for width in grid), _text(tbl))
             self.assertLessEqual(sum(grid), TEXT_WIDTH, _text(tbl))
 
+        tbl_pr_order = ["tblW", "tblBorders", "tblLayout", "tblCellMar", "tblLook"]
+        for tbl in tables:
+            tags = [el.tag.removeprefix(W) for el in tbl.find(f"{W}tblPr")]
+            known = [tag for tag in tags if tag in tbl_pr_order]
+            self.assertEqual(known, sorted(known, key=tbl_pr_order.index), _text(tbl))
+
         nested = root.find(f".//{W}tc/{W}tbl")
         self.assertIsNotNone(nested)
         self.assertLess(sum(_grid(nested)), TEXT_WIDTH)

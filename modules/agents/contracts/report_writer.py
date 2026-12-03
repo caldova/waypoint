@@ -82,6 +82,7 @@ def _fit_table(tbl, available: int) -> None:
     widths[-1] += width - sum(widths)
 
     _set_width(tbl_pr, "w:tblW", width)
+    _sort_tbl_pr(tbl_pr)
     for col in list(grid):
         grid.remove(col)
     for value in widths:
@@ -95,7 +96,8 @@ def _fit_table(tbl, available: int) -> None:
     layout = tbl_pr.find(qn("w:tblLayout"))
     if layout is None:
         layout = OxmlElement("w:tblLayout")
-        _insert_tbl_layout(tbl_pr, layout)
+        tbl_pr.append(layout)
+        _sort_tbl_pr(tbl_pr)
     layout.set(qn("w:type"), "fixed")
     for tr in _rows(tbl):
         for tc in _cells(tr):
@@ -179,20 +181,35 @@ def _set_width(parent, tag: str, width: int, *, first: bool = False) -> None:
     el.set(qn("w:type"), "dxa")
 
 
-# Elements that follow tblLayout in CT_TblPr, nearest first.
-_TBL_PR_AFTER_LAYOUT = (
-    "w:tblCellMar",
-    "w:tblLook",
-    "w:tblCaption",
-    "w:tblDescription",
-    "w:tblPrChange",
-)
+# CT_TblPr child order (ECMA-376 17.4.60). quilldown writes tblLook before tblBorders.
+_TBL_PR_ORDER = {
+    qn(tag): index
+    for index, tag in enumerate(
+        (
+            "w:tblStyle",
+            "w:tblpPr",
+            "w:tblOverlap",
+            "w:bidiVisual",
+            "w:tblStyleRowBandSize",
+            "w:tblStyleColBandSize",
+            "w:tblW",
+            "w:jc",
+            "w:tblCellSpacing",
+            "w:tblInd",
+            "w:tblBorders",
+            "w:shd",
+            "w:tblLayout",
+            "w:tblCellMar",
+            "w:tblLook",
+            "w:tblCaption",
+            "w:tblDescription",
+            "w:tblPrChange",
+        )
+    )
+}
 
 
-def _insert_tbl_layout(tbl_pr, layout) -> None:
-    for tag in _TBL_PR_AFTER_LAYOUT:
-        follower = tbl_pr.find(qn(tag))
-        if follower is not None:
-            follower.addprevious(layout)
-            return
-    tbl_pr.append(layout)
+def _sort_tbl_pr(tbl_pr) -> None:
+    children = sorted(tbl_pr, key=lambda el: _TBL_PR_ORDER.get(el.tag, len(_TBL_PR_ORDER)))
+    for child in children:
+        tbl_pr.append(child)
