@@ -56,10 +56,10 @@ def _flatten_boxes(doc) -> None:
     """
     # Innermost first, so a box inside a box is flattened before its container is checked.
     for tbl in reversed(list(doc.element.body.iter(qn("w:tbl")))):
-        _flatten_box(tbl)
+        _flatten_box(doc, tbl)
 
 
-def _flatten_box(tbl) -> None:
+def _flatten_box(doc, tbl) -> None:
     rows = list(_rows(tbl))
     cells = list(_cells(rows[0])) if len(rows) == 1 else []
     if len(cells) != 1 or _span(cells[0]) != 1:
@@ -67,12 +67,6 @@ def _flatten_box(tbl) -> None:
     tc = cells[0]
     paragraphs = [child for child in tc if child.tag != qn("w:tcPr")]
     if any(child.tag != qn("w:p") for child in paragraphs):
-        return
-    if any(
-        p.find(f"{qn('w:pPr')}/{qn('w:pBdr')}") is not None
-        or p.find(f"{qn('w:pPr')}/{qn('w:shd')}") is not None
-        for p in paragraphs
-    ):
         return
 
     tbl_pr = tbl.find(qn("w:tblPr"))
@@ -98,10 +92,13 @@ def _flatten_box(tbl) -> None:
         if p_pr is None:
             p_pr = OxmlElement("w:pPr")
             p.insert(0, p_pr)
+        # A quote, code block or rule inside the box keeps its own border and shading;
+        # it only moves in with the box's padding.
+        styled = p_pr.find(qn("w:pBdr")) is not None or p_pr.find(qn("w:shd")) is not None
         p_bdr = OxmlElement("w:pBdr")
         for side in ("top", "left", "bottom", "right"):
             src = None if borders is None else borders.find(qn(f"w:{side}"))
-            if src is None or src.get(qn("w:val")) in (None, "nil", "none"):
+            if styled or src is None or src.get(qn("w:val")) in (None, "nil", "none"):
                 continue
             el = OxmlElement(f"w:{side}")
             for attr in ("w:val", "w:sz", "w:color"):
@@ -112,17 +109,59 @@ def _flatten_box(tbl) -> None:
             p_bdr.append(el)
         if len(p_bdr):
             p_pr.append(p_bdr)
-        if shd is not None:
+        if shd is not None and not styled:
             p_pr.append(copy.deepcopy(shd))
         ind = p_pr.find(qn("w:ind"))
         if ind is None:
             ind = OxmlElement("w:ind")
             p_pr.append(ind)
+        if ind.get(qn("w:left")) is None:
+            # A list item takes its indent from its numbering level; a direct left
+            # indent would replace it, so carry the level's indent over.
+            level = _numbering_ind(doc, p_pr)
+            for attr in ("w:left", "w:hanging", "w:firstLine"):
+                if level is not None and level.get(qn(attr)) is not None and ind.get(qn(attr)) is None:
+                    ind.set(qn(attr), level.get(qn(attr)))
         for side in ("left", "right"):
             ind.set(qn(f"w:{side}"), str(_twips(ind, attr=f"w:{side}") + pad[side]))
         _sort_children(p_pr, _P_PR_ORDER)
         tbl.addprevious(p)
     tbl.getparent().remove(tbl)
+
+
+def _numbering_ind(doc, p_pr):
+    """The w:ind of a list paragraph's numbering level, or None."""
+    num_pr = p_pr.find(qn("w:numPr"))
+    num_id = None if num_pr is None else num_pr.find(qn("w:numId"))
+    if num_id is None:
+        return None
+    ilvl = num_pr.find(qn("w:ilvl"))
+    level = "0" if ilvl is None else ilvl.get(qn("w:val"), "0")
+    try:
+        numbering = doc.part.numbering_part.element
+    except (KeyError, NotImplementedError):
+        return None
+    val = qn("w:val")
+    num = next(
+        (n for n in numbering.iterchildren(qn("w:num")) if n.get(qn("w:numId")) == num_id.get(val)),
+        None,
+    )
+    abstract_id = None if num is None else num.find(qn("w:abstractNumId"))
+    if abstract_id is None:
+        return None
+    abstract = next(
+        (
+            a
+            for a in numbering.iterchildren(qn("w:abstractNum"))
+            if a.get(qn("w:abstractNumId")) == abstract_id.get(val)
+        ),
+        None,
+    )
+    lvl = None if abstract is None else next(
+        (lv for lv in abstract.iterchildren(qn("w:lvl")) if lv.get(qn("w:ilvl")) == level),
+        None,
+    )
+    return None if lvl is None else lvl.find(f"{qn('w:pPr')}/{qn('w:ind')}")
 
 
 def _fit_tables(doc) -> None:
@@ -294,7 +333,7 @@ def _sort_tbl_pr(tbl_pr) -> None:
         tbl_pr.append(child)
 
 
-# CT_PPr child order (ECMA-376 17.3.1.26), the elements quilldown or this module write.
+# CT_PPr child order (ECMA-376 17.3.1.26).
 _P_PR_ORDER = {
     qn(tag): index
     for index, tag in enumerate(
@@ -303,16 +342,35 @@ _P_PR_ORDER = {
             "w:keepNext",
             "w:keepLines",
             "w:pageBreakBefore",
+            "w:framePr",
             "w:widowControl",
             "w:numPr",
+            "w:suppressLineNumbers",
             "w:pBdr",
             "w:shd",
             "w:tabs",
+            "w:suppressAutoHyphens",
+            "w:kinsoku",
+            "w:wordWrap",
+            "w:overflowPunct",
+            "w:topLinePunct",
+            "w:autoSpaceDE",
+            "w:autoSpaceDN",
+            "w:bidi",
+            "w:adjustRightInd",
+            "w:snapToGrid",
             "w:spacing",
             "w:ind",
             "w:contextualSpacing",
+            "w:mirrorIndents",
+            "w:suppressOverlap",
             "w:jc",
+            "w:textDirection",
+            "w:textAlignment",
+            "w:textboxTightWrap",
             "w:outlineLvl",
+            "w:divId",
+            "w:cnfStyle",
             "w:rPr",
             "w:sectPr",
             "w:pPrChange",
@@ -322,7 +380,7 @@ _P_PR_ORDER = {
 
 
 def _sort_children(parent, order: dict[str, int]) -> None:
-    # Anything not listed keeps its place among the elements before rPr.
+    # Anything not in the schema list (an extension element) goes just before rPr.
     unknown = order.get(qn("w:rPr"), len(order)) - 0.5
     children = sorted(parent, key=lambda el: order.get(el.tag, unknown))
     for child in children:

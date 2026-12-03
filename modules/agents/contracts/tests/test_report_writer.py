@@ -89,6 +89,15 @@ class ReviewTableWidthTest(unittest.TestCase):
     def test_remaining_tables_have_non_zero_columns_within_their_container(self) -> None:
         markdown = "\n".join(
             [
+                "> [!NOTE]",
+                "> Code and a list inside a callout flatten with it:",
+                ">",
+                "> ```",
+                "> rate = 1.15",
+                "> ```",
+                ">",
+                "> - list item",
+                "",
                 "> [!CAUTION]",
                 "> A table inside the callout keeps it a table:",
                 ">",
@@ -117,6 +126,11 @@ class ReviewTableWidthTest(unittest.TestCase):
             tags = [el.tag.removeprefix(W) for el in tbl.find(f"{W}tblPr")]
             known = [tag for tag in tags if tag in tbl_pr_order]
             self.assertEqual(known, sorted(known, key=tbl_pr_order.index), _text(tbl))
+
+        self.assertFalse(any("rate = 1.15" in _text(tbl) for tbl in tables))
+        item = next(p for p in root.iter(f"{W}p") if _paragraph_text(p) == "list item")
+        ind = item.find(f"{W}pPr/{W}ind")
+        self.assertGreater(int(ind.get(f"{W}left")), int(ind.get(f"{W}hanging")))
 
         nested = root.find(f".//{W}tc/{W}tbl")
         self.assertIsNotNone(nested)
