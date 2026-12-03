@@ -141,7 +141,7 @@ function renderDecisionStrip(lineage) {
       <details class="lineage-note">
         <summary>What lineage means</summary>
         <p>Reference-only means this is a saved review artifact, not proof of what is deployed now. The snapshot records the eval IDs and pass counts shown here.</p>
-        <p>Snapshot <code>${escapeHtml(lineage.snapshotId ? lineage.snapshotId.slice(0, 12) : "not found")}</code>. Evidence file <code>${escapeHtml(lineage.referencePath ?? "not found")}</code>.</p>
+        <p>Snapshot <code>${escapeHtml(lineage.snapshotId ? lineage.snapshotId.slice(0, 12) : "not found")}</code>.</p>
       </details>`;
 }
 

@@ -585,7 +585,7 @@ function renderLineageNote(lineage) {
     return `<details class="lineage-note">
         <summary>What lineage means</summary>
         <p>Reference-only means this is a saved review artifact, not proof of what is deployed. Hash match means the rendered candidate file matches the recorded snapshot.</p>
-        <p>Snapshot <code>${escapeHtml(lineage.snapshotId ? lineage.snapshotId.slice(0, 12) : "not found")}</code>. Evidence file <code>${escapeHtml(lineage.referencePath ?? "not found")}</code>.</p>
+        <p>Snapshot <code>${escapeHtml(lineage.snapshotId ? lineage.snapshotId.slice(0, 12) : "not found")}</code>.</p>
       </details>`;
 }
 
@@ -978,8 +978,7 @@ function renderHtml() {
       ${renderSkillCards(baselineConfig.skills, candidateConfig.skills)}
       ${renderToolInventory(baselineConfig.tools, candidateConfig.tools)}
 
-      <div class="note">Loaded from ${escapeHtml(artifactSourceDescription())}: <code>${escapeHtml(artifactSourceDir())}</code></div>
-      <div class="note">Lineage evidence: <code>${escapeHtml(lineage.referencePath ?? "not found")}</code>${lineage.snapshotId ? ` (snapshot <code>${escapeHtml(lineage.snapshotId.slice(0, 12))}...</code>)` : ""}</div>
+      <div class="note">Foundry optimization run <code>${escapeHtml(job.id)}</code>${lineage.snapshotId ? ` (snapshot <code>${escapeHtml(lineage.snapshotId.slice(0, 12))}...</code>)` : ""}</div>
     </main>
   </body>
 </html>`;
