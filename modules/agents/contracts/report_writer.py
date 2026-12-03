@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -36,6 +37,7 @@ def render_report(
         quilldown.markdown_to_ir(markdown),
         {"theme": "github", "page_size": "letter", "page_numbers": True},
     )
+    _flatten_boxes(doc)
     _fit_tables(doc)
     doc.save(docx_path)
 
@@ -45,12 +47,89 @@ def render_report(
     )
 
 
+def _flatten_boxes(doc) -> None:
+    """Turn one-cell boxes (alert callouts, code blocks, rules) into bordered, shaded paragraphs.
+
+    quilldown draws them as one-cell tables. Word for the web's editor lays those out
+    zero wide, even with every width set, so a callout runs down the page a letter per
+    line. Paragraph borders and shading look the same and need no table layout.
+    """
+    # Innermost first, so a box inside a box is flattened before its container is checked.
+    for tbl in reversed(list(doc.element.body.iter(qn("w:tbl")))):
+        _flatten_box(tbl)
+
+
+def _flatten_box(tbl) -> None:
+    rows = list(_rows(tbl))
+    cells = list(_cells(rows[0])) if len(rows) == 1 else []
+    if len(cells) != 1 or _span(cells[0]) != 1:
+        return
+    tc = cells[0]
+    paragraphs = [child for child in tc if child.tag != qn("w:tcPr")]
+    if any(child.tag != qn("w:p") for child in paragraphs):
+        return
+    if any(
+        p.find(f"{qn('w:pPr')}/{qn('w:pBdr')}") is not None
+        or p.find(f"{qn('w:pPr')}/{qn('w:shd')}") is not None
+        for p in paragraphs
+    ):
+        return
+
+    tbl_pr = tbl.find(qn("w:tblPr"))
+    borders = None if tbl_pr is None else tbl_pr.find(qn("w:tblBorders"))
+    margins = None if tbl_pr is None else tbl_pr.find(qn("w:tblCellMar"))
+    shd = tc.find(f"{qn('w:tcPr')}/{qn('w:shd')}")
+    if shd is None and tbl_pr is not None:
+        shd = tbl_pr.find(qn("w:shd"))
+
+    def margin(side: str, default: int) -> int:
+        el = None if margins is None else margins.find(qn(f"w:{side}"))
+        value = _twips(el, dxa_only=True)
+        return value if el is not None else default
+
+    pad = {
+        "top": margin("top", 0),
+        "left": margin("left", _DEFAULT_CELL_MARGIN),
+        "bottom": margin("bottom", 0),
+        "right": margin("right", _DEFAULT_CELL_MARGIN),
+    }
+    for p in paragraphs:
+        p_pr = p.find(qn("w:pPr"))
+        if p_pr is None:
+            p_pr = OxmlElement("w:pPr")
+            p.insert(0, p_pr)
+        p_bdr = OxmlElement("w:pBdr")
+        for side in ("top", "left", "bottom", "right"):
+            src = None if borders is None else borders.find(qn(f"w:{side}"))
+            if src is None or src.get(qn("w:val")) in (None, "nil", "none"):
+                continue
+            el = OxmlElement(f"w:{side}")
+            for attr in ("w:val", "w:sz", "w:color"):
+                if src.get(qn(attr)) is not None:
+                    el.set(qn(attr), src.get(qn(attr)))
+            # Border-to-text distance is in points; the cell's padding was in twips.
+            el.set(qn("w:space"), str(min(round(pad[side] / 20), 31)))
+            p_bdr.append(el)
+        if len(p_bdr):
+            p_pr.append(p_bdr)
+        if shd is not None:
+            p_pr.append(copy.deepcopy(shd))
+        ind = p_pr.find(qn("w:ind"))
+        if ind is None:
+            ind = OxmlElement("w:ind")
+            p_pr.append(ind)
+        for side in ("left", "right"):
+            ind.set(qn(f"w:{side}"), str(_twips(ind, attr=f"w:{side}") + pad[side]))
+        _sort_children(p_pr, _P_PR_ORDER)
+        tbl.addprevious(p)
+    tbl.getparent().remove(tbl)
+
+
 def _fit_tables(doc) -> None:
     """Give every table a column grid so Word Online can lay it out.
 
-    quilldown sets ``w:tblW`` but leaves ``w:tblGrid`` empty and drops ``w:tcW``.
-    Word Online sizes columns from the grid, so alert callouts, code blocks and
-    rules (one-cell tables) collapse to one character wide.
+    quilldown sets ``w:tblW`` but leaves ``w:tblGrid`` empty and drops ``w:tcW``,
+    which other readers have to guess at.
     """
     section = doc.sections[-1]
     text_width = int(
@@ -213,3 +292,38 @@ def _sort_tbl_pr(tbl_pr) -> None:
     children = sorted(tbl_pr, key=lambda el: _TBL_PR_ORDER.get(el.tag, len(_TBL_PR_ORDER)))
     for child in children:
         tbl_pr.append(child)
+
+
+# CT_PPr child order (ECMA-376 17.3.1.26), the elements quilldown or this module write.
+_P_PR_ORDER = {
+    qn(tag): index
+    for index, tag in enumerate(
+        (
+            "w:pStyle",
+            "w:keepNext",
+            "w:keepLines",
+            "w:pageBreakBefore",
+            "w:widowControl",
+            "w:numPr",
+            "w:pBdr",
+            "w:shd",
+            "w:tabs",
+            "w:spacing",
+            "w:ind",
+            "w:contextualSpacing",
+            "w:jc",
+            "w:outlineLvl",
+            "w:rPr",
+            "w:sectPr",
+            "w:pPrChange",
+        )
+    )
+}
+
+
+def _sort_children(parent, order: dict[str, int]) -> None:
+    # Anything not listed keeps its place among the elements before rPr.
+    unknown = order.get(qn("w:rPr"), len(order)) - 0.5
+    children = sorted(parent, key=lambda el: order.get(el.tag, unknown))
+    for child in children:
+        parent.append(child)
