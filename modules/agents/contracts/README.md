@@ -59,7 +59,9 @@ policies from FoundryIQ. The model then reasons over them and calls
 `save_invoice_review` with its summary, its per-finding analysis with clause
 quotes, and its recommendation. The tool checks each quote verbatim against the
 retrieved text and adds the code-built figures and tables. It then shares the
-document from the agent's OneDrive and replies with an **Open document** card.
+document from the agent's OneDrive (`Contracts Reports/invoice-review-<invoice
+id>-<YYYY-MM-DD>.docx`, dated like its "Prepared" line, so a later day's review
+is a new file) and replies with an **Open document** card.
 Recording these documents back in Waypoint is tracked in #31.
 
 After ingest the agent reviews each new document in the same turn: it lists the

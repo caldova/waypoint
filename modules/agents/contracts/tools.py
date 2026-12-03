@@ -1613,8 +1613,10 @@ async def _save_invoice_review_impl(
     number = str(detail.get("invoice_number") or selected_id)
     supplier = detail.get("supplier") if isinstance(detail.get("supplier"), dict) else {}
     title = title.strip() or f"Invoice review: {number}"
+    prepared_on = _now()[:10]
     rendered = render_report(
-        report_id=f"invoice-review-{selected_id}",
+        # Dated like the document's "Prepared" line, so each day's review is its own file.
+        report_id=f"invoice-review-{selected_id}-{prepared_on}",
         markdown=build_invoice_review_markdown(
             detail,
             context,
@@ -1623,7 +1625,7 @@ async def _save_invoice_review_impl(
             next_steps=(
                 [next_steps] if isinstance(next_steps, str) else list(next_steps or [])
             ),
-            prepared_on=_now()[:10],
+            prepared_on=prepared_on,
             analyses=analyses,
         ),
         output_dir=_state_dir() / "reports",
