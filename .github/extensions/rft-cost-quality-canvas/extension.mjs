@@ -750,11 +750,16 @@ function renderHtml(instanceId) {
       }
     }
     @media (max-width: 420px) {
-      .rate-grid {
+      .rate-grid,
+      .cost-row,
+      .compare-grid {
         grid-template-columns: 1fr;
       }
       .lineage code {
         overflow-wrap: anywhere;
+      }
+      .agent-card {
+        min-width: 0;
       }
     }
     @media (max-width: 360px) {

@@ -929,6 +929,7 @@ function renderHtml() {
       }
       @media (max-width: 560px) {
         main { padding: 12px; }
+        .note code { overflow-wrap: anywhere; }
         .metrics, .tool-copy-grid, .decision-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .surface-head { display: grid; grid-template-columns: 1fr; }
         .surface-stat { text-align: left; grid-template-columns: auto 1fr auto 1fr; }
