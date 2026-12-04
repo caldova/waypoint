@@ -1,54 +1,11 @@
 {
   "title": "Contract Policy Analyst: quality and cost",
-  "subtitle": "From a baseline prompt to a fine-tuned small model, scored on the same 100-item evaluation with the same grader.",
+  "subtitle": "Best run of the same {{cases}}-item evaluation, same rubric judge · Train rung: policy evidence supplied to the model",
   "fixtureBanner": "Fixture data: a layout copy, not the published file. Run npm run quality:sync to publish quality.json.",
   "loading": "Loading quality evidence",
   "error": {
     "title": "Quality evidence unavailable",
     "hint": "Check that the pipeline's quality.json was copied to public/quality."
-  },
-  "orient": {
-    "problem": "Finance checks supplier invoices against contracts and policies. The analyst finds the clause that applies, cites it, and explains what the evidence supports. People make the decision.",
-    "toolTitle": "FoundryIQ retrieval",
-    "toolDetail": "Contracts and finance-policy knowledge base",
-    "toolNote": "Every version answers from this same knowledge base. For the small fine-tuned model, the app looks up the policy evidence and passes it in."
-  },
-  "stage": {
-    "build": {
-      "title": "Build",
-      "detail": "{{model}} · v{{version}} prompt"
-    },
-    "optimize": {
-      "title": "Optimize",
-      "detail": "{{model}} · v{{version}} · Foundry Agent Optimizer"
-    },
-    "train": {
-      "title": "Train",
-      "detail": "{{model}} · RFT, with evidence supplied"
-    }
-  },
-  "rung": {
-    "passRate": "pass rate",
-    "score": "{{passed}}/{{cases}}",
-    "bestRun": "best run of the {{cases}}-item eval",
-    "costPer100": "model cost per 100 reviews",
-    "placeholder": "Revealed on the next step",
-    "vsStarter": "+{{points}} points vs the baseline prompt",
-    "vsUntuned": "+{{points}} points vs untuned {{model}}",
-    "beforeRft": "Untuned {{model}}: {{value}}"
-  },
-  "payoff": {
-    "title": "The payoff",
-    "cheaper": "About 1/{{ratio}}th of the model cost: {{tuned}} vs {{optimized}} per 100 reviews",
-    "matches": "Quality matches the optimized agent (paired 95% interval includes zero)",
-    "delta": "{{points}} points vs the optimized agent",
-    "slider": {
-      "title": "Estimated monthly model-token cost",
-      "label": "Contract reviews per month",
-      "volume": "{{volume}} reviews a month",
-      "perMonth": "{{value}}/mo",
-      "footnote": "Model tokens only, from measured mean tokens per review at list prices. Fine-tuned MAI-2 Flash at $0.10 per 1M input and $0.50 per 1M output tokens; hosting cost negligible at enterprise scale. Retrieval and training are not included."
-    }
   },
   "evidence": {
     "title": "How we know",
@@ -63,8 +20,8 @@
       "tokensValue": "{{input}} / {{output}}",
       "price": "List price per 1M tokens (input / output)",
       "priceValue": "{{input}} / {{output}}",
-      "per100": "Model cost per 100 reviews",
-      "source": "Token counts: {{source}}"
+      "source": "Token counts: {{source}}",
+      "per1k": "Model cost per 1K reviews"
     },
     "lineage": "{{cases}}-item eval · grader {{grader}} · pass threshold {{threshold}}",
     "metrics": {
@@ -89,20 +46,6 @@
     "families": "{{n}} source families",
     "safetyCost": "Safety and token usage"
   },
-  "nav": {
-    "label": "Story steps",
-    "previous": "Previous step",
-    "next": "Next step",
-    "step": "Step {{n}}: {{name}}"
-  },
-  "steps": {
-    "orient": "Problem",
-    "baseline": "Build",
-    "optimized": "Optimize",
-    "rft": "Train",
-    "payoff": "Payoff",
-    "evidence": "Evidence"
-  },
   "link": {
     "title": "Contract Policy Analyst story",
     "detail": "Baseline 69 → Agent Optimizer 98 → RFT on MAI-2 Flash 96, at about 1/100th of the model cost."
@@ -115,5 +58,82 @@
     "headline": "Headline · {{split}}",
     "regression": "Regression · {{split}}",
     "regressionBanner": "Exposed-source regression evidence: {{split}} draws on source families the live knowledge base already returns, so it checks for regressions and is not the headline. The headline result is {{headline}}."
+  },
+  "rung": {
+    "score": "{{passed}}/{{cases}}"
+  },
+  "stage": {
+    "aria": "Contract Policy Analyst: quality climb and cost",
+    "bestValue": "Best value",
+    "build": {
+      "title": "Build",
+      "detail": "{{model}} · baseline"
+    },
+    "optimize": {
+      "title": "Optimize",
+      "detail": "{{model}} · Agent Optimizer"
+    },
+    "train": {
+      "title": "Train",
+      "detail": "{{model}} · RFT"
+    }
+  },
+  "climb": {
+    "aria": "Items passed: {{list}}",
+    "passed": "of {{cases}} passed",
+    "bestRun": "best run",
+    "driver": {
+      "build": "v{{version}} prompt",
+      "optimize": "v{{version}} prompt",
+      "train": "Fine-tuned, evidence supplied"
+    },
+    "per1k": "{{cost}} per 1K reviews",
+    "sameModel": "Same model as Optimize"
+  },
+  "cost": {
+    "heading": "Model cost a month at {{volume}} reviews",
+    "baseline": "Baseline",
+    "frontier": "Frontier model",
+    "lower": "{{ratio}}× lower cost",
+    "celebrate": "{{amount}} a month. Celebrate"
+  },
+  "payoff": {
+    "savingsValue": "~{{pct}}%",
+    "savings": "lower cost than the optimized agent",
+    "points": "points vs baseline",
+    "how": "How it's calculated",
+    "line": "{{from}} → {{to}} per 1K reviews · {{build}} → {{optimize}} → {{train}} of {{cases}} passed"
+  },
+  "whatIf": {
+    "label": "What if",
+    "volume": "{{volume}} reviews a month",
+    "savedAmount": "~{{amount}} a year",
+    "savedSuffix": "less than the optimized agent"
+  },
+  "disclaimer": "Illustrative inference cost; excludes fine-tuned model hosting. Actual costs vary with usage.",
+  "detail": {
+    "close": "Close",
+    "build": "{{model}} with the v{{version}} prompt. Best of {{runs}} runs on the {{cases}}-item evaluation: {{passed}} passed.",
+    "optimize": "The Foundry Agent Optimizer rewrote the prompt as v{{version}}. Same model, knowledge base and evaluation: {{passed}} of {{cases}} passed.",
+    "train": "{{base}} fine-tuned with RFT ({{checkpoint}}). The app looks up the policy evidence and passes it in, which a small model needs, plus a small output-format fix. Best of {{runs}} runs: {{passed}} of {{cases}} passed.",
+    "payoff": {
+      "method": "Cost per 1K reviews = mean tokens per review × list price per 1M tokens × 1,000.",
+      "costLine": "{{model}}: {{input}} input / {{output}} output tokens at {{inPrice}} / {{outPrice}} per 1M → {{per1k}} per 1K reviews.",
+      "savings": "Lower cost: 1 − {{to}} ÷ {{from}} ≈ {{pct}}% ({{ratio}}× lower).",
+      "points": "Points: {{train}} − {{build}} = +{{points}} vs baseline; {{below}} points below the optimized agent's {{optimize}}.",
+      "evidence": "Train rung: the app looks up the policy evidence and passes it to the model.",
+      "tokens": "Tokens measured on both models in a matched run: 3 runs × 100 reviews each. Hosting is excluded; it is negligible at enterprise scale."
+    }
+  },
+  "nav": {
+    "label": "Presentation steps",
+    "step": "Step {{n}}: {{name}}"
+  },
+  "steps": {
+    "build": "Build",
+    "optimize": "Optimize",
+    "train": "Train",
+    "payoff": "Payoff",
+    "evidence": "Evidence"
   }
 }
