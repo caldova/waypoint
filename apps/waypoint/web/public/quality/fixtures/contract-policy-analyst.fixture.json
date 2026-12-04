@@ -8,8 +8,8 @@
     "statement": "FIXTURE DATA - layout copy of the published headline numbers, used only when contract-policy-analyst.quality.json is absent."
   },
   "grader": {
-    "path": "contract-policy-analyst-rubric v1 (gpt-6-astra judge)",
-    "version": "contract-policy-analyst-rubric v1",
+    "path": "contract-policy-expert-rubric v1 (gpt-6-astra judge)",
+    "version": "contract-policy-expert-rubric v1",
     "pass_threshold": 0.8
   },
   "benchmark": {

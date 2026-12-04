@@ -1,5 +1,5 @@
 {
-  "title": "Contract Policy Analyst: quality and efficiency",
+  "title": "contract-policy-expert: quality and efficiency",
   "subtitle": "Best run of the same {{cases}}-item evaluation, same rubric judge · Train rung: policy evidence supplied to the model",
   "fixtureBanner": "Fixture data: a layout copy, not the published file. Run npm run quality:sync to publish quality.json.",
   "loading": "Loading quality evidence",
@@ -63,7 +63,7 @@
     "score": "{{passed}}/{{cases}}"
   },
   "stage": {
-    "aria": "Contract Policy Analyst: quality climb and efficiency",
+    "aria": "contract-policy-expert: quality climb and efficiency",
     "bestValue": "Best value",
     "build": {
       "title": "Build",

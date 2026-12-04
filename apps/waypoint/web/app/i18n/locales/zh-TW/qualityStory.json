@@ -1,5 +1,5 @@
 {
-  "title": "Contract Policy Analyst：品質與效率",
+  "title": "contract-policy-expert：品質與效率",
   "subtitle": "同一套 {{cases}} 題評估、同一位評分模型下的最佳執行結果 · 訓練階段：由應用程式提供政策證據給模型",
   "fixtureBanner": "測試資料：僅供版面參考，並非已發布的檔案。請執行 npm run quality:sync 發布 quality.json。",
   "loading": "正在載入品質證據",
@@ -63,7 +63,7 @@
     "score": "{{passed}}/{{cases}}"
   },
   "stage": {
-    "aria": "Contract Policy Analyst：品質提升與效率",
+    "aria": "contract-policy-expert：品質提升與效率",
     "bestValue": "最高性價比",
     "build": {
       "title": "建置",

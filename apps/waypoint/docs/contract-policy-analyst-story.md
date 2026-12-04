@@ -1,6 +1,6 @@
-# Contract Policy Analyst: quality story and talk track
+# contract-policy-expert: quality story and talk track
 
-The story is the Quality page ("Contract Policy Analyst: quality and
+The story is the Quality page ("contract-policy-expert: quality and
 efficiency") at `/quality` (Spanish: `/es/quality`, Traditional Chinese:
 `/zh-TW/quality`). Quality is a single link in the top nav. It is a stage screen built to fit
 1920×1080 (Edge, full screen or not) with no scrollbar. Each step reveals one
@@ -26,7 +26,7 @@ Every number on the page comes from the committed
 ## The numbers
 
 Each score is the **best run** of the same 100-item evaluation, judged by the
-same rubric (`contract-policy-analyst-rubric` v1, gpt-6-astra judge, pass
+same rubric (`contract-policy-expert-rubric` v1, gpt-6-astra judge, pass
 threshold 0.8).
 
 | Stage | Agent | Best run | Source |
@@ -96,7 +96,7 @@ review", and a Baseline cost of $276 a month at 1K reviews. Each rung shows its
 average tokens per review under the cost. The "~" marks the baseline's scaled
 tokens.
 
-> Caldova's Contract Policy Analyst checks supplier invoices against
+> Caldova's contract-policy-expert checks supplier invoices against
 > contracts and policies, and cites the clause that applies. We start with
 > our baseline prompt on gpt-6-astra. Its best run passes 69 of the 100
 > evaluation items.

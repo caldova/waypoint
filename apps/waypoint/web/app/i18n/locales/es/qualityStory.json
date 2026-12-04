@@ -1,5 +1,5 @@
 {
-  "title": "Contract Policy Analyst: calidad y eficiencia",
+  "title": "contract-policy-expert: calidad y eficiencia",
   "subtitle": "Mejor ejecución de la misma evaluación de {{cases}} elementos, mismo juez de rúbrica · Etapa Entrenar: se le proporciona al modelo la evidencia de la política",
   "fixtureBanner": "Datos de ejemplo: una copia para el diseño, no el archivo publicado. Ejecute npm run quality:sync para publicar quality.json.",
   "loading": "Cargando evidencia de calidad",
@@ -63,7 +63,7 @@
     "score": "{{passed}}/{{cases}}"
   },
   "stage": {
-    "aria": "Contract Policy Analyst: avance de calidad y eficiencia",
+    "aria": "contract-policy-expert: avance de calidad y eficiencia",
     "bestValue": "Mejor valor",
     "build": {
       "title": "Construir",

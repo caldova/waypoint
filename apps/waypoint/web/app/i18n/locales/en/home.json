@@ -21,7 +21,7 @@
     },
     "quality": {
       "title": "Quality",
-      "description": "How the Contract Policy Analyst got better and cheaper: baseline prompt, Agent Optimizer, then RFT."
+      "description": "How contract-policy-expert got better and cheaper: baseline prompt, Agent Optimizer, then RFT."
     }
   },
   "principles": {
