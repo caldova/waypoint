@@ -67,12 +67,29 @@ export interface CostArm {
   price_source?: string;
 }
 
+/** Mean tokens per review for one arm in a run outside the matched cost run. */
+export interface TokenMeans {
+  input_tokens_mean: number;
+  output_tokens_mean: number;
+}
+
+/**
+ * An arm with no tokens in the matched cost run: its tokens are the reference arm's matched tokens scaled by
+ * this arm's / the reference arm's means from another run that measured both under the same harness.
+ */
+export interface ScaledCostArm extends Omit<CostArm, "input_tokens_mean" | "output_tokens_mean"> {
+  scaled_from: { arm: string; source?: string; same_harness: { arm: TokenMeans; reference: TokenMeans } };
+}
+
+/** A cost arm resolved to tokens; `scaled` marks tokens derived from a same-harness ratio rather than measured. */
+export type ResolvedCostArm = CostArm & { scaled: boolean; scaledSource: string | null };
+
 export interface CostModel {
   /** Where the token counts were measured. */
   source?: string;
   method?: string;
   notes?: string[];
-  arms: Record<string, CostArm>;
+  arms: Record<string, CostArm | ScaledCostArm>;
 }
 
 export interface AnalystQualityFile {
@@ -150,6 +167,8 @@ export interface ArmView {
   runs: number | null;
   /** Model-token cost of one review from `cost_model`; null when the arm has no cost inputs. */
   costPerReview: number | null;
+  /** The cost basis tokens per review (matched run, or scaled); null when the arm has no cost inputs. */
+  costTokens: { input: number; output: number; scaled: boolean } | null;
   latencyP50: number | null;
   latencyP95: number | null;
   dimensions: Record<string, RubricDimension>;
@@ -192,7 +211,7 @@ export interface StoryView {
   rftBaseModel: string | null;
   rftCheckpoint: string | null;
   /** Cost inputs for the arms that have them, in `ARM_ORDER`. */
-  costArms: (CostArm & { arm: string; costPerReview: number })[];
+  costArms: (ResolvedCostArm & { arm: string; costPerReview: number })[];
   costSource: string | null;
   costNotes: string[];
   caveats: string[];
@@ -250,7 +269,8 @@ function armView(arm: string, record: ArmRecord, split: string, costModel?: Cost
   const s = record.results[split] ?? {};
   const passRate = num(s.pass_rate);
   const cases = num(s.unique_cases);
-  const cost = costModel?.arms?.[arm];
+  const cost = resolveCostArm(costModel, arm);
+  const perReview = cost ? costPerReview(cost) : null;
   return {
     arm,
     model: record.model,
@@ -262,7 +282,11 @@ function armView(arm: string, record: ArmRecord, split: string, costModel?: Cost
     meanScore: num(s.mean_score),
     cases,
     runs: num(s.runs),
-    costPerReview: cost ? costPerReview(cost) : null,
+    costPerReview: perReview,
+    costTokens:
+      cost && perReview !== null
+        ? { input: cost.input_tokens_mean, output: cost.output_tokens_mean, scaled: cost.scaled }
+        : null,
     latencyP50: num(s.latency_ms?.p50),
     latencyP95: num(s.latency_ms?.p95),
     dimensions: s.rubric_dimensions ?? {},
@@ -271,6 +295,36 @@ function armView(arm: string, record: ArmRecord, split: string, costModel?: Cost
     inputTokens: num(s.tokens_mean?.input_tokens),
     outputTokens: num(s.tokens_mean?.output_tokens),
     reasoningTokens: num(s.tokens_mean?.reasoning_tokens),
+  };
+}
+
+/**
+ * The arm's cost inputs with tokens resolved. A scaled arm takes the reference arm's matched tokens times
+ * (this arm ÷ reference) from the same-harness run, per direction; null when anything needed is missing.
+ */
+export function resolveCostArm(costModel: CostModel | undefined, arm: string): ResolvedCostArm | null {
+  const cost = costModel?.arms?.[arm];
+  if (!cost) return null;
+  if (!("scaled_from" in cost)) return { ...cost, scaled: false, scaledSource: null };
+  const { scaled_from: from, ...rest } = cost;
+  const ref = costModel?.arms?.[from.arm];
+  if (!ref || "scaled_from" in ref) return null;
+  const ratio = (key: keyof TokenMeans) => {
+    const mine = num(from.same_harness?.arm?.[key]);
+    const theirs = num(from.same_harness?.reference?.[key]);
+    return mine !== null && theirs !== null && theirs > 0 ? mine / theirs : null;
+  };
+  const inRatio = ratio("input_tokens_mean");
+  const outRatio = ratio("output_tokens_mean");
+  const refIn = num(ref.input_tokens_mean);
+  const refOut = num(ref.output_tokens_mean);
+  if (inRatio === null || outRatio === null || refIn === null || refOut === null) return null;
+  return {
+    ...rest,
+    input_tokens_mean: refIn * inRatio,
+    output_tokens_mean: refOut * outRatio,
+    scaled: true,
+    scaledSource: from.source ?? null,
   };
 }
 
@@ -327,7 +381,7 @@ export function buildStory(
   const beforeRft = isArm(before) ? armView(BEFORE_RFT_ARM, before, split, costModel) : null;
   const arms = ARM_ORDER.filter((id) => isArm(file.arms[id])).map((id) => armView(id, file.arms[id], split, costModel));
   const costArms = ARM_ORDER.flatMap((id) => {
-    const cost = costModel?.arms?.[id];
+    const cost = resolveCostArm(costModel, id);
     const perReview = cost ? costPerReview(cost) : null;
     return cost && perReview !== null ? [{ ...cost, arm: id, costPerReview: perReview }] : [];
   });

@@ -148,6 +148,8 @@ export function payoffFigures(story: StoryView) {
     train,
     savings: savingsPct(optimize, train),
     ratio: costRatio(optimize, train),
+    baseSavings: savingsPct(build, train),
+    baseRatio: costRatio(build, train),
     points: pointsDelta(build, train),
     vsOptimize: pointsDelta(optimize, train),
   };
@@ -298,7 +300,15 @@ function ClimbChart({ story, step }: { story: StoryView; step: number }) {
               {t(`climb.driver.${r.stage}`, { version: r.agentVersion ?? "" })}
             </div>
             <div className={`mt-1 text-2xl tabular-nums text-slate-500 ${reveal(shown)}`}>
-              {r.costPerReview !== null ? t("climb.per1k", { cost: usd2(fmt, per1k(r.costPerReview)) }) : t("climb.sameModel")}
+              {r.costPerReview !== null ? t("climb.per1k", { cost: usd2(fmt, per1k(r.costPerReview)) }) : "\u00a0"}
+            </div>
+            <div data-testid={`tokens-${r.stage}`} className={`mt-0.5 text-lg tabular-nums text-slate-400 ${reveal(shown)}`}>
+              {r.costTokens
+                ? t(r.costTokens.scaled ? "climb.tokensScaled" : "climb.tokens", {
+                    input: compactCount(fmt, r.costTokens.input),
+                    output: compactCount(fmt, r.costTokens.output),
+                  })
+                : "\u00a0"}
             </div>
           </div>
         );
@@ -311,7 +321,7 @@ const FIGURE_H = fit(64);
 
 /**
  * Each rung's model cost for a month at the what-if volume, revealed with its rung. Bars share one scale so they never
- * change length between steps. A rung without a like-for-like cost (Build) shows no figure or bar, never a zero.
+ * change length between steps. A rung without cost inputs shows no figure or bar, never a zero.
  * Clicking the cheapest figure throws confetti.
  */
 function CostBeats({ story, step, volume }: { story: StoryView; step: number; volume: number }) {
@@ -377,7 +387,7 @@ function CostBeats({ story, step, volume }: { story: StoryView; step: number; vo
                     </span>
                   ) : (
                     <span className="inline-block py-1 text-lg font-medium text-slate-400">
-                      {t(perReview === null ? "cost.baseline" : "cost.frontier")}
+                      {t(r.stage === "build" ? "cost.baseline" : "cost.frontier")}
                     </span>
                   )}
                 </div>
@@ -436,9 +446,11 @@ function PayoffBand({ story, step, open, onToggle }: { story: StoryView; step: n
       </div>
       {p.optimize.costPerReview !== null && p.train.costPerReview !== null ? (
         <div className="mt-3 text-xl tabular-nums text-slate-500">
-          {t("payoff.line", {
+          {t(p.baseRatio !== null && p.build.costPerReview !== null ? "payoff.lineWithBase" : "payoff.line", {
             from: usd2(fmt, per1k(p.optimize.costPerReview)),
             to: usd2(fmt, per1k(p.train.costPerReview)),
+            base: p.build.costPerReview !== null ? usd2(fmt, per1k(p.build.costPerReview)) : "",
+            baseRatio: p.baseRatio !== null ? fmt.number(p.baseRatio, { maximumFractionDigits: 0 }) : "",
             build: p.build.passed ?? "",
             optimize: p.optimize.passed ?? "",
             train: p.train.passed ?? "",
@@ -506,14 +518,15 @@ function DetailCard({ story, section, onClose }: { story: StoryView; section: Se
   const fmt = useFormat();
   const p = payoffFigures(story);
   const rung = section === "payoff" ? null : story.rungs.find((r) => r.stage === section);
+  const buildCost = story.costArms.find((c) => c.arm === p.build.arm);
   const optCost = story.costArms.find((c) => c.arm === p.optimize.arm);
   const trainCost = story.costArms.find((c) => c.arm === p.train.arm);
   const costLine = (cost: typeof optCost) =>
     cost
-      ? t("detail.payoff.costLine", {
+      ? t(cost.scaled ? "detail.payoff.costLineScaled" : "detail.payoff.costLine", {
           model: cost.model,
-          input: fmt.number(cost.input_tokens_mean),
-          output: fmt.number(cost.output_tokens_mean),
+          input: fmt.number(Math.round(cost.input_tokens_mean)),
+          output: fmt.number(Math.round(cost.output_tokens_mean)),
           inPrice: usd2(fmt, cost.usd_per_mtok_input),
           outPrice: usd2(fmt, cost.usd_per_mtok_output),
           per1k: usd2(fmt, per1k(cost.costPerReview)),
@@ -534,7 +547,15 @@ function DetailCard({ story, section, onClose }: { story: StoryView; section: Se
       ]
     : [
         t("detail.payoff.method"),
-        ...[costLine(optCost), costLine(trainCost)].filter((l): l is string => l !== null),
+        ...[costLine(buildCost), costLine(optCost), costLine(trainCost)].filter((l): l is string => l !== null),
+        ...(buildCost?.scaled && optCost
+          ? [
+              t("detail.payoff.baselineTokens", {
+                inRatio: fmt.number(buildCost.input_tokens_mean / optCost.input_tokens_mean, { maximumFractionDigits: 4 }),
+                outRatio: fmt.number(buildCost.output_tokens_mean / optCost.output_tokens_mean, { maximumFractionDigits: 4 }),
+              }),
+            ]
+          : []),
         ...(p.savings !== null && p.ratio !== null && p.optimize.costPerReview !== null && p.train.costPerReview !== null
           ? [
               t("detail.payoff.savings", {
@@ -542,6 +563,16 @@ function DetailCard({ story, section, onClose }: { story: StoryView; section: Se
                 from: usd2(fmt, per1k(p.optimize.costPerReview)),
                 pct: fmt.number(Math.round(p.savings * 100)),
                 ratio: fmt.number(p.ratio, { maximumFractionDigits: 0 }),
+              }),
+            ]
+          : []),
+        ...(p.baseSavings !== null && p.baseRatio !== null && p.build.costPerReview !== null && p.train.costPerReview !== null
+          ? [
+              t("detail.payoff.baseSavings", {
+                to: usd2(fmt, per1k(p.train.costPerReview)),
+                from: usd2(fmt, per1k(p.build.costPerReview)),
+                pct: fmt.number(Math.round(p.baseSavings * 100)),
+                ratio: fmt.number(p.baseRatio, { maximumFractionDigits: 0 }),
               }),
             ]
           : []),

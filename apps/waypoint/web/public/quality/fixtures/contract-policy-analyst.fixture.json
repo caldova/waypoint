@@ -71,9 +71,30 @@
     "method": "Model-token cost per review = (mean input tokens Ã— input price + mean output tokens Ã— output price) / 1M. No cache discount on either model.",
     "notes": [
       "Model-token cost only. Retrieval and training are not included.",
+      "Baseline (v15) tokens are not in the matched run: they are the optimized (v20) matched tokens scaled by the baseline ÷ optimized means from the same-harness 5-run validation (input × 0.9701, output × 0.9723).",
       "Fine-tuned MAI-2 Flash hosting cost is negligible at enterprise scale (engineering guidance)."
     ],
     "arms": {
+      "baseline-astra": {
+        "model": "gpt-6-astra",
+        "usd_per_mtok_input": 10,
+        "usd_per_mtok_output": 50,
+        "price_source": "Azure Global Standard retail list price for gpt-6-astra",
+        "scaled_from": {
+          "arm": "optimized-astra",
+          "source": "runs/validation-5run-3arm/output-items-{baseline,optimized}.json sample.usage: 5 runs × 100 items per arm, same harness",
+          "same_harness": {
+            "arm": {
+              "input_tokens_mean": 36802.214,
+              "output_tokens_mean": 1112.472
+            },
+            "reference": {
+              "input_tokens_mean": 37937.698,
+              "output_tokens_mean": 1144.146
+            }
+          }
+        }
+      },
       "optimized-astra": {
         "model": "gpt-6-astra",
         "input_tokens_mean": 21932,

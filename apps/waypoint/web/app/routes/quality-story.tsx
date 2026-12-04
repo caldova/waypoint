@@ -32,7 +32,7 @@ const HIDE_PAGE_SCROLLBAR = "html{scrollbar-width:none}html::-webkit-scrollbar{d
  * Tailwind's spacing and text scales are rebased on it; the big numbers and bars use it directly.
  */
 const FIT_TO_VIEWPORT =
-  ".ai-fit{--u:min(1px,calc((100dvh - 56px) / 1020));--spacing:calc(4*var(--u));" +
+  ".ai-fit{--u:min(1px,calc((100dvh - 56px) / 1050));--spacing:calc(4*var(--u));" +
   "--text-sm:calc(14*var(--u));--text-base:calc(16*var(--u));--text-lg:calc(18*var(--u));--text-xl:calc(20*var(--u));" +
   "--text-2xl:calc(24*var(--u));--text-3xl:calc(30*var(--u));--text-4xl:calc(36*var(--u))}";
 
@@ -306,11 +306,15 @@ function Evidence({ story }: { story: StoryView }) {
               <thead className="border-b border-slate-200 text-xs text-slate-600">
                 <tr>
                   <th className="px-4 py-2 font-semibold" />
-                  {story.costArms.map((cost) => (
-                    <th key={cost.arm} className="px-4 py-2 text-right font-semibold">
-                      {cost.model}
-                    </th>
-                  ))}
+                  {story.costArms.map((cost) => {
+                    const version = story.arms.find((a) => a.arm === cost.arm)?.agentVersion;
+                    return (
+                      <th key={cost.arm} className="px-4 py-2 text-right font-semibold">
+                        {cost.model}
+                        {version ? ` · ${t("evidence.agentVersion", { version })}` : ""}
+                      </th>
+                    );
+                  })}
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -318,9 +322,9 @@ function Evidence({ story }: { story: StoryView }) {
                   <td className="px-4 py-2 text-slate-700">{t("evidence.cost.tokens")}</td>
                   {story.costArms.map((cost) => (
                     <td key={cost.arm} className={cell}>
-                      {t("evidence.cost.tokensValue", {
-                        input: fmt.number(cost.input_tokens_mean),
-                        output: fmt.number(cost.output_tokens_mean),
+                      {t(cost.scaled ? "evidence.cost.tokensValueScaled" : "evidence.cost.tokensValue", {
+                        input: fmt.number(Math.round(cost.input_tokens_mean)),
+                        output: fmt.number(Math.round(cost.output_tokens_mean)),
                       })}
                     </td>
                   ))}
@@ -349,6 +353,13 @@ function Evidence({ story }: { story: StoryView }) {
             {story.costSource ? (
               <p className="mt-2 text-xs text-slate-500">{t("evidence.cost.source", { source: story.costSource })}</p>
             ) : null}
+            {story.costArms
+              .filter((cost) => cost.scaled)
+              .map((cost) => (
+                <p key={cost.arm} className="mt-1 text-xs text-slate-500">
+                  {t("evidence.cost.scaledNote", { source: cost.scaledSource ?? "" })}
+                </p>
+              ))}
           </div>
         ) : null}
         {dimensions.length > 0 ? (

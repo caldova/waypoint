@@ -21,7 +21,9 @@
       "price": "Precio de lista por 1M de tokens (entrada / salida)",
       "priceValue": "{{input}} / {{output}}",
       "source": "Conteo de tokens: {{source}}",
-      "per1k": "Costo del modelo por 1000 revisiones"
+      "per1k": "Costo del modelo por 1000 revisiones",
+      "tokensValueScaled": "~{{input}} / {{output}} (escalados)",
+      "scaledNote": "Los tokens de la línea base se escalan a partir de los tokens emparejados del agente optimizado con la proporción línea base ÷ optimizado del mismo arnés: {{source}}"
     },
     "lineage": "Evaluación de {{cases}} casos · evaluador {{grader}} · umbral {{threshold}}",
     "metrics": {
@@ -88,7 +90,8 @@
       "train": "Ajustado, con evidencia"
     },
     "per1k": "{{cost}} por 1000 revisiones",
-    "sameModel": "Mismo modelo que Optimizar"
+    "tokens": "{{input}} de entrada · {{output}} de salida por revisión",
+    "tokensScaled": "~{{input}} de entrada · {{output}} de salida por revisión"
   },
   "cost": {
     "heading": "Costo mensual del modelo con {{volume}} revisiones",
@@ -102,7 +105,8 @@
     "savings": "menos costo que el optimizado",
     "points": "puntos frente a la línea base",
     "how": "Cómo se calcula",
-    "line": "{{from}} → {{to}} por 1000 revisiones · {{build}} → {{optimize}} → {{train}} de {{cases}} aprobados"
+    "line": "{{from}} → {{to}} por 1000 revisiones · {{build}} → {{optimize}} → {{train}} de {{cases}} aprobados",
+    "lineWithBase": "{{from}} → {{to}} por 1000 revisiones · {{baseRatio}}× menos que la línea base ({{base}}) · {{build}} → {{optimize}} → {{train}} de {{cases}} aprobados"
   },
   "whatIf": {
     "label": "Y si",
@@ -122,7 +126,10 @@
       "savings": "Menos costo: 1 − {{to}} ÷ {{from}} ≈ {{pct}} % ({{ratio}}× menos).",
       "points": "Puntos: {{train}} − {{build}} = +{{points}} frente a la línea base; {{below}} puntos por debajo de los {{optimize}} del agente optimizado.",
       "evidence": "Etapa Entrenar: la aplicación busca la evidencia de la política y se la pasa al modelo.",
-      "tokens": "Tokens medidos en ambos modelos en una ejecución equiparada: 3 ejecuciones × 100 revisiones cada una. Se excluye el hospedaje; es insignificante a escala empresarial."
+      "tokens": "Tokens del agente optimizado y del ajustado medidos en una ejecución emparejada: 3 ejecuciones × 100 revisiones cada una. Se excluye el hospedaje; es insignificante a escala empresarial.",
+      "costLineScaled": "Línea base ({{model}}): ~{{input}} tokens de entrada / {{output}} de salida (escalados) a {{inPrice}} / {{outPrice}} por 1 M → {{per1k}} por 1000 revisiones.",
+      "baselineTokens": "Los tokens de la línea base están escalados, no medidos en la ejecución emparejada: los tokens emparejados del agente optimizado × línea base ÷ optimizado de la validación de 5 ejecuciones con el mismo arnés (entrada × {{inRatio}}, salida × {{outRatio}}).",
+      "baseSavings": "Frente a la línea base: 1 − {{to}} ÷ {{from}} ≈ {{pct}}% ({{ratio}}× menos)."
     }
   },
   "nav": {
