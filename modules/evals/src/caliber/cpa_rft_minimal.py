@@ -47,7 +47,8 @@ HYPERPARAMETERS = {
 }
 # Rows per category drawn from the 288 first-pass train rows, weighted toward the categories where
 # the base model with the minimal prompt had the most headroom in the probe (recover, ambiguous,
-# escalate); missing_condition was already ~0.88. Approve stays at ~20% so approval recall is trained.
+# escalate); missing_condition was already ~0.88. Approve stays at ~20% so approval recall is
+# trained.
 MIX = {
     "approve": 48,
     "recover": 80,
@@ -257,7 +258,8 @@ def package(runs: Path = RUNS) -> dict[str, Any]:
         "base_model": base.BASE_MODEL, "suffix": SUFFIX, "seed": SEED,
         "training_type": base.TRAINING_TYPE, "hyperparameters": payload["method"]["reinforcement"][
             "hyperparameters"], "expected_steps": steps(len(train)),
-        "source": {"dir": SOURCE_DIR_NAME, "train_rows": len(train_src), "validation_rows": len(val_src)},
+        "source": {"dir": SOURCE_DIR_NAME, "train_rows": len(train_src),
+                   "validation_rows": len(val_src)},
         "developer": {"instructions": MINIMAL_NAME, "chars": len(developer),
                       "sha256": base._sha(developer.encode())},
         "mix": MIX, "mix_duplicates": MIX_DUPLICATES,
@@ -337,7 +339,8 @@ def write_grader_suite(runs: Path = RUNS) -> dict[str, Any]:
     reward = reward_v3()
     source, _ = packaged_v3()
     packaged = base.load_packaged_grader(source)
-    item = next(r for r in validation if "approve" in r["reference"]["v3_contract"]["forbidden_supports"])
+    item = next(r for r in validation
+                if "approve" in r["reference"]["v3_contract"]["forbidden_supports"])
     gold = item["reference"]["expected_output_json"]
     samples = {"gold": json.dumps(gold), **base.bad_samples(gold, item["reference"]),
                **base.malformed_samples(gold)}
@@ -352,7 +355,8 @@ def write_grader_suite(runs: Path = RUNS) -> dict[str, Any]:
                       "expected_flags": sorted(reward.evaluate_reward(sample, item)["flags"])})
     without = {k: v for k, v in item.items() if k != "messages"}
     cases.append({"name": "gold_without_messages", "grader": "packaged", "item": "no_messages",
-                  "model_sample": samples["gold"], "expected": packaged.grade(samples["gold"], without)})
+                  "model_sample": samples["gold"],
+                  "expected": packaged.grade(samples["gold"], without)})
     for name in base.probe_grader_sources():
         cases.append({"name": name, "grader": name, "item": "full", "model_sample": samples["gold"],
                       "expected": None})
@@ -450,11 +454,14 @@ def upload(runs: Path = RUNS) -> dict[str, Any]:
         if base._sha(path.read_bytes()) != manifest["artifacts"][split]["sha256"]:
             raise SystemExit(f"{split}.jsonl differs from the manifest")
         earlier = prior.get(split) or {}
-        if earlier.get("sha256") == manifest["artifacts"][split]["sha256"] and earlier.get("id"):
-            if base._call("GET", f"/files/{earlier['id']}").get("status") == "processed":
-                files[split] = earlier
-                payload[key] = earlier["id"]
-                continue
+        if (
+            earlier.get("sha256") == manifest["artifacts"][split]["sha256"]
+            and earlier.get("id")
+            and base._call("GET", f"/files/{earlier['id']}").get("status") == "processed"
+        ):
+            files[split] = earlier
+            payload[key] = earlier["id"]
+            continue
         if UPLOAD_PREFIX:  # portal-visible file name; identical bytes, so the manifest sha holds
             named = out / f"{UPLOAD_PREFIX}{split}.jsonl"
             named.write_bytes(path.read_bytes())
@@ -506,16 +513,19 @@ def submit_gate(runs: Path = RUNS) -> dict[str, Any]:
     for key, value in HYPERPARAMETERS.items():
         if reinforcement["hyperparameters"].get(key) != value:
             problems.append(f"hyperparameter {key}")
-    if base._sha(reinforcement["grader"]["source"].encode()) != manifest["grader"]["packaged_sha256"]:
+    grader_sha = base._sha(reinforcement["grader"]["source"].encode())
+    if grader_sha != manifest["grader"]["packaged_sha256"]:
         problems.append("grader differs from manifest")
     remote = out / "grader-suite-remote.json"
-    if not (remote.exists() and json.loads(remote.read_text(encoding="utf-8"))["verdict"]["passed"]):
+    if not (remote.exists()
+            and json.loads(remote.read_text(encoding="utf-8"))["verdict"]["passed"]):
         problems.append("remote grader suite has not passed")
     validated = out / "grader-validate.json"
     record = json.loads(validated.read_text(encoding="utf-8")) if validated.exists() else {}
     if not record or (record.get("response") or {}).get("_http_status"):
         problems.append("graders/validate has not passed")
-    elif record["grader_sha256"] != base._sha(json.dumps(reinforcement["grader"], sort_keys=True).encode()):
+    elif record["grader_sha256"] != base._sha(
+            json.dumps(reinforcement["grader"], sort_keys=True).encode()):
         problems.append("validated grader differs from payload")
     if not estimate(manifest)["within_cap"]:
         problems.append("estimate above cap")
@@ -531,7 +541,8 @@ def submit(approve: bool, runs: Path = RUNS) -> dict[str, Any]:
         raise SystemExit("submit gate failed: " + "; ".join(gate["problems"]))
     payload = json.loads((out / "payload.json").read_text(encoding="utf-8"))
     base._write_json(out / "job.submit-attempt.json", {
-        "at": time.time(), "payload_sha256": base._sha(json.dumps(payload, sort_keys=True).encode())})
+        "at": time.time(),
+        "payload_sha256": base._sha(json.dumps(payload, sort_keys=True).encode())})
     job = base._call("POST", "/fine_tuning/jobs", payload)
     base._write_json(out / "job.submitted.json", job)
     return job
@@ -541,7 +552,8 @@ def training_start(events: list[dict[str, Any]]) -> float | None:
     # Only the "Training started." event; preprocessing ("... running for file training file")
     # and the GPU queue precede it and are not training time.
     return min((e["created_at"] for e in events
-                if str(e.get("message", "")).strip().lower().startswith("training started")), default=None)
+                if str(e.get("message", "")).strip().lower().startswith("training started")),
+               default=None)
 
 
 def spend_decision(started: float | None, checkpoints: list[dict[str, Any]], now: float,
@@ -593,8 +605,11 @@ def _ok(body: dict[str, Any], what: str) -> dict[str, Any]:
     return body
 
 
-def monitor(job_id: str, runs: Path = RUNS, interval_s: int = 600, once: bool = False) -> dict[str, Any]:
-    """Overnight owner: logs spend and new checkpoints; pauses (never cancels) at COST_PAUSE_USD accrued.
+def monitor(
+    job_id: str, runs: Path = RUNS, interval_s: int = 600, once: bool = False
+) -> dict[str, Any]:
+    """Overnight owner: logs spend and new checkpoints; pauses (never cancels) at
+    COST_PAUSE_USD accrued.
 
     The earliest training start is persisted, so a failed or truncated poll never resets the
     clock; on API errors spend keeps accruing from the persisted start and the triggers still fire.
@@ -612,21 +627,25 @@ def monitor(job_id: str, runs: Path = RUNS, interval_s: int = 600, once: bool = 
             events = _all_events(job_id)
             start = training_start(events)
             if start is None:  # fallback: training is certainly under way once metrics appear
-                start = min((e["created_at"] for e in events if e.get("type") == "metrics"), default=None)
+                start = min((e["created_at"] for e in events if e.get("type") == "metrics"),
+                            default=None)
             if start is not None:
                 state["started_at"] = min(x for x in (start, state["started_at"]) if x is not None)
             # Checkpoints are listable only once the job is terminal; progress comes from metrics.
             metrics = [e["data"] for e in events if e.get("type") == "metrics" and e.get("data")]
-            state["max_step"] = max([m.get("step") or 0 for m in metrics] + [state.get("max_step", 0)])
+            state["max_step"] = max(
+                [m.get("step") or 0 for m in metrics] + [state.get("max_step", 0)])
             state["latest_metrics"] = max(metrics, key=lambda m: m.get("step") or 0, default=None)
             state["validation_regressed"] = validation_regressed(metrics)
             if state["status"] in ("succeeded", "failed", "cancelled"):
                 state["checkpoints"] = _ok(base._call(
-                    "GET", f"/fine_tuning/jobs/{job_id}/checkpoints"), "checkpoints").get("data", [])
+                    "GET", f"/fine_tuning/jobs/{job_id}/checkpoints"), "checkpoints").get(
+                        "data", [])
         except Exception as exc:  # keep the spend clock running through API failures
             record["error"] = str(exc)[:300]
         progress = state["checkpoints"] + [{"step_number": state.get("max_step", 0)}]
-        decision = spend_decision(state["started_at"], progress, time.time(), manifest["expected_steps"])
+        decision = spend_decision(
+            state["started_at"], progress, time.time(), manifest["expected_steps"])
         fresh = [c for c in state["checkpoints"] if c["id"] not in state["seen"]]
         state["seen"] += [c["id"] for c in fresh]
         latest = state.get("latest_metrics") or {}
@@ -637,7 +656,8 @@ def monitor(job_id: str, runs: Path = RUNS, interval_s: int = 600, once: bool = 
                                         "model": c.get("fine_tuned_model_checkpoint"),
                                         "metrics": c.get("metrics")} for c in fresh]}
         if state.get("validation_regressed") and decision["action"] != "pause":
-            decision |= {"action": "pause", "reason": "validation reward <= step 0 twice after step 6"}
+            decision |= {"action": "pause",
+                         "reason": "validation reward <= step 0 twice after step 6"}
             record |= {k: decision[k] for k in ("action", "reason")}
         if decision["action"] == "pause" and not AUTO_PAUSE:
             decision |= {"action": "alert", "would_pause": True}

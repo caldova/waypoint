@@ -1,4 +1,6 @@
-"""r5 RFT reward for contract-policy-analyst: hard gate (reward v5 + contract checker rules) x rubric v1.
+"""r5 RFT reward for contract-policy-analyst.
+
+Hard gate (reward v5 + contract checker rules) x rubric v1.
 
 The packaged python grader is reward v5 with its ``grade`` renamed ``_v5_grade`` and the r5 gate
 appended; it returns 1.0 or 0.0. The service-side multi grader multiplies it by a ``score_model``
@@ -29,7 +31,8 @@ def gate_source() -> str:
     v5 = V5_PATH.read_text(encoding="utf-8")
     if v5.count(_V5_GRADE) != 1:
         raise ValueError("reward v5 must define exactly one grade()")
-    renamed = v5.replace(_V5_GRADE, "\ndef _v5_grade(sample: Any, item: dict[str, Any]) -> float:\n")
+    renamed = v5.replace(
+        _V5_GRADE, "\ndef _v5_grade(sample: Any, item: dict[str, Any]) -> float:\n")
     return renamed + "\n\n" + GATE_PATH.read_text(encoding="utf-8")
 
 

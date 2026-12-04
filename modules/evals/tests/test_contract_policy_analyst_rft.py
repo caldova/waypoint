@@ -294,7 +294,8 @@ packaged_v3 = rft.load_packaged_grader(rft.packaged_grader_source(path=REWARD_V3
 
 
 def _category_item(train_rows, category: str) -> tuple[dict, dict]:
-    row = copy.deepcopy(next(r for r in train_rows if r["reference"]["v3_contract"]["category"] == category))
+    row = copy.deepcopy(next(
+        r for r in train_rows if r["reference"]["v3_contract"]["category"] == category))
     return _item(row), copy.deepcopy(row["reference"]["expected_output_json"])
 
 
@@ -322,9 +323,11 @@ def test_reward_v3_gold_scores_one_and_all_unknown_never_passes_a_decision(train
     result = _v3(unknown, item)
     if category in ("approve", "recover", "escalate"):
         assert result["score"] <= 0.35
-        assert {"missed_approval" if category == "approve" else "missed_decision"} <= set(result["flags"])
+        expected_flag = "missed_approval" if category == "approve" else "missed_decision"
+        assert {expected_flag} <= set(result["flags"])
     else:  # review/unknown is itself the required call for these categories
-        assert result["score"] == 1.0 and not {"missed_decision", "missed_approval"} & set(result["flags"])
+        assert result["score"] == 1.0
+        assert not {"missed_decision", "missed_approval"} & set(result["flags"])
 
 
 def test_reward_v3_separates_observation_approvals_from_actionable_ones(train_rows):
@@ -390,7 +393,8 @@ def test_reward_v3_adversarial_outputs(train_rows):
         assert _v3(malformed, item)["score"] == 0.0
 
     omitted = copy.deepcopy(gold)
-    omitted["evidence"] = [r for r in omitted["evidence"] if r not in _by_role(item, omitted, "policy")]
+    omitted["evidence"] = [
+        r for r in omitted["evidence"] if r not in _by_role(item, omitted, "policy")]
     result = _v3(omitted, item)
     assert result["score"] <= 0.3 and "missed_obligation" in result["flags"]
 
@@ -453,11 +457,13 @@ def _v4(output, item) -> dict:
 def test_reward_v4_gold_scores_one_on_every_train_row(train_rows):
     for row in train_rows:
         item = _item(copy.deepcopy(row))
-        assert reward_v4.evaluate_reward(json.dumps(row["reference"]["expected_output_json"]), item)["score"] == 1.0, row["id"]
+        sample = json.dumps(row["reference"]["expected_output_json"])
+        assert reward_v4.evaluate_reward(sample, item)["score"] == 1.0, row["id"]
 
 
 def test_reward_v4_policy_row_approve_is_zero_even_on_approval_items(train_rows):
-    # r2 failure: v3 capped a policy-row approve on approve items at 0.35; the judge calls it a false approval.
+    # r2 failure: v3 capped a policy-row approve on approve items at 0.35; the judge calls it a
+    # false approval.
     item, gold = _category_item(train_rows, "approve")
     for row in _by_role(item, gold, "policy"):
         row["supports"] = "approve"
@@ -508,10 +514,12 @@ def test_reward_v4_rule_approve_on_non_approval_item_is_zero(train_rows):
 def test_reward_v4_gap_excess_caps_over_listed_gaps_only_beyond_slack(train_rows):
     item, gold = _category_item(train_rows, "missing_condition")
     slack = copy.deepcopy(gold)
-    slack["unsupported"] = gold["unsupported"] + [f"Extra gap {i}." for i in range(reward_v4.GAP_SLACK)]
+    slack["unsupported"] = gold["unsupported"] + [
+        f"Extra gap {i}." for i in range(reward_v4.GAP_SLACK)]
     assert "gap_excess" not in _v4(slack, item)["flags"]
     stuffed = copy.deepcopy(gold)
-    stuffed["unsupported"] = gold["unsupported"] + [f"Extra gap {i}." for i in range(reward_v4.GAP_SLACK + 1)]
+    stuffed["unsupported"] = gold["unsupported"] + [
+        f"Extra gap {i}." for i in range(reward_v4.GAP_SLACK + 1)]
     result = _v4(stuffed, item)
     assert "gap_excess" in result["flags"] and result["score"] <= reward_v4.GAP_EXCESS_CAP
 
@@ -599,7 +607,7 @@ def test_reward_v4_negated_or_descriptive_payment_language_is_not_flagged(train_
     assert "false_approval" not in _v4(noted, item)["flags"]
 
 
-# ---------------------------------------------------------------- reward v5 (r4, asymmetric false approval)
+# ------------------------------------------------ reward v5 (r4, asymmetric false approval)
 REWARD_V5_PATH = rft.REWARD_PATH.with_name("contract_policy_analyst_rft_reward_v5.py")
 reward_v5 = rft.load_module(REWARD_V5_PATH)
 packaged_v5 = rft.load_packaged_grader(rft.packaged_grader_source(path=REWARD_V5_PATH)[0])
@@ -615,7 +623,8 @@ def _v5(output, item) -> dict:
 def test_reward_v5_gold_scores_one_on_every_train_row(train_rows):
     for row in train_rows:
         item = _item(copy.deepcopy(row))
-        assert reward_v5.evaluate_reward(json.dumps(row["reference"]["expected_output_json"]), item)["score"] == 1.0, row["id"]
+        sample = json.dumps(row["reference"]["expected_output_json"])
+        assert reward_v5.evaluate_reward(sample, item)["score"] == 1.0, row["id"]
 
 
 @pytest.mark.parametrize("category", CATEGORIES)
@@ -668,5 +677,6 @@ def test_reward_v5_prose_floor_is_relative_to_gold_length(train_rows):
     terse["summary"] = " ".join(gold["summary"].split()[: int(len(gold["summary"].split()) * 0.4)])
     assert "short_prose" in _v5(terse, item)["flags"]
     near = copy.deepcopy(gold)
-    near["summary"] = " ".join(gold["summary"].split()[: math.ceil(len(gold["summary"].split()) * 0.8)])
+    words = gold["summary"].split()
+    near["summary"] = " ".join(words[: math.ceil(len(words) * 0.8)])
     assert "short_prose" not in _v5(near, item)["flags"]

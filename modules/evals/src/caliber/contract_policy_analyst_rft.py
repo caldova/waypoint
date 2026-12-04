@@ -163,7 +163,10 @@ def banned_calls(source: str) -> list[str]:
 def packaged_grader_source(
     original: str | None = None, path: Path | None = None,
 ) -> tuple[str, dict[str, Any]]:
-    """Reward (frozen v2 by default) with the sandbox transforms; the file itself is never edited."""
+    """Reward (frozen v2 by default) with the sandbox transforms.
+
+    The file itself is never edited.
+    """
     path = REWARD_PATH if path is None else path
     original = path.read_text(encoding="utf-8") if original is None else original
     anchor = "\nfrom typing import Any\n"

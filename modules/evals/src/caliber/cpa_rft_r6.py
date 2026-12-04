@@ -1,10 +1,10 @@
 """r6 RFT reward for contract-policy-analyst: r5 gate x rubric v1 x citation-split term.
 
 r6 clones r5 (same data, gate, rubric judge) and adds one python child, ``cite``
-(``graders/contract-policy-analyst/contract_policy_analyst_r6_citation.py``), that rewards the v20-style
-two-row split for the sponsor/provider status check. The parent combines them as
-``code * judge * (0.5 + 0.5 * cite)``: the gate still only removes reward, and a judge-passing answer that
-omits the policy row or merges the status values onto it keeps half its reward.
+(``graders/contract-policy-analyst/contract_policy_analyst_r6_citation.py``), that rewards the
+v20-style two-row split for the sponsor/provider status check. The parent combines them as
+``code * judge * (0.5 + 0.5 * cite)``: the gate still only removes reward, and a judge-passing
+answer that omits the policy row or merges the status values onto it keeps half its reward.
 """
 
 from __future__ import annotations

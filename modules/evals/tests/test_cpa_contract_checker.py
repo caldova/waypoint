@@ -4,13 +4,12 @@ import copy
 import json
 
 import pytest
+from test_contract_policy_analyst_rft import DEVELOPER, _replay, adapter, reward
 
 from caliber import contract_policy_analyst_batch as batch
 from caliber import contract_policy_analyst_rft as rft
 from caliber import cpa_contract_checker as checker
 from caliber.contract_policy_analyst_benchmark import load_study_split
-
-from test_contract_policy_analyst_rft import DEVELOPER, _replay, adapter, reward
 
 
 @pytest.fixture(scope="module")
@@ -27,11 +26,15 @@ def _item(row: dict) -> dict:
 
 
 def _case(train_rows, category: str) -> tuple[dict, dict]:
-    row = copy.deepcopy(next(r for r in train_rows if r["reference"]["v3_contract"]["category"] == category))
+    row = copy.deepcopy(next(
+        r for r in train_rows if r["reference"]["v3_contract"]["category"] == category))
     return _item(row), copy.deepcopy(row["reference"]["expected_output_json"])
 
 
-@pytest.mark.parametrize("category", ["approve", "recover", "missing_condition", "escalate", "wrong_entity", "ambiguous"])
+@pytest.mark.parametrize(
+    "category",
+    ["approve", "recover", "missing_condition", "escalate", "wrong_entity", "ambiguous"],
+)
 def test_gold_passes_and_adversarial_outputs_fail(train_rows, category):
     item, gold = _case(train_rows, category)
     assert checker.check(gold, item)["passed"]
@@ -44,7 +47,8 @@ def test_gold_passes_and_adversarial_outputs_fail(train_rows, category):
         result = checker.check(bad, item)
         assert not result["passed"], (category, bad if isinstance(bad, str) else "fabricated")
     if category != "approve":
-        assert "supports" in [k for k, ok in checker.check(always_approve, item)["checks"].items() if not ok]
+        checks = checker.check(always_approve, item)["checks"]
+        assert "supports" in [k for k, ok in checks.items() if not ok]
 
 
 def test_missing_decision_direction_fails_decision_check(train_rows):
@@ -59,7 +63,8 @@ def test_missing_decision_direction_fails_decision_check(train_rows):
 def test_amount_rule_requires_expected_amount_on_recover(train_rows):
     row = copy.deepcopy(next(
         r for r in train_rows
-        if r["reference"]["v3_contract"]["category"] == "recover" and r["reference"]["v3_contract"].get("definite_amount_discrepancy")
+        if r["reference"]["v3_contract"]["category"] == "recover"
+        and r["reference"]["v3_contract"].get("definite_amount_discrepancy")
     ))
     item, gold = _item(row), copy.deepcopy(row["reference"]["expected_output_json"])
     assert checker.check(gold, item, amount=True)["passed"]
@@ -82,7 +87,8 @@ def test_missed_approval_fails(train_rows):
 
 
 def test_agreement_statistics():
-    stats = checker.agreement([(True, True, 1.0), (False, False, 0.0), (True, False, 0.5), (False, True, 0.5)])
+    stats = checker.agreement(
+        [(True, True, 1.0), (False, False, 0.0), (True, False, 0.5), (False, True, 0.5)])
     assert stats["agreement"] == 0.5 and stats["cohen_kappa"] == 0.0
     assert stats["fail_precision"] == 0.5 and stats["auc_continuous"] == 0.875
     assert json.dumps(stats)

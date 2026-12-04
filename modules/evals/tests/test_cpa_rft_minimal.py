@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import collections
-import copy
 import json
 
 import pytest
@@ -168,14 +167,17 @@ def test_r4_monitor_is_alert_only_and_never_pauses(tmp_path, monkeypatch):
         monkeypatch.setattr(minimal.base, "_call", fake_call)
         monkeypatch.setattr(minimal.time, "time", lambda: 1000 + 20 * 3600)
         record = minimal.monitor("job", tmp_path, once=True)
-        assert record["accrued_usd"] == 800 and record["action"] == "alert" and record["would_pause"]
+        assert record["accrued_usd"] == 800 and record["action"] == "alert"
+        assert record["would_pause"]
         assert all(method != "POST" for method, _ in calls)
     finally:
         minimal.use_profile("r2")
 
 
 def test_validation_regressed_needs_two_late_evals_at_or_below_step_zero():
-    m = lambda s, v: {"step": s, "full_valid_mean_reward": v}
+    def m(s, v):
+        return {"step": s, "full_valid_mean_reward": v}
+
     assert not minimal.validation_regressed([m(0, 0.5), m(2, 0.4), m(4, 0.4)])
     assert not minimal.validation_regressed([m(0, 0.5), m(8, 0.4), m(10, 0.6)])
     assert minimal.validation_regressed([m(0, 0.5), m(8, 0.5), m(10, 0.45)])
