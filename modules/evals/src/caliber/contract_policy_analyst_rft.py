@@ -40,6 +40,11 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
+from caliber import caldova_auth
+from caliber import cpa_final_test_guard as final_test_guard
+
+caldova_auth.configure_process()
+
 REPO = Path(__file__).resolve().parents[4]
 AGENT_ROOT = REPO / "modules" / "agents" / "contract-policy-analyst"
 OUT = AGENT_ROOT / "runs" / "rft-mai2"
@@ -155,9 +160,12 @@ def banned_calls(source: str) -> list[str]:
     ]
 
 
-def packaged_grader_source(original: str | None = None) -> tuple[str, dict[str, Any]]:
-    """Frozen reward v2 with the sandbox transforms; the frozen file itself is never edited."""
-    original = REWARD_PATH.read_text(encoding="utf-8") if original is None else original
+def packaged_grader_source(
+    original: str | None = None, path: Path | None = None,
+) -> tuple[str, dict[str, Any]]:
+    """Reward (frozen v2 by default) with the sandbox transforms; the file itself is never edited."""
+    path = REWARD_PATH if path is None else path
+    original = path.read_text(encoding="utf-8") if original is None else original
     anchor = "\nfrom typing import Any\n"
     if original.count(anchor) != 1:
         raise ValueError("expected exactly one 'from typing import Any' import")
@@ -175,9 +183,9 @@ def packaged_grader_source(original: str | None = None) -> tuple[str, dict[str, 
     if source.count("\ndef grade(") != 1:
         raise ValueError("grader must define exactly one top-level grade(sample, item)")
     return source, {
-        "original_path": _rel(REWARD_PATH),
+        "original_path": _rel(path),
         "original_lf_text_sha256": _sha(original.encode()),
-        "original_file_bytes_sha256": _sha(REWARD_PATH.read_bytes()),
+        "original_file_bytes_sha256": _sha(path.read_bytes()),
         "packaged_sha256": _sha(source.encode()),
         "transforms": [
             "insert _Pattern (re.compile stand-in) and _prompt_messages after typing import",
@@ -437,14 +445,178 @@ def score_parity(
     return {"scores": scores, "mismatches": mismatches}
 
 
+_SOURCE_KIND_FIELDS = {
+    "source", "sourcekind", "sourcetype", "origin", "originkind", "origintype",
+    "inputsource", "capturesource", "type", "kind",
+}
+_SOURCE_ID_FIELDS = {
+    "evalid", "evalname", "evalrunid", "evaluationid", "evaluationname", "evaluationrunid",
+    "runid", "runname", "traceid", "tracename", "responseid", "responsename",
+    "teacherresponseid", "captureresponseid", "datasetid", "datasetname", "operationid",
+    "conversationid", "sourceid", "originid", "artifactid", "traceparent",
+}
+_TRACE_EVAL_ID_FIELDS = {
+    "evalid", "evalname", "evalrunid", "evaluationid", "evaluationname", "evaluationrunid",
+    "traceid", "tracename", "traceparent",
+}
+_SOURCE_PATH_FIELDS = {"path", "filepath", "sourcepath", "inputpath", "originpath", "uri"}
+_SOURCE_KIND_RE = re.compile(r"(?:^|[^a-z0-9])(?:eval(?:uation)?s?|traces?)", re.I)
+_SOURCE_PATH_RE = re.compile(
+    r"(?:^|[/\\])(?:eval[-_]?results?|eval[-_]?history|traces?)(?:[/\\]|$)"
+    r"|(?:^|[/\\])output-items\.jsonl$",
+    re.I,
+)
+
+
+def _source_lineage(*sources: Any) -> tuple[bool, bool, list[dict[str, str]]]:
+    """Find recognizable eval/trace kinds and their identifying provenance."""
+    recognized = has_id = False
+    evidence: list[dict[str, str]] = []
+    stack: list[tuple[str, Any]] = [("", source) for source in sources]
+    seen: set[int] = set()
+    retained: list[Any] = []
+    while stack:
+        parent, value = stack.pop()
+        if isinstance(value, Path):
+            if _SOURCE_PATH_RE.search(str(value)) or _SOURCE_PATH_RE.search(str(value.resolve())):
+                recognized = True
+            continue
+        if isinstance(value, str):
+            if parent in {"eval", "evaluation", "trace"}:
+                recognized = True
+                evidence.append({"source": parent})
+                if value and not any(char.isspace() for char in value):
+                    has_id = True
+                    evidence.append({"traceid" if parent == "trace" else "evalid": value})
+            if parent in _SOURCE_KIND_FIELDS and _SOURCE_KIND_RE.search(value):
+                recognized = True
+                if len(value) <= 128 and not any(char.isspace() for char in value):
+                    evidence.append({parent: value})
+                else:
+                    evidence.append({"source": "eval-or-trace"})
+            if parent in _SOURCE_PATH_FIELDS and _SOURCE_PATH_RE.search(value):
+                recognized = True
+            if (
+                parent in _SOURCE_ID_FIELDS
+                and value.strip()
+                and len(value) <= 2048
+                and not any(ord(char) < 32 or ord(char) == 127 for char in value)
+                and (parent.endswith("name") or not any(char.isspace() for char in value))
+            ):
+                has_id = True
+                recognized |= parent in _TRACE_EVAL_ID_FIELDS
+                evidence.append({parent: value})
+            text = value.lstrip()
+            if text.startswith(("{", "[", '"')):
+                try:
+                    decoded = json.loads(text)
+                except (ValueError, RecursionError):
+                    pass
+                else:
+                    if decoded != value:
+                        stack.append(("", decoded))
+            continue
+        if not isinstance(value, (dict, list, tuple)):
+            continue
+        if id(value) in seen:
+            continue
+        seen.add(id(value))
+        retained.append(value)
+        if isinstance(value, dict):
+            if parent in {"eval", "evaluation", "trace", "traces"}:
+                recognized = True
+                evidence.append({"source": parent})
+            for key, child in value.items():
+                normalized = re.sub(r"[^a-z0-9]", "", key.lower()) if isinstance(key, str) else ""
+                if normalized == "source" and (
+                    parent == "grader" or value.get("type") == "python"
+                ):
+                    normalized = ""  # Python grader code is not an input source kind.
+                if normalized == "id" and parent in {
+                    "eval", "evaluation", "trace", "provenance", "lineage", "source", "origin",
+                }:
+                    normalized = "sourceid"
+                stack.append((normalized, child))
+        else:
+            stack.extend(("", child) for child in value)
+    return recognized, has_id, evidence
+
+
+def _guard_curation_input(*sources: Any) -> None:
+    final_test_guard.assert_curation_allowed(*sources)
+    recognized, has_id, _ = _source_lineage(*sources)
+    if recognized and not has_id:
+        raise final_test_guard.FinalTestGuardError(
+            "Eval/trace-sourced input lacks identifying provenance; curation is blocked."
+        )
+
+
+def _read_curation_json(path: Path) -> Any:
+    final_test_guard.assert_curation_allowed(path)
+    text = path.read_text(encoding="utf-8")
+    final_test_guard.assert_curation_allowed(text)
+    try:
+        return json.loads(text)
+    except (ValueError, RecursionError) as exc:
+        raise final_test_guard.FinalTestGuardError("Cannot inspect a JSON curation input.") from exc
+
+
+def _guard_packaged_inputs(out: Path) -> tuple[dict[str, Any], dict[str, Any], dict[str, Path]]:
+    """Check both local splits before any upload or submission can occur."""
+    final_test_guard.assert_curation_allowed(out)
+    payload = _read_curation_json(out / "payload.json")
+    manifest = _read_curation_json(out / "manifest.json")
+    _guard_curation_input(payload, manifest)
+    upload_path = out / "upload.json"
+    if upload_path.exists():
+        _guard_curation_input(_read_curation_json(upload_path))
+    paths: dict[str, Path] = {}
+    for split in ("train", "validation"):
+        artifact = manifest["artifacts"][split]
+        path = REPO / artifact["path"]
+        final_test_guard.assert_curation_allowed(path, artifact)
+        data = path.read_bytes()
+        try:
+            text = data.decode("utf-8")
+            final_test_guard.assert_curation_allowed(path, artifact, text)
+            rows = []
+            for line in text.splitlines():
+                if line.strip():
+                    final_test_guard.assert_curation_allowed(line)
+                    rows.append(json.loads(line))
+        except (UnicodeError, ValueError, RecursionError) as exc:
+            if isinstance(exc, final_test_guard.FinalTestGuardError):
+                raise
+            raise final_test_guard.FinalTestGuardError(
+                "Cannot inspect packaged training or validation data."
+            ) from exc
+        if not rows:
+            _guard_curation_input(path, artifact)
+        for row in rows:
+            _guard_curation_input(path, artifact, row)
+        if _sha(data) != artifact["sha256"]:
+            sys.exit("Packaged training or validation data changed since packaging.")
+        paths[split] = path
+    return payload, manifest, paths
+
+
+@final_test_guard.curation_session()
 def load_teacher_captures(index_path: Path) -> dict[str, dict[str, Any]]:
     """Read and re-verify teacher captures listed by the capture run's index."""
+    final_test_guard.assert_curation_allowed(index_path)
     from castia.observe.tool_capture import verify_tool_capture
 
-    index = json.loads(index_path.read_text(encoding="utf-8"))
+    index = _read_curation_json(index_path)
+    final_test_guard.assert_curation_allowed(index)
+    index_metadata = {key: value for key, value in index.items() if key != "captures"}
     out: dict[str, dict[str, Any]] = {}
+    if not index["captures"]:
+        _guard_curation_input(index_path, index_metadata)
     for entry in index["captures"]:
-        doc = json.loads((index_path.parent / entry["path"]).read_text(encoding="utf-8"))
+        path = index_path.parent / entry["path"]
+        final_test_guard.assert_curation_allowed(index_metadata, entry, path)
+        doc = _read_curation_json(path)
+        _guard_curation_input(index_path, index_metadata, entry, path, doc)
         served = (doc.get("provenance") or {}).get("instructions_sha256")
         problem = None
         if verify_tool_capture(doc)["status"] != "verified" or not doc.get("complete"):
@@ -455,17 +627,22 @@ def load_teacher_captures(index_path: Path) -> dict[str, dict[str, Any]]:
             problem = "capture_input_mismatch"
         elif served != INSTRUCTIONS_SHA256:
             problem = "served_instructions_mismatch"
+        provenance: dict[str, Any] = {
+            "teacher_response_id": entry["response_id"],
+            "teacher_instructions_sha256": served,
+            "teacher_agent_version": entry.get("agent_version"),
+        }
+        recognized, _, evidence = _source_lineage(index_path, index_metadata, entry, path, doc)
+        if recognized:
+            provenance["capture_source_lineage"] = [{"source": "eval-or-trace"}, *evidence]
         out[entry["id"]] = {
             "capture": doc, "problem": problem,
-            "provenance": {
-                "teacher_response_id": entry["response_id"],
-                "teacher_instructions_sha256": served,
-                "teacher_agent_version": entry.get("agent_version"),
-            },
+            "provenance": provenance,
         }
     return out
 
 
+@final_test_guard.curation_session()
 def package(
     captures: dict[str, dict[str, Any]],
     *,
@@ -473,6 +650,9 @@ def package(
     pass_threshold: float,
     threshold_basis: str,
 ) -> dict[str, Any]:
+    final_test_guard.assert_curation_allowed(out, captures, SOURCE_SPLIT, HELD_OUT_SPLITS)
+    for entry in captures.values():
+        _guard_curation_input(entry)
     from caliber import contract_policy_analyst_batch as batch
     from caliber.contract_policy_analyst_benchmark import load_study_split
 
@@ -489,6 +669,9 @@ def package(
     rows = load_study_split(
         repo=REPO, split=SOURCE_SPLIT, reference_version=batch.FROZEN_REFERENCE_VERSION,
     )
+    final_test_guard.assert_curation_allowed(rows)
+    for row in rows:
+        _guard_curation_input(row)
     if len(rows) != APPROVED_SOURCE_ROWS:
         raise ValueError(f"{SOURCE_SPLIT} has {len(rows)} rows, approved {APPROVED_SOURCE_ROWS}")
     train_families, validation_families = split_families(rows)
@@ -507,8 +690,11 @@ def package(
                              "issues": audit["adapter_issues"]})
             continue
         split = split_of[row["source_family"]]
-        item = build_item(row, context, developer, reward,
-                          provenance=entry.get("provenance"), split=split)
+        provenance = dict(entry.get("provenance") or {})
+        recognized, _, evidence = _source_lineage(entry)
+        if recognized:
+            provenance["capture_source_lineage"] = [{"source": "eval-or-trace"}, *evidence]
+        item = build_item(row, context, developer, reward, provenance=provenance, split=split)
         parity = score_parity(item, reward, packaged_grader)
         if parity["mismatches"]:
             parity_failures.append({"id": row["id"], **parity})
@@ -532,6 +718,10 @@ def package(
         )
         for split in HELD_OUT_SPLITS
     }
+    final_test_guard.assert_curation_allowed(packaged, held_out)
+    for split_rows in (*packaged.values(), *held_out.values()):
+        for row in split_rows:
+            _guard_curation_input(row)
     leakage = leakage_check(packaged, held_out)
     out.mkdir(parents=True, exist_ok=True)
     artifacts = {}
@@ -717,42 +907,59 @@ def grader_suite(item: dict[str, Any], source: str) -> dict[str, Any]:
             "grader_sha256": _sha(source.encode()), "cases": cases}
 
 
+@final_test_guard.curation_session()
 def suite_item(run_dir: Path = SUITE_RUN) -> dict[str, Any]:
     """One packaged-format item built from an existing v16 optimizer-validation capture.
 
     Used only for free graders/run parity; never training data (train captures do not exist
     until the approved teacher run)."""
+    final_test_guard.assert_curation_allowed(run_dir, "optimizer-validation")
     from caliber import contract_policy_analyst_batch as batch
     from caliber.contract_policy_analyst_benchmark import load_study_split
 
     reward = load_module(REWARD_PATH)
     adapter = load_module(ADAPTER_PATH)
     developer = developer_message(INSTRUCTIONS_PATH.read_text(encoding="utf-8"))
-    records = json.loads((run_dir / "rescore-records.json").read_text(encoding="utf-8"))
-    for row in sorted(load_study_split(
+    records = _read_curation_json(run_dir / "rescore-records.json")
+    final_test_guard.assert_curation_allowed(records)
+    rows = load_study_split(
         repo=REPO, split="optimizer-validation",
         reference_version=batch.FROZEN_REFERENCE_VERSION,
-    ), key=lambda r: r["id"]):
+    )
+    final_test_guard.assert_curation_allowed(rows)
+    for row in rows:
+        _guard_curation_input(row)
+    for row in sorted(rows, key=lambda r: r["id"]):
         if "approve" not in row["reference"]["v3_contract"]["forbidden_supports"]:
             continue
         record = records.get(row["id"])
         path = run_dir / "captures" / f"{(record or {}).get('response_id')}.json"
+        final_test_guard.assert_curation_allowed(path, record)
         if not path.exists():
             continue
-        context, _ = build_context(json.loads(path.read_text(encoding="utf-8")),
-                                   row["reference"], adapter, reward)
+        capture = _read_curation_json(path)
+        _guard_curation_input(run_dir, path, record, capture, row)
+        context, _ = build_context(capture, row["reference"], adapter, reward)
         if context is None:
             continue
+        provenance: dict[str, Any] = {"capture_response_id": record["response_id"]}
+        recognized, _, evidence = _source_lineage(run_dir, path, record, capture)
+        if recognized:
+            provenance["capture_source_lineage"] = [{"source": "eval-or-trace"}, *evidence]
         item = build_item(row, context, developer, reward, split="grader-suite-not-training",
-                          provenance={"capture_response_id": record["response_id"]})
+                          provenance=provenance)
+        _guard_curation_input(item)
         if reward.grade(json.dumps(row["reference"]["expected_output_json"]), item) == 1.0:
             return item
     raise ValueError("no usable optimizer-validation capture for the grader suite")
 
 
+@final_test_guard.curation_session()
 def write_grader_suite(out: Path = OUT) -> dict[str, Any]:
+    final_test_guard.assert_curation_allowed(out)
     source, _ = packaged_grader_source()
     suite = grader_suite(suite_item(), source)
+    _guard_curation_input(suite)
     _write_json(out / "grader-suite.json", suite)
     return suite
 
@@ -760,8 +967,15 @@ def write_grader_suite(out: Path = OUT) -> dict[str, Any]:
 # ---------------------------------------------------------------- remote (explicit commands only)
 
 
+def _pin_credentials() -> None:
+    from caliber import caldova_auth, contract_evidence_rft
+
+    contract_evidence_rft.CREDENTIAL_FACTORY = caldova_auth.credential
+
+
 def _call(method: str, path: str, body: Any = None) -> Any:
     os.environ["FOUNDRY_PROJECT_ENDPOINT"] = PROJECT_ENDPOINT
+    _pin_credentials()
     from caliber.contract_evidence_rft import _call as call
 
     return call(method, path, body)
@@ -784,14 +998,18 @@ def validate_grader(out: Path = OUT) -> dict[str, Any]:
     return result
 
 
+@final_test_guard.curation_session()
 def run_grader_suite(suite_path: Path, out: Path = OUT) -> dict[str, Any]:
     """Free graders/run calls; stop on the Alaska failure mode (python graders all 0.0)."""
-    suite = json.loads(suite_path.read_text(encoding="utf-8"))
+    final_test_guard.assert_curation_allowed(suite_path, out)
+    suite = _read_curation_json(suite_path)
+    _guard_curation_input(suite_path, suite)
     item = suite["item"]
     items = {"full": item, "no_messages": {k: v for k, v in item.items() if k != "messages"}}
     sources = {"packaged": suite["grader_source"], **probe_grader_sources()}
     results = []
     for case in suite["cases"]:
+        _guard_curation_input(suite_path, suite, case)
         grader = _grader(sources[case["grader"]], f"cpa-{case['grader']}")
         body = _call("POST", "/fine_tuning/alpha/graders/run", {
             "grader": grader, "item": items[case["item"]], "model_sample": case["model_sample"],
@@ -829,17 +1047,17 @@ def run_grader_suite(suite_path: Path, out: Path = OUT) -> dict[str, Any]:
     return report
 
 
+@final_test_guard.curation_session()
 def upload(out: Path = OUT) -> dict[str, Any]:
+    payload, manifest, paths = _guard_packaged_inputs(out)
     os.environ["FOUNDRY_PROJECT_ENDPOINT"] = PROJECT_ENDPOINT
+    _pin_credentials()
     from caliber.contract_evidence_rft import _upload
 
-    payload = json.loads((out / "payload.json").read_text(encoding="utf-8"))
-    manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
     files: dict[str, Any] = {}
     for split, key in (("train", "training_file"), ("validation", "validation_file")):
-        path = REPO / manifest["artifacts"][split]["path"]
-        if _sha(path.read_bytes()) != manifest["artifacts"][split]["sha256"]:
-            sys.exit(f"{path} changed since packaging")
+        path = paths[split]
+        final_test_guard.assert_curation_allowed(payload, manifest, path)
         uploaded = _upload(path)
         status = None
         for _ in range(90):
@@ -857,29 +1075,29 @@ def upload(out: Path = OUT) -> dict[str, Any]:
     return files
 
 
+@final_test_guard.curation_session()
 def submit_gate(out: Path = OUT) -> dict[str, Any]:
     """Every pre-submit condition; returns problems instead of submitting."""
     problems = []
     if (out / "job.submitted.json").exists() or (out / "job.submit-attempt.json").exists():
         problems.append("a submission was already attempted; no retries")
-    payload = json.loads((out / "payload.json").read_text(encoding="utf-8"))
-    manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+    payload, manifest, _ = _guard_packaged_inputs(out)
     if str(payload.get("training_file", "<")).startswith("<"):
         problems.append("files not uploaded")
     problems.extend(check_shape(payload, manifest))
     remote = out / "grader-suite-remote.json"
-    passed = remote.exists() and json.loads(remote.read_text(encoding="utf-8"))["verdict"]["passed"]
+    passed = remote.exists() and _read_curation_json(remote)["verdict"]["passed"]
     if not passed:
         problems.append("remote grader suite has not passed")
     validated = out / "grader-validate.json"
     grader = payload.get("method", {}).get("reinforcement", {}).get("grader", {})
-    record = json.loads(validated.read_text(encoding="utf-8")) if validated.exists() else {}
+    record = _read_curation_json(validated) if validated.exists() else {}
     if not record or (record.get("response") or {}).get("_http_status"):
         problems.append("graders/validate has not passed")
     elif record.get("grader_sha256") != _sha(json.dumps(grader, sort_keys=True).encode()):
         problems.append("validated grader differs from the payload grader")
     est = out / "submit-estimate.json"
-    if not est.exists() or not json.loads(est.read_text(encoding="utf-8"))["within_cap"]:
+    if not est.exists() or not _read_curation_json(est)["within_cap"]:
         problems.append(f"no estimate within the ${COST_CAP_USD:.0f} cap")
     return {"ready": not problems, "problems": problems}
 
@@ -887,26 +1105,33 @@ def submit_gate(out: Path = OUT) -> dict[str, Any]:
 def submit(approve: bool, out: Path = OUT) -> dict[str, Any]:
     if not approve:
         sys.exit("billable: pass --approve-spend")
-    gate = submit_gate(out)
-    if not gate["ready"]:
-        sys.exit("submit gate failed: " + "; ".join(gate["problems"]))
-    payload = json.loads((out / "payload.json").read_text(encoding="utf-8"))
-    _write_json(out / "job.submit-attempt.json", {"at": time.time(), "payload_sha256": _sha(
-        json.dumps(payload, sort_keys=True).encode())})
-    job = _call("POST", "/fine_tuning/jobs", payload)
-    _write_json(out / "job.submitted.json", job)
-    return job
+    with final_test_guard.curation_session():
+        gate = submit_gate(out)
+        if not gate["ready"]:
+            sys.exit("submit gate failed: " + "; ".join(gate["problems"]))
+        payload, manifest, paths = _guard_packaged_inputs(out)
+        final_test_guard.assert_curation_allowed(payload, manifest, paths)
+        _write_json(out / "job.submit-attempt.json", {"at": time.time(), "payload_sha256": _sha(
+            json.dumps(payload, sort_keys=True).encode())})
+        job = _call("POST", "/fine_tuning/jobs", payload)
+        _write_json(out / "job.submitted.json", job)
+        return job
 
 
 def watch(job_id: str, out: Path = OUT) -> dict[str, Any]:
     job = _call("GET", f"/fine_tuning/jobs/{job_id}")
-    events = _call("GET", f"/fine_tuning/jobs/{job_id}/events?limit=100").get("data", [])
+    events = _call("GET", f"/fine_tuning/jobs/{job_id}/events?limit=100")
+    for body in (job, events):
+        if body.get("_http_status"):
+            detail = str(body.get("_error"))[:300]
+            raise RuntimeError(f"watch {job_id}: HTTP {body['_http_status']}: {detail}")
+    events = events.get("data", [])
     _write_json(out / "job.latest.json", {k: v for k, v in job.items() if k != "method"} | {
         "hyperparameters": job.get("method", {}).get("reinforcement", {}).get("hyperparameters")})
     _write_json(out / "job.events.json", events)
     print(f"{job_id} {job.get('status')} model={job.get('fine_tuned_model')}")
-    for event in reversed(events[:12]):
-        stamp = time.strftime("%H:%M:%SZ", time.gmtime(event["created_at"]))
+    for event in sorted(events, key=lambda event: event["created_at"], reverse=True)[:12]:
+        stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(event["created_at"]))
         print(f"  {stamp} {event.get('message')}")
     return job
 

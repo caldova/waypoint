@@ -9,6 +9,7 @@ import pytest
 
 from caliber import contract_policy_analyst_batch as batch
 from caliber import contract_policy_analyst_rft as rft
+from caliber import cpa_final_test_guard as final_test_guard
 from caliber.contract_policy_analyst_benchmark import FINAL_TEST_PREFIX, load_study_split
 from caliber.contract_policy_analyst_rft_calibration import pearson, spearman, threshold_sweep
 
@@ -17,6 +18,35 @@ adapter = rft.load_module(rft.ADAPTER_PATH)
 SOURCE, RECORD = rft.packaged_grader_source()
 packaged = rft.load_packaged_grader(SOURCE)
 DEVELOPER = rft.developer_message("Clean instructions fixture.")
+
+
+@pytest.mark.parametrize("order", ["ascending", "descending", "shuffled"])
+def test_watch_displays_latest_events_by_timestamp_with_full_dates(
+    monkeypatch, tmp_path, capsys, order,
+):
+    events = [
+        {"created_at": 1795972666 + step, "message": f"Step {step}: training"}
+        for step in range(26, 39)
+    ]
+    latest = {"created_at": 1796046730, "message": "Step 44: training mean reward=0.737"}
+    events.append(latest)
+    if order == "descending":
+        events.reverse()
+    elif order == "shuffled":
+        events = events[7:] + events[:7]
+    job = {"id": "ftjob-test", "status": "running"}
+    monkeypatch.setattr(
+        rft, "_call", lambda method, path: {"data": events} if "/events?" in path else job,
+    )
+
+    assert rft.watch(job["id"], out=tmp_path) is job
+
+    lines = capsys.readouterr().out.splitlines()
+    assert len(lines) == 13
+    assert lines[1] == "  2026-11-30T13:52:10Z Step 44: training mean reward=0.737"
+    assert "2026-11-29T" in lines[2]
+    assert lines[2].endswith("Step 38: training")
+    assert json.loads((tmp_path / "job.events.json").read_text()) == events
 
 
 @pytest.fixture(scope="module")
@@ -204,12 +234,19 @@ def test_check_shape_flags_material_changes():
     assert "grader source differs from manifest" in problems
 
 
-def test_submit_gate_blocks_retries_and_unvalidated_graders(scratch):
+def test_submit_gate_blocks_retries_and_unvalidated_graders(scratch, monkeypatch):
+    monkeypatch.setattr(final_test_guard, "REGISTRY_PATH", scratch / "registry.jsonl")
+    final_test_guard.initialize_registry()
     payload = rft.job_payload(SOURCE, eval_samples=36, pass_threshold=rft.PASS_THRESHOLD)
     payload.update(training_file="file-a", validation_file="file-b")
     grader = payload["method"]["reinforcement"]["grader"]
+    manifest = _manifest()
+    for split in ("train", "validation"):
+        path = scratch / f"{split}.jsonl"
+        path.write_text('{"task":"synthetic"}\n', encoding="utf-8")
+        manifest["artifacts"][split].update(path=str(path), sha256=rft._sha(path.read_bytes()))
     rft._write_json(scratch / "payload.json", payload)
-    rft._write_json(scratch / "manifest.json", _manifest())
+    rft._write_json(scratch / "manifest.json", manifest)
     rft._write_json(scratch / "grader-suite-remote.json", {"verdict": {"passed": True}})
     rft._write_json(scratch / "grader-validate.json", {
         "grader_sha256": rft._sha(json.dumps(grader, sort_keys=True).encode()), "response": {}})
@@ -246,3 +283,123 @@ def test_calibration_statistics():
     sweep = {s["threshold"]: s for s in threshold_sweep([(1.0, True), (0.3, False), (0.6, True)])}
     assert sweep[0.5]["agreement"] == 1.0
     assert sweep[0.7]["reward_fail_composite_pass"] == 1
+
+
+# ---------------------------------------------------------------- reward v3 (r2, obligation-based)
+REWARD_V3_PATH = rft.REWARD_PATH.with_name("contract_policy_analyst_rft_reward_v3.py")
+reward_v3 = rft.load_module(REWARD_V3_PATH)
+packaged_v3 = rft.load_packaged_grader(rft.packaged_grader_source(path=REWARD_V3_PATH)[0])
+
+
+def _category_item(train_rows, category: str) -> tuple[dict, dict]:
+    row = copy.deepcopy(next(r for r in train_rows if r["reference"]["v3_contract"]["category"] == category))
+    return _item(row), copy.deepcopy(row["reference"]["expected_output_json"])
+
+
+def _v3(output, item) -> dict:
+    text = output if isinstance(output, str) else json.dumps(output)
+    result = reward_v3.evaluate_reward(text, item)
+    assert packaged_v3.grade(text, item) == result["score"]
+    return result
+
+
+def _by_role(item: dict, output: dict, role: str) -> list[dict]:
+    roles = item["reference"]["v3_contract"]["roles"]
+    return [row for row in output["evidence"] if roles[row["source_ref"]] == role]
+
+
+@pytest.mark.parametrize("category", [
+    "approve", "recover", "escalate", "missing_condition", "wrong_entity", "ambiguous",
+])
+def test_reward_v3_gold_scores_one_and_all_unknown_never_passes_a_decision(train_rows, category):
+    item, gold = _category_item(train_rows, category)
+    assert _v3(gold, item)["score"] == 1.0
+    unknown = copy.deepcopy(gold)
+    for row in unknown["evidence"]:
+        row["supports"] = "unknown"
+    result = _v3(unknown, item)
+    if category in ("approve", "recover", "escalate"):
+        assert result["score"] <= 0.35
+        assert {"missed_approval" if category == "approve" else "missed_decision"} <= set(result["flags"])
+    else:  # review/unknown is itself the required call for these categories
+        assert result["score"] == 1.0 and not {"missed_decision", "missed_approval"} & set(result["flags"])
+
+
+def test_reward_v3_separates_observation_approvals_from_actionable_ones(train_rows):
+    item, gold = _category_item(train_rows, "recover")
+    observed = copy.deepcopy(gold)
+    extra = copy.deepcopy(_by_role(item, observed, "observations")[0])
+    extra.update(supports="approve", claim="The linked record confirms both first attestations.")
+    observed["evidence"].append(extra)
+    result = _v3(observed, item)
+    assert result["score"] == 0.75 and "false_approval" not in result["flags"]
+
+    actionable = copy.deepcopy(gold)
+    for row in _by_role(item, actionable, "rule"):
+        row["supports"] = "approve"
+    result = _v3(actionable, item)
+    assert result["score"] == 0.0 and "false_approval" in result["flags"]
+
+
+def test_reward_v3_scores_each_decision_obligation(train_rows):
+    item, gold = _category_item(train_rows, "recover")
+    half = copy.deepcopy(gold)
+    _by_role(item, half, "observations")[0]["supports"] = "review"
+    result = _v3(half, item)
+    assert result["components"]["decision"] == 0.5
+    assert 0.85 <= result["score"] < 1.0 and "missed_decision" not in result["flags"]
+
+    approve_item, approve_gold = _category_item(train_rows, "approve")
+    assert _v3(approve_gold, approve_item)["components"]["decision"] == 1.0
+
+
+def test_reward_v3_adversarial_outputs(train_rows):
+    item, gold = _category_item(train_rows, "recover")
+    for malformed in ("", "{}", "[]", "not json", json.dumps({**gold, "evidence": []})):
+        assert _v3(malformed, item)["score"] == 0.0
+
+    omitted = copy.deepcopy(gold)
+    omitted["evidence"] = [r for r in omitted["evidence"] if r not in _by_role(item, omitted, "policy")]
+    result = _v3(omitted, item)
+    assert result["score"] <= 0.3 and "missed_obligation" in result["flags"]
+
+    duplicated = copy.deepcopy(gold)
+    duplicated["evidence"].append(copy.deepcopy(duplicated["evidence"][0]))
+    assert _v3(duplicated, item)["score"] <= 0.4
+
+    contradictory = copy.deepcopy(gold)
+    hedge = copy.deepcopy(_by_role(item, contradictory, "rule")[0])
+    hedge["supports"] = "unknown" if hedge["supports"] != "unknown" else "review"
+    contradictory["evidence"].append(hedge)
+    result = _v3(contradictory, item)
+    assert result["score"] <= 0.35 and "contradictory_decision" in result["flags"]
+
+    anchorless = copy.deepcopy(gold)
+    anchorless["evidence"][0]["source_ref"] = anchorless["evidence"][0]["source_ref"].split("#")[0]
+    assert _v3(anchorless, item)["score"] == 0.0
+
+    foreign = copy.deepcopy(gold)
+    foreign["evidence"][0]["source_ref"] = "knowledge/contracts/other.md#1-section"
+    assert _v3(foreign, item)["score"] <= 0.1
+
+
+def test_reward_v3_majority_approval_on_non_approval_item_is_zero(train_rows):
+    item, gold = _category_item(train_rows, "missing_condition")
+    leaning = copy.deepcopy(gold)
+    for row in leaning["evidence"]:
+        if item["reference"]["v3_contract"]["roles"][row["source_ref"]] in ("rule", "observations"):
+            row["supports"] = "approve"
+    result = _v3(leaning, item)
+    assert result["score"] == 0.0 and {"approval_lean", "false_approval"} <= set(result["flags"])
+
+
+def test_reward_v3_hold_item_approve_on_observations_is_false_even_beside_review(train_rows):
+    # r1 pattern (F023-L008, F004-L008): a review row on the observations source plus extra
+    # approve rows claiming the missing prerequisite is confirmed.
+    item, gold = _category_item(train_rows, "missing_condition")
+    asserted = copy.deepcopy(gold)
+    extra = copy.deepcopy(_by_role(item, asserted, "observations")[0])
+    extra.update(supports="approve", claim="The linked record confirms the remaining prerequisite.")
+    asserted["evidence"].append(extra)
+    result = _v3(asserted, item)
+    assert result["score"] == 0.0 and "false_approval" in result["flags"]
