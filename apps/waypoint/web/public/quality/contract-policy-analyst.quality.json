@@ -4,11 +4,11 @@
   "evaluation_scope": {
     "capability": "tool_grounded_reasoning",
     "tools": "foundryiq",
-    "statement": "Each score is the best run of the same 100-item Contract Policy Analyst evaluation, judged by the same rubric."
+    "statement": "Each score is the best run of the same 100-item contract-policy-expert evaluation, judged by the same rubric."
   },
   "grader": {
-    "path": "contract-policy-analyst-rubric v1 (gpt-6-astra judge)",
-    "version": "contract-policy-analyst-rubric v1",
+    "path": "contract-policy-expert-rubric v1 (gpt-6-astra judge)",
+    "version": "contract-policy-expert-rubric v1",
     "pass_threshold": 0.8
   },
   "benchmark": {
@@ -53,6 +53,7 @@
       }
     },
     "mai2-rft": {
+      "agent_version": "21",
       "model": "MAI Code 2 Flash",
       "description": "mai-code-2-flash (2026-11-17) fine-tuned with RFT (ckpt-step-16), with evidence supplied and a small output-format fix",
       "results": {

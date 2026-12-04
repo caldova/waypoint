@@ -20,17 +20,18 @@ test("steps accept names, legacy names and indexes", () => {
   assert.equal(parseStep("orient"), 0);
   assert.equal(parseStep("optimized"), 1);
   assert.equal(parseStep("rft"), 2);
+  assert.equal(parseStep("evidence"), 3);
+  assert.equal(parseStep("4"), 3);
   assert.equal(parseStep("99"), LAST_STEP);
   assert.equal(parseStep("nope"), 0);
   assert.equal(revealed(1, "build"), true);
   assert.equal(revealed(1, "train"), false);
 });
 
-test("a detail section only opens once its step is revealed, and never on the evidence step", () => {
+test("a detail section only opens once its step is revealed", () => {
   assert.equal(openSection("train", 2), "train");
   assert.equal(openSection("train", 1), null);
   assert.equal(openSection("payoff", 3), "payoff");
-  assert.equal(openSection("payoff", 4), null);
   assert.equal(openSection("bogus", 3), null);
 });
 
@@ -44,6 +45,7 @@ test("presenter keys skip text fields, the slider and open cards, but work on st
   assert.equal(stageKeyAction("Escape", "panel"), "close");
   assert.equal(stepForAction("prev", 0), 0);
   assert.equal(stepForAction("last", 1), LAST_STEP);
+  assert.equal(stepForAction("next", 3), 3);
 });
 
 test("the what-if slider has 20 log steps from 1K to 2M and snaps ?volume=", () => {

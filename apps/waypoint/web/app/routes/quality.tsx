@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
-import { HiOutlineCircleStack, HiOutlineInformationCircle } from "react-icons/hi2";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { HiOutlineCircleStack, HiOutlineInformationCircle, HiXMark } from "react-icons/hi2";
 import type { MetaFunction } from "react-router";
 import { useLocation, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import {
   FIXTURE_URL,
   REAL_URL,
+  RFT_ARM,
   buildStory,
   parseQualityFile,
   parseTrack,
@@ -14,7 +15,7 @@ import {
   type StoryView,
   type TrackId,
 } from "../../lib/analystQuality";
-import { per1k, revealed, volumeFromParam } from "../../lib/qualityStage";
+import { per1k, volumeFromParam } from "../../lib/qualityStage";
 import { AppHeader } from "../components/AppHeader";
 import { RequireAuth } from "../components/RequireAuth";
 import { Stage, StepDots, useStepReveal } from "../components/quality-story/Stage";
@@ -23,7 +24,7 @@ import { pageMeta } from "../i18n/meta";
 
 export const meta: MetaFunction = ({ location }) => pageMeta(location, "quality");
 
-// Route-only: hides the page scrollbar so the stage at 1920×1080 shows none; the evidence appendix still scrolls.
+// Route-only: hides the page scrollbar so the stage at 1920×1080 shows none.
 const HIDE_PAGE_SCROLLBAR = "html{scrollbar-width:none}html::-webkit-scrollbar{display:none}";
 
 /**
@@ -60,8 +61,8 @@ async function loadFile(signal: AbortSignal): Promise<QualityFile> {
 
 /**
  * Keynote screen, one rung per step: each step reveals that rung's header, pass-rate bar and monthly cost together; the
- * payoff step adds the payoff band and the what-if slider; the last step swaps the stage for the evidence tables.
- * `?step=build|optimize|train|payoff|evidence` (or `0..4`) lands on a step, `?volume=` seeds the slider and `?detail=`
+ * payoff step adds the payoff band and the what-if slider. The evidence tables open in a lightbox from the payoff step.
+ * `?step=build|optimize|train|payoff` (or `0..3`; the old `evidence` lands on payoff) lands on a step, `?volume=` seeds the slider and `?detail=`
  * opens a rung's card or "How it's calculated". →/PageDown/Space or a click on the stage advances, ←/PageUp goes back.
  */
 export default function QualityStory() {
@@ -69,7 +70,8 @@ export default function QualityStory() {
   const [params, setParams] = useSearchParams();
   const [file, setFile] = useState<QualityFile | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const { step, go, next, section, toggle, close } = useStepReveal();
+  const [evidenceOpen, setEvidenceOpen] = useState(false);
+  const { step, go, next, section, toggle, close } = useStepReveal(evidenceOpen);
   const requestedTrack = parseTrack(params.get("track"));
   const requestedSplit = params.get("split");
   const story = useMemo(
@@ -115,14 +117,13 @@ export default function QualityStory() {
     return () => controller.abort();
   }, []);
 
-  const evidence = revealed(step, "evidence");
 
   return (
     <RequireAuth>
       <div className="min-h-screen bg-slate-50 text-slate-950">
         <AppHeader />
         <main id="main-content" className="ai-fit mx-auto max-w-[1440px] px-6 pb-1 pt-4">
-          <style>{(evidence ? "" : HIDE_PAGE_SCROLLBAR) + FIT_TO_VIEWPORT}</style>
+          <style>{HIDE_PAGE_SCROLLBAR + FIT_TO_VIEWPORT}</style>
           <header className="mb-3 flex items-end justify-between gap-6">
             <div>
               <h1 className="text-3xl font-semibold tracking-tight text-slate-900">{t("title")}</h1>
@@ -194,7 +195,7 @@ export default function QualityStory() {
               {t("loading")}
             </p>
           ) : null}
-          {story && !evidence ? (
+          {story ? (
             <Stage
               story={story}
               step={step}
@@ -204,14 +205,10 @@ export default function QualityStory() {
               onNext={next}
               onToggle={toggle}
               onClose={close}
+              onEvidence={() => setEvidenceOpen(true)}
             />
           ) : null}
-          {story && evidence ? (
-            <>
-              <Evidence story={story} />
-              <p className="mt-3 pb-4 text-right text-sm text-slate-400">{t("disclaimer")}</p>
-            </>
-          ) : null}
+          {story && evidenceOpen ? <EvidenceDialog story={story} onClose={() => setEvidenceOpen(false)} /> : null}
         </main>
       </div>
     </RequireAuth>
@@ -222,7 +219,61 @@ const pct = (fmt: Formatters, value: number | null) => (value === null ? "—" :
 /** Dollars with cents under $100, whole dollars above (e.g. $0.27, $28.42, $28,422). */
 const usd = (fmt: Formatters, value: number) =>
   fmt.currency(value, "USD", value < 100 ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumFractionDigits: 0 });
-function Evidence({ story }: { story: StoryView }) {
+const FOCUSABLE = "button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex='-1'])";
+
+/**
+ * The evidence tables as a lightbox over the stage: a native modal dialog, so the page behind is inert. Esc, the X or a
+ * backdrop click closes it; Tab stays inside; focus returns to the trigger. The story's presenter keys are paused
+ * while it is open (useStepReveal(paused)).
+ */
+function EvidenceDialog({ story, onClose }: { story: StoryView; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    dialog.showModal();
+    return () => {
+      if (dialog.open) dialog.close();
+      opener?.focus();
+    };
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      data-testid="evidence-dialog"
+      aria-labelledby="evidence-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      onKeyDown={(e) => {
+        if (e.key !== "Tab") return;
+        const items = [...e.currentTarget.querySelectorAll<HTMLElement>(FOCUSABLE)];
+        if (items.length === 0) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }}
+      className="m-auto max-h-[calc(100dvh-3rem)] w-[min(1400px,calc(100vw-4rem))] overflow-y-auto rounded-xl border border-slate-200 bg-white p-0 text-slate-950 shadow-2xl backdrop:bg-slate-900/50"
+    >
+      <div className="relative">
+        <Evidence story={story} onClose={onClose} />
+      </div>
+    </dialog>
+  );
+}
+
+function Evidence({ story, onClose }: { story: StoryView; onClose: () => void }) {
   const { t } = useTranslation("qualityStory");
   const fmt = useFormat();
   const arms: ArmView[] = story.arms;
@@ -248,9 +299,9 @@ function Evidence({ story }: { story: StoryView }) {
   const cell = "px-4 py-2 text-right font-mono tabular-nums";
 
   return (
-    <section className="mt-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-lg font-semibold">{t("evidence.title")}</h2>
+    <section className="p-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 pr-10">
+        <h2 id="evidence-title" className="text-lg font-semibold">{t("evidence.title")}</h2>
         <p className="flex items-center gap-1 text-xs text-slate-500">
           <HiOutlineCircleStack className="h-4 w-4" aria-hidden="true" />
           {t("evidence.lineage", {
@@ -261,6 +312,15 @@ function Evidence({ story }: { story: StoryView }) {
           {story.sourceFamilies !== null ? ` · ${t("evidence.families", { n: story.sourceFamilies })}` : null}
           {generated ? ` · ${t("evidence.generated", { date: generated })}` : null}
         </p>
+        <button
+          type="button"
+          data-testid="evidence-close"
+          onClick={onClose}
+          aria-label={t("evidence.close")}
+          className="absolute right-4 top-4 rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-blue-500"
+        >
+          <HiXMark className="h-6 w-6" aria-hidden="true" />
+        </button>
       </div>
       <div className="mt-4 grid gap-6">
         <div className="overflow-x-auto">
@@ -272,7 +332,11 @@ function Evidence({ story }: { story: StoryView }) {
                 <td className="px-4 py-2 text-slate-700">{t("evidence.metrics.version")}</td>
                 {arms.map((arm) => (
                   <td key={arm.arm} className={cell}>
-                    {arm.agentVersion ? t("evidence.agentVersion", { version: arm.agentVersion }) : t("evidence.finetuned")}
+                    {arm.agentVersion && arm.arm === RFT_ARM
+                      ? `${t("evidence.agentVersion", { version: arm.agentVersion })} · ${t("evidence.finetuned")}`
+                      : arm.agentVersion
+                        ? t("evidence.agentVersion", { version: arm.agentVersion })
+                        : t("evidence.finetuned")}
                   </td>
                 ))}
               </tr>

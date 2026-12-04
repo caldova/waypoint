@@ -4,7 +4,7 @@
 // in the route) so the whole stage fits a 1920×1080 screen without scrolling.
 import { useCallback, useEffect, useRef } from "react";
 import type { CSSProperties, MouseEvent as ReactMouseEvent } from "react";
-import { HiChevronRight, HiXMark } from "react-icons/hi2";
+import { HiChevronRight, HiOutlineInformationCircle, HiXMark } from "react-icons/hi2";
 import { useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import {
@@ -63,9 +63,9 @@ export function isInteractiveTarget(target: EventTarget | null): boolean {
 
 /**
  * Presenter step (`?step=`) and the one open detail card (`?detail=`), both in the URL. Next: → PageDown Space or a click
- * on the stage. Back: ← PageUp. Home/End: the ends. Esc: close the card.
+ * on the stage. Back: ← PageUp. Home/End: the ends. Esc: close the card. `paused` (a lightbox is open) ignores every key.
  */
-export function useStepReveal() {
+export function useStepReveal(paused = false) {
   const [params, setParams] = useSearchParams();
   const step = parseStep(params.get("step"));
   const section = openSection(params.get("detail"), step);
@@ -103,6 +103,7 @@ export function useStepReveal() {
   }, [step]);
 
   useEffect(() => {
+    if (paused) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.repeat) return;
       const action = stageKeyAction(e.key, keyTarget(e.target));
@@ -122,7 +123,7 @@ export function useStepReveal() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [section, go, close]);
+  }, [paused, section, go, close]);
 
   return { step, go, next: () => go(stepForAction("next", latest.current)), section, toggle, close };
 }
@@ -195,8 +196,9 @@ export function Stage(props: {
   onNext: () => void;
   onToggle: (id: Section) => void;
   onClose: () => void;
+  onEvidence: () => void;
 }) {
-  const { story, step, section, volume, onVolume, onNext, onToggle, onClose } = props;
+  const { story, step, section, volume, onVolume, onNext, onToggle, onClose, onEvidence } = props;
   const { t } = useTranslation("qualityStory");
   return (
     <section
@@ -224,7 +226,7 @@ export function Stage(props: {
       <div className="mt-5">
         <PayoffBand story={story} step={step} open={section === "payoff"} onToggle={() => onToggle("payoff")} />
       </div>
-      <WhatIfStrip story={story} step={step} volume={volume} onVolume={onVolume} />
+      <WhatIfStrip story={story} step={step} volume={volume} onVolume={onVolume} onEvidence={onEvidence} />
     </section>
   );
 }
@@ -469,8 +471,14 @@ function PayoffBand({ story, step, open, onToggle }: { story: StoryView; step: n
 }
 
 /** What-if volume slider: moves the monthly cost figures and shows the yearly saving against the optimized agent. */
-function WhatIfStrip(props: { story: StoryView; step: number; volume: number; onVolume: (volume: number) => void }) {
-  const { story, step, volume, onVolume } = props;
+function WhatIfStrip(props: {
+  story: StoryView;
+  step: number;
+  volume: number;
+  onVolume: (volume: number) => void;
+  onEvidence: () => void;
+}) {
+  const { story, step, volume, onVolume, onEvidence } = props;
   const { t } = useTranslation("qualityStory");
   const fmt = useFormat();
   const shown = revealed(step, "payoff");
@@ -508,9 +516,24 @@ function WhatIfStrip(props: { story: StoryView; step: number; volume: number; on
           </span>
         ) : null}
       </div>
-      <p data-testid="what-if-disclaimer" className="mt-1 text-right text-sm leading-tight text-slate-400">
-        {t("disclaimer")}
-      </p>
+      <div className="mt-1 flex items-center justify-end gap-3 text-sm leading-tight text-slate-400">
+        <button
+          type="button"
+          data-testid="evidence-open"
+          onClick={onEvidence}
+          disabled={!shown}
+          aria-hidden={!shown}
+          aria-haspopup="dialog"
+          className={`flex items-center gap-1 rounded px-1 hover:text-slate-700 hover:underline focus-visible:outline-2 focus-visible:outline-blue-500 ${reveal(shown)}`}
+        >
+          <HiOutlineInformationCircle className="h-4 w-4" aria-hidden="true" />
+          {t("evidence.open")}
+        </button>
+        <span aria-hidden="true" className={reveal(shown)}>
+          ·
+        </span>
+        <p data-testid="what-if-disclaimer">{t("disclaimer")}</p>
+      </div>
     </div>
   );
 }

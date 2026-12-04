@@ -1,5 +1,5 @@
 {
-  "title": "Contract Policy Analyst: calidad y eficiencia",
+  "title": "contract-policy-expert: calidad y eficiencia",
   "subtitle": "Mejor ejecución de la misma evaluación de {{cases}} elementos, mismo juez de rúbrica · Etapa Entrenar: se le proporciona al modelo la evidencia de la política",
   "fixtureBanner": "Datos de ejemplo: una copia para el diseño, no el archivo publicado. Ejecute npm run quality:sync para publicar quality.json.",
   "loading": "Cargando evidencia de calidad",
@@ -46,7 +46,9 @@
     "caveats": "Advertencias",
     "ms": "{{value}} ms",
     "families": "{{n}} familias de fuentes",
-    "safetyCost": "Seguridad y uso de tokens"
+    "safetyCost": "Seguridad y uso de tokens",
+    "open": "Detalles de la evidencia",
+    "close": "Cerrar detalles de la evidencia"
   },
   "track": {
     "label": "Modelo frontera para los peldaños Construir y Optimizar"
@@ -61,7 +63,7 @@
     "score": "{{passed}}/{{cases}}"
   },
   "stage": {
-    "aria": "Contract Policy Analyst: avance de calidad y eficiencia",
+    "aria": "contract-policy-expert: avance de calidad y eficiencia",
     "bestValue": "Mejor valor",
     "build": {
       "title": "Construir",
@@ -83,7 +85,7 @@
     "driver": {
       "build": "Prompt v{{version}}",
       "optimize": "Prompt v{{version}}",
-      "train": "Ajustado, con evidencia"
+      "train": "Prompt v{{version}}, ajustado"
     },
     "per1k": "{{cost}} por 1000 revisiones",
     "tokens": "{{input}} de entrada · {{output}} de salida por revisión",
@@ -115,7 +117,7 @@
     "close": "Cerrar",
     "build": "{{model}} con el prompt v{{version}}. Mejor de {{runs}} ejecuciones en la evaluación de {{cases}} elementos: {{passed}} aprobados.",
     "optimize": "Foundry Agent Optimizer reescribió el prompt como v{{version}}. Mismo modelo, base de conocimiento y evaluación: {{passed}} de {{cases}} aprobados.",
-    "train": "{{base}} ajustado con RFT ({{checkpoint}}). La aplicación busca la evidencia de la política y se la pasa, algo que necesita un modelo pequeño, además de un pequeño ajuste del formato de salida. Mejor de {{runs}} ejecuciones: {{passed}} de {{cases}} aprobados.",
+    "train": "{{base}} ajustado con RFT ({{checkpoint}}) sobre el prompt v{{version}}. La aplicación busca la evidencia de la política y se la pasa, algo que necesita un modelo pequeño, además de un pequeño ajuste del formato de salida. Mejor de {{runs}} ejecuciones: {{passed}} de {{cases}} aprobados.",
     "payoff": {
       "method": "Costo por 1000 revisiones = tokens medios por revisión × precio de lista por 1 M de tokens × 1000.",
       "costLine": "{{model}}: {{input}} tokens de entrada / {{output}} de salida a {{inPrice}} / {{outPrice}} por 1 M → {{per1k}} por 1000 revisiones.",
@@ -136,7 +138,6 @@
     "build": "Construir",
     "optimize": "Optimizar",
     "train": "Entrenar",
-    "payoff": "Resultado",
-    "evidence": "Evidencia"
+    "payoff": "Resultado"
   }
 }

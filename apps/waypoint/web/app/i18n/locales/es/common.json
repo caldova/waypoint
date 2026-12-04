@@ -44,8 +44,8 @@
       "description": "Decisiones sobre facturas de Caldova y contexto de los agentes"
     },
     "quality": {
-      "title": "Historia de Contract Policy Analyst - Caldova",
-      "description": "Prompt base, Agent Optimizer y RFT en MAI Code 2 Flash: calidad y eficiencia de costo de Contract Policy Analyst"
+      "title": "Historia de contract-policy-expert - Caldova",
+      "description": "Prompt base, Agent Optimizer y RFT en MAI Code 2 Flash: calidad y eficiencia de costo de contract-policy-expert"
     }
   },
   "error": {

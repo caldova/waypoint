@@ -1,5 +1,5 @@
 {
-  "title": "Contract Policy Analyst：品質與效率",
+  "title": "contract-policy-expert：品質與效率",
   "subtitle": "同一套 {{cases}} 題評估、同一位評分模型下的最佳執行結果 · 訓練階段：由應用程式提供政策證據給模型",
   "fixtureBanner": "測試資料：僅供版面參考，並非已發布的檔案。請執行 npm run quality:sync 發布 quality.json。",
   "loading": "正在載入品質證據",
@@ -46,7 +46,9 @@
     "caveats": "注意事項",
     "ms": "{{value}} 毫秒",
     "families": "{{n}} 個來源類別",
-    "safetyCost": "安全性與 Token 用量"
+    "safetyCost": "安全性與 Token 用量",
+    "open": "證據詳細資料",
+    "close": "關閉證據詳細資料"
   },
   "track": {
     "label": "建置與最佳化階段使用的前沿模型"
@@ -61,7 +63,7 @@
     "score": "{{passed}}/{{cases}}"
   },
   "stage": {
-    "aria": "Contract Policy Analyst：品質提升與效率",
+    "aria": "contract-policy-expert：品質提升與效率",
     "bestValue": "最高性價比",
     "build": {
       "title": "建置",
@@ -83,7 +85,7 @@
     "driver": {
       "build": "v{{version}} Prompt",
       "optimize": "v{{version}} Prompt",
-      "train": "微調，並提供證據"
+      "train": "v{{version}} Prompt，已微調"
     },
     "per1k": "每 1,000 次審查 {{cost}}",
     "tokens": "每次審查：輸入 {{input}} · 輸出 {{output}} Token",
@@ -115,7 +117,7 @@
     "close": "關閉",
     "build": "{{model}} 搭配 v{{version}} Prompt。在 {{cases}} 題評估中執行 {{runs}} 次的最佳結果：{{passed}} 題通過。",
     "optimize": "Foundry Agent Optimizer 將 Prompt 改寫為 v{{version}}。模型、知識庫與評估皆相同：{{cases}} 題中通過 {{passed}} 題。",
-    "train": "以 RFT 微調的 {{base}}（{{checkpoint}}）。由應用程式查找政策證據並傳入模型（小型模型需要這一步），另外加上一項小幅的輸出格式修正。執行 {{runs}} 次的最佳結果：{{cases}} 題中通過 {{passed}} 題。",
+    "train": "以 RFT 微調的 {{base}}（{{checkpoint}}），使用 v{{version}} Prompt。由應用程式查找政策證據並傳入模型（小型模型需要這一步），另外加上一項小幅的輸出格式修正。執行 {{runs}} 次的最佳結果：{{cases}} 題中通過 {{passed}} 題。",
     "payoff": {
       "method": "每 1,000 次審查成本 = 每次審查平均 Token 數 × 每 100 萬 Token 牌價 × 1,000。",
       "costLine": "{{model}}：輸入 {{input}} / 輸出 {{output}} Token，單價 {{inPrice}} / {{outPrice}}（每 100 萬 Token）→ 每 1,000 次審查 {{per1k}}。",
@@ -136,7 +138,6 @@
     "build": "建置",
     "optimize": "最佳化",
     "train": "訓練",
-    "payoff": "成效",
-    "evidence": "證據"
+    "payoff": "成效"
   }
 }
