@@ -42,39 +42,41 @@
   },
   "metrics": {
     "ariaLabel": "參考品質成果",
-    "inferenceReduction": {
-      "label": "預估推論成本降幅",
-      "detail": "每次證據請求的參考比較"
+    "modelCost": {
+      "label": "成本效率 · 微調模型每 100 次審查",
+      "detail": "{{model}} 為 {{baseline}} · 成本效率約高 {{ratio}} 倍"
     },
-    "rftPassRate": {
-      "label": "RFT 整體通過率",
-      "detail": "{{samples}} 筆資料 × {{runs}} 次執行"
+    "tunedScore": {
+      "label": "微調後的 MAI Code 2 Flash",
+      "detail": "{{items}} 題評估的最佳執行 · 由應用程式提供證據"
     },
     "optimizerLift": {
-      "label": "Optimizer 分數提升"
+      "label": "Optimizer 分數提升",
+      "value": "+{{points}} 分",
+      "detail": "{{from}} → {{to}} · 最佳執行"
     }
   },
   "lineage": {
     "title": "{{agent}} 品質路徑",
-    "detail": "以 {{dataset}} v{{datasetVersion}} 衡量 · 評估器 v{{evaluatorVersion}}",
+    "detail": "{{evalName}}（{{items}} 題）的最佳執行 · 評分器（grader）{{grader}} v{{graderVersion}} · 通過門檻 {{threshold}}",
     "columns": {
       "stage": "階段",
       "lineage": "譜系（lineage）",
       "quality": "品質",
       "evidence": "證據"
     },
+    "score": "{{passed}}/{{items}}",
     "baseline": {
-      "stage": "Hosted 基準版本",
-      "identifier": "Agent v{{version}}",
-      "evaluationRuns_other": "{{count}} 次評估執行"
+      "stage": "基準版本"
     },
     "optimizer": {
       "stage": "Agent Optimizer"
     },
     "rft": {
-      "stage": "RFT：移轉至低成本模型"
+      "stage": "以 RFT 微調 MAI Code 2 Flash"
     },
-    "job": "作業 {{id}}"
+    "bestOf_other": "{{count}} 次執行中的最佳結果",
+    "bestRun": "最佳執行"
   },
   "operations": {
     "title": "從發票證據到安全發布",

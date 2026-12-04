@@ -21,6 +21,7 @@ import zhTWCommon from "./locales/zh-TW/common.json";
 import zhTWHome from "./locales/zh-TW/home.json";
 import zhTWInvoices from "./locales/zh-TW/invoices.json";
 import zhTWQuality from "./locales/zh-TW/quality.json";
+import zhTWQualityStory from "./locales/zh-TW/qualityStory.json";
 
 /**
  * Resources are bundled statically: the string set is small, and having every
@@ -53,6 +54,7 @@ export const resources = {
     auth: zhTWAuth,
     activity: zhTWActivity,
     quality: zhTWQuality,
+    qualityStory: zhTWQualityStory,
     agent: zhTWAgent,
     invoices: zhTWInvoices,
   },

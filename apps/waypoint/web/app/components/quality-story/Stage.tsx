@@ -134,6 +134,12 @@ export const usd2 = (fmt: Formatters, value: number) =>
 const usd0 = (fmt: Formatters, value: number) => fmt.currency(value, "USD", { maximumFractionDigits: 0 });
 export const compactCount = (fmt: Formatters, value: number) =>
   fmt.number(value, { notation: "compact", maximumFractionDigits: 1 });
+/** Per-review token counts. Chinese compact units start at 萬, so zh-TW shows whole grouped numbers instead. */
+const tokenCount = (fmt: Formatters, value: number) =>
+  fmt.locale === "zh-TW" ? fmt.number(Math.round(value)) : compactCount(fmt, value);
+/** Review volumes: below 萬, zh-TW compact notation drops grouping ("1000"), so group explicitly. */
+const volumeCount = (fmt: Formatters, value: number) =>
+  fmt.locale === "zh-TW" && value < 10_000 ? fmt.number(value) : compactCount(fmt, value);
 const compactUsd = (fmt: Formatters, value: number) =>
   fmt.number(value, { style: "currency", currency: "USD", notation: "compact", maximumSignificantDigits: 3 });
 
@@ -305,8 +311,8 @@ function ClimbChart({ story, step }: { story: StoryView; step: number }) {
             <div data-testid={`tokens-${r.stage}`} className={`mt-0.5 text-lg tabular-nums text-slate-400 ${reveal(shown)}`}>
               {r.costTokens
                 ? t(r.costTokens.scaled ? "climb.tokensScaled" : "climb.tokens", {
-                    input: compactCount(fmt, r.costTokens.input),
-                    output: compactCount(fmt, r.costTokens.output),
+                    input: tokenCount(fmt, r.costTokens.input),
+                    output: tokenCount(fmt, r.costTokens.output),
                   })
                 : "\u00a0"}
             </div>
@@ -339,7 +345,7 @@ function CostBeats({ story, step, volume }: { story: StoryView; step: number; vo
   return (
     <div className={anyShown ? "" : "invisible"} aria-hidden={!anyShown}>
       <div className="mb-3 text-lg font-semibold uppercase tracking-[0.12em] text-slate-500" data-testid="cost-heading">
-        {t("cost.heading", { volume: compactCount(fmt, volume) })}
+        {t("cost.heading", { volume: volumeCount(fmt, volume) })}
       </div>
       <div className="grid grid-cols-3 gap-10">
         {story.rungs.map((r) => {
@@ -473,7 +479,7 @@ function WhatIfStrip(props: { story: StoryView; step: number; volume: number; on
     optimize.costPerReview !== null && train.costPerReview !== null
       ? 12 * (monthlyCost(optimize.costPerReview, volume) - monthlyCost(train.costPerReview, volume))
       : null;
-  const volumeText = t("whatIf.volume", { volume: compactCount(fmt, volume) });
+  const volumeText = t("whatIf.volume", { volume: volumeCount(fmt, volume) });
   return (
     <div className="mt-3 border-t border-slate-100 pt-2">
       <div aria-hidden={!shown} className={`flex items-center gap-6 ${reveal(shown)}`}>

@@ -1,0 +1,146 @@
+{
+  "title": "Contract Policy Analyst：品質與效率",
+  "subtitle": "同一套 {{cases}} 題評估、同一位評分模型下的最佳執行結果 · 訓練階段：由應用程式提供政策證據給模型",
+  "fixtureBanner": "測試資料：僅供版面參考，並非已發布的檔案。請執行 npm run quality:sync 發布 quality.json。",
+  "loading": "正在載入品質證據",
+  "error": {
+    "title": "品質證據無法使用",
+    "hint": "請確認管線的 quality.json 已複製到 public/quality。"
+  },
+  "evidence": {
+    "title": "我們如何得知",
+    "scores": "分數",
+    "rubric": "各評分面向的分數",
+    "retrieval": "檢索證據",
+    "agentVersion": "v{{version}}",
+    "finetuned": "微調（RFT）",
+    "cost": {
+      "title": "成本效率",
+      "tokens": "每次審查的平均 Token（輸入 / 輸出）",
+      "tokensValue": "{{input}} / {{output}}",
+      "price": "每 100 萬 Token 牌價（輸入 / 輸出）",
+      "priceValue": "{{input}} / {{output}}",
+      "source": "Token 數來源：{{source}}",
+      "per1k": "每 1,000 次審查的模型成本",
+      "tokensValueScaled": "約 {{input}} / {{output}}（換算）",
+      "scaledNote": "基準版本的 Token 數，是將最佳化後 agent 的對照 Token 數，乘以同一測試框架下「基準版本 ÷ 最佳化版本」的比例換算而得：{{source}}"
+    },
+    "lineage": "{{cases}} 題評估 · 評分器（grader）{{grader}} · 通過門檻 {{threshold}}",
+    "metrics": {
+      "responses_with_tool_call_rate": "有呼叫 FoundryIQ 的回答",
+      "tool_calls_mean": "每則回答的檢索呼叫次數",
+      "tool_call_latency_ms_p50": "檢索呼叫延遲（p50）",
+      "tool_failures_reported": "回報的檢索失敗",
+      "audit_complete_rate": "證據內容完整的回答",
+      "citations_grounded_rate": "與檢索來源相符的引用",
+      "query_variants_mean": "每次呼叫的查詢變體數",
+      "criticalFailures": "重大失誤",
+      "inputTokens": "每次審查的輸入 Token（平均）",
+      "outputTokens": "每次審查的輸出 Token（平均）",
+      "reasoningTokens": "每次審查的推理 Token（平均）",
+      "version": "Agent 版本",
+      "bestRun": "最佳執行（通過題數）",
+      "runs": "執行次數"
+    },
+    "generated": "產生於 {{date}}",
+    "caveats": "注意事項",
+    "ms": "{{value}} 毫秒",
+    "families": "{{n}} 個來源類別",
+    "safetyCost": "安全性與 Token 用量"
+  },
+  "link": {
+    "title": "Contract Policy Analyst 故事",
+    "detail": "基準版本 69 → Agent Optimizer 98 → 以 RFT 微調 MAI Code 2 Flash 96，成本效率約高 100 倍。"
+  },
+  "track": {
+    "label": "建置與最佳化階段使用的前沿模型"
+  },
+  "split": {
+    "label": "評估資料切分",
+    "headline": "主要結果 · {{split}}",
+    "regression": "回歸檢查 · {{split}}",
+    "regressionBanner": "已曝光來源的回歸證據：{{split}} 取自知識庫已會傳回的來源類別，因此僅用於檢查回歸，並非主要結果。主要結果為 {{headline}}。"
+  },
+  "rung": {
+    "score": "{{passed}}/{{cases}}"
+  },
+  "stage": {
+    "aria": "Contract Policy Analyst：品質提升與效率",
+    "bestValue": "最高性價比",
+    "build": {
+      "title": "建置",
+      "detail": "{{model}} · 基準版本"
+    },
+    "optimize": {
+      "title": "最佳化",
+      "detail": "{{model}} · Agent Optimizer"
+    },
+    "train": {
+      "title": "訓練",
+      "detail": "{{model}} · RFT"
+    }
+  },
+  "climb": {
+    "aria": "通過題數：{{list}}",
+    "passed": "題通過（共 {{cases}} 題）",
+    "bestRun": "最佳執行",
+    "driver": {
+      "build": "v{{version}} Prompt",
+      "optimize": "v{{version}} Prompt",
+      "train": "微調，並提供證據"
+    },
+    "per1k": "每 1,000 次審查 {{cost}}",
+    "tokens": "每次審查：輸入 {{input}} · 輸出 {{output}} Token",
+    "tokensScaled": "每次審查：輸入約 {{input}} · 輸出 {{output}} Token"
+  },
+  "cost": {
+    "heading": "效率 · 模型月成本（每月審查量 {{volume}}）",
+    "baseline": "基準版本",
+    "frontier": "前沿模型",
+    "lower": "效率高 {{ratio}} 倍",
+    "celebrate": "每月 {{amount}}。值得慶祝"
+  },
+  "payoff": {
+    "savingsValue": "約 {{pct}}%",
+    "savings": "效率高於最佳化版本",
+    "points": "分，高於基準版本",
+    "how": "計算方式",
+    "line": "每 1,000 次審查 {{from}} → {{to}} · {{build}} → {{optimize}} → {{train}}（共 {{cases}} 題）通過",
+    "lineWithBase": "每 1,000 次審查 {{from}} → {{to}} · 效率比基準版本（{{base}}）高 {{baseRatio}} 倍 · {{build}} → {{optimize}} → {{train}}（共 {{cases}} 題）通過"
+  },
+  "whatIf": {
+    "label": "假設情境",
+    "volume": "每月審查量 {{volume}}",
+    "savedAmount": "每年約省下 {{amount}}",
+    "savedSuffix": "（相較最佳化版本）"
+  },
+  "disclaimer": "推論成本僅供說明，不含微調模型的託管費用。實際成本依使用量而異。",
+  "detail": {
+    "close": "關閉",
+    "build": "{{model}} 搭配 v{{version}} Prompt。在 {{cases}} 題評估中執行 {{runs}} 次的最佳結果：{{passed}} 題通過。",
+    "optimize": "Foundry Agent Optimizer 將 Prompt 改寫為 v{{version}}。模型、知識庫與評估皆相同：{{cases}} 題中通過 {{passed}} 題。",
+    "train": "以 RFT 微調的 {{base}}（{{checkpoint}}）。由應用程式查找政策證據並傳入模型（小型模型需要這一步），另外加上一項小幅的輸出格式修正。執行 {{runs}} 次的最佳結果：{{cases}} 題中通過 {{passed}} 題。",
+    "payoff": {
+      "method": "每 1,000 次審查成本 = 每次審查平均 Token 數 × 每 100 萬 Token 牌價 × 1,000。",
+      "costLine": "{{model}}：輸入 {{input}} / 輸出 {{output}} Token，單價 {{inPrice}} / {{outPrice}}（每 100 萬 Token）→ 每 1,000 次審查 {{per1k}}。",
+      "savings": "效率：1 − {{to}} ÷ {{from}} ≈ 模型成本降低 {{pct}}%（效率高 {{ratio}} 倍）。",
+      "points": "分數：{{train}} − {{build}} = 比基準版本 +{{points}} 分；比最佳化後 agent 的 {{optimize}} 分低 {{below}} 分。",
+      "evidence": "訓練階段：由應用程式查找政策證據並傳給模型。",
+      "tokens": "最佳化版本與微調版本的 Token 數取自對照執行：3 次執行 × 每次 100 筆審查。不含託管費用；在企業規模下可忽略不計。",
+      "costLineScaled": "基準版本（{{model}}）：輸入約 {{input}} / 輸出 {{output}} Token（換算），單價 {{inPrice}} / {{outPrice}}（每 100 萬 Token）→ 每 1,000 次審查 {{per1k}}。",
+      "baselineTokens": "基準版本的 Token 數為換算值，並非在對照執行中實測：以最佳化後 agent 的對照 Token 數，乘以同一測試框架 5 次驗證的「基準版本 ÷ 最佳化版本」比例（輸入 × {{inRatio}}，輸出 × {{outRatio}}）。",
+      "baseSavings": "相較基準版本：1 − {{to}} ÷ {{from}} ≈ 模型成本降低 {{pct}}%（效率高 {{ratio}} 倍）。"
+    }
+  },
+  "nav": {
+    "label": "簡報步驟",
+    "step": "步驟 {{n}}：{{name}}"
+  },
+  "steps": {
+    "build": "建置",
+    "optimize": "最佳化",
+    "train": "訓練",
+    "payoff": "成效",
+    "evidence": "證據"
+  }
+}
