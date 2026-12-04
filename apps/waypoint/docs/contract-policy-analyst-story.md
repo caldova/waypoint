@@ -38,16 +38,26 @@ priced at list prices with no cache discount:
 
 | Model | Tokens in / out per review | Price per 1M in / out | Per 1K reviews |
 | --- | --- | --- | --- |
+| gpt-6-astra (v15, baseline) | ~21,276 / 1,262 (scaled, see below) | $10 / $50 (Azure Global Standard retail) | $275.86 |
 | gpt-6-astra (v20) | 21,932 / 1,298 | $10 / $50 (Azure Global Standard retail) | $284.22 |
 | Fine-tuned MAI-2 Flash | 20,404 / 1,386 | $0.10 / $0.50 (engineering: base Code-2-Flash pricing) | $2.73 |
 
-That is about 104× lower, or about 99% lower cost. Hosting for the fine-tuned
-model is treated as negligible at enterprise scale (engineering guidance).
-Retrieval and training are not included.
+Against the optimized agent that is about 104× lower, or about 99% lower cost.
+Against the baseline it is about 101× lower, also about 99%. Hosting for the
+fine-tuned model is treated as negligible at enterprise scale (engineering
+guidance). Retrieval and training are not included.
 
-The Build rung shows no cost. It is the same model as Optimize, and the matched
-run has no v15 arm, so the page does not invent a figure. All `runs/` paths are
-under `modules/agents/contract-policy-analyst/`.
+The matched run has no v15 arm, so the baseline tokens are scaled rather than
+measured there. The 5-run validation
+(`runs/validation-5run-3arm/output-items-{baseline,optimized}.json`, 500
+samples per arm, same harness) gives mean tokens of 36,802 / 1,112 for v15 and
+37,938 / 1,144 for v20. That harness counts tokens differently from the
+matched run, so its raw counts are not used. Only its ratios are applied to the
+matched v20 tokens: input × 0.9701, output × 0.9723, which gives ~21,276 /
+1,262. The page computes this in code (`resolveCostArm` in
+`web/lib/analystQuality.ts`) from `cost_model.arms["baseline-astra"].scaled_from`.
+
+All `runs/` paths are under `modules/agents/contract-policy-analyst/`.
 
 ## Ground rules
 
@@ -72,7 +82,10 @@ stage are at the slider's volume, which starts at 1K reviews a month.
 ### 1. Build: the baseline
 
 On screen: the Build rung (gpt-6-astra · baseline), 69 of 100 passed (best
-run), "v15 prompt", "Same model as Optimize".
+run), "v15 prompt", $275.86 per 1K reviews, "~21.3K in · 1.3K out per
+review", and a Baseline cost of $276 a month at 1K reviews. Each rung shows its
+average tokens per review under the cost. The "~" marks the baseline's scaled
+tokens.
 
 > Caldova's Contract Policy Analyst checks supplier invoices against
 > contracts and policies, and cites the clause that applies. We start with
@@ -82,7 +95,8 @@ run), "v15 prompt", "Same model as Optimize".
 ### 2. Optimize: Foundry Agent Optimizer
 
 On screen: the Optimize rung (gpt-6-astra · Agent Optimizer), 98 of 100,
-"v20 prompt", $284.22 per 1K reviews, and $284 a month at 1K reviews.
+"v20 prompt", $284.22 per 1K reviews, "21.9K in · 1.3K out per review", and
+$284 a month at 1K reviews.
 
 > Foundry Agent Optimizer rewrote the prompt against the same rubric. Same
 > model. The best run now passes 98 of 100. That's a great agent, at about
@@ -91,8 +105,8 @@ On screen: the Optimize rung (gpt-6-astra · Agent Optimizer), 98 of 100,
 ### 3. Train: RFT on MAI-2 Flash
 
 On screen: the Train rung (MAI-2 Flash · RFT, "Best value"), 96 of 100,
-"Fine-tuned, evidence supplied", $2.73 per 1K reviews, $3 a month at 1K
-reviews, and "104× lower cost".
+"Fine-tuned, evidence supplied", $2.73 per 1K reviews, "20.4K in · 1.4K out
+per review", $3 a month at 1K reviews, and "104× lower cost".
 
 > Now we move that behavior to a much smaller model, fine-tuned with
 > reinforcement fine-tuning. With the policy evidence supplied, its best run
@@ -101,15 +115,19 @@ reviews, and "104× lower cost".
 ### 4. Payoff: cost at your volume
 
 On screen: the payoff band ("~99% lower cost than the optimized agent", "+27
-points vs baseline", "$284.22 → $2.73 per 1K reviews · 69 → 98 → 96 of 100
-passed") and the what-if slider (20 log steps from 1K to 2M, starting at 1K).
+points vs baseline", "$284.22 → $2.73 per 1K reviews · 101× lower than the
+baseline's $275.86 · 69 → 98 → 96 of 100 passed") and the what-if slider (20
+log steps from 1K to 2M, starting at 1K). The yearly-savings figure under the
+slider is 12 × (Optimize − Train) monthly cost, so it matches the band's "vs
+the optimized agent" framing.
 
 > About 99% lower cost than the optimized agent, and 27 points above where we
 > started. Drag the slider to your volume: at 100K reviews a month that's
 > $273 instead of $28,422, about $338K a year.
 
 Move the slider and read only the values it shows. "How it's calculated"
-opens the token counts, prices and formulas. It also says that Train is 2
+opens the token counts, prices and formulas, including how the baseline tokens
+are scaled and the savings vs baseline. It also says that Train is 2
 points below Optimize and that the policy evidence is supplied. The slider
 holds the presenter keys while it has focus; click the stage to hand them
 back.
@@ -158,6 +176,7 @@ Top-level `cost_model`:
 | --- | --- |
 | `arms.<arm>.{input_tokens_mean, output_tokens_mean}` | Measured mean tokens per review |
 | `arms.<arm>.{usd_per_mtok_input, usd_per_mtok_output}` | List price per 1M tokens |
+| `arms.<arm>.scaled_from.{arm, source, same_harness.{arm, reference}}` | Instead of measured tokens: reference arm's tokens × (same-harness arm ÷ reference) means |
 | `source`, `notes[]` | Cost-basis source line and caveats |
 
 Cost per review is `(input tokens × input price + output tokens × output

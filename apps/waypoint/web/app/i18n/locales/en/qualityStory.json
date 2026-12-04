@@ -21,7 +21,9 @@
       "price": "List price per 1M tokens (input / output)",
       "priceValue": "{{input}} / {{output}}",
       "source": "Token counts: {{source}}",
-      "per1k": "Model cost per 1K reviews"
+      "per1k": "Model cost per 1K reviews",
+      "tokensValueScaled": "~{{input}} / {{output}} (scaled)",
+      "scaledNote": "Baseline tokens are scaled from the optimized agent's matched tokens by the same-harness baseline ÷ optimized ratio: {{source}}"
     },
     "lineage": "{{cases}}-item eval · grader {{grader}} · pass threshold {{threshold}}",
     "metrics": {
@@ -88,7 +90,8 @@
       "train": "Fine-tuned, evidence supplied"
     },
     "per1k": "{{cost}} per 1K reviews",
-    "sameModel": "Same model as Optimize"
+    "tokens": "{{input}} in · {{output}} out per review",
+    "tokensScaled": "~{{input}} in · {{output}} out per review"
   },
   "cost": {
     "heading": "Model cost a month at {{volume}} reviews",
@@ -102,7 +105,8 @@
     "savings": "lower cost than the optimized agent",
     "points": "points vs baseline",
     "how": "How it's calculated",
-    "line": "{{from}} → {{to}} per 1K reviews · {{build}} → {{optimize}} → {{train}} of {{cases}} passed"
+    "line": "{{from}} → {{to}} per 1K reviews · {{build}} → {{optimize}} → {{train}} of {{cases}} passed",
+    "lineWithBase": "{{from}} → {{to}} per 1K reviews · {{baseRatio}}× lower than the baseline's {{base}} · {{build}} → {{optimize}} → {{train}} of {{cases}} passed"
   },
   "whatIf": {
     "label": "What if",
@@ -122,7 +126,10 @@
       "savings": "Lower cost: 1 − {{to}} ÷ {{from}} ≈ {{pct}}% ({{ratio}}× lower).",
       "points": "Points: {{train}} − {{build}} = +{{points}} vs baseline; {{below}} points below the optimized agent's {{optimize}}.",
       "evidence": "Train rung: the app looks up the policy evidence and passes it to the model.",
-      "tokens": "Tokens measured on both models in a matched run: 3 runs × 100 reviews each. Hosting is excluded; it is negligible at enterprise scale."
+      "tokens": "Optimized and fine-tuned tokens measured in a matched run: 3 runs × 100 reviews each. Hosting is excluded; it is negligible at enterprise scale.",
+      "costLineScaled": "Baseline ({{model}}): ~{{input}} input / {{output}} output tokens (scaled) at {{inPrice}} / {{outPrice}} per 1M → {{per1k}} per 1K reviews.",
+      "baselineTokens": "Baseline tokens are scaled, not measured in the matched run: the optimized agent's matched tokens × baseline ÷ optimized from the same-harness 5-run validation (input × {{inRatio}}, output × {{outRatio}}).",
+      "baseSavings": "Vs baseline: 1 − {{to}} ÷ {{from}} ≈ {{pct}}% ({{ratio}}× lower)."
     }
   },
   "nav": {

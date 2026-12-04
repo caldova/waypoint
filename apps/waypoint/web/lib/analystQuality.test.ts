@@ -10,6 +10,7 @@ import {
   parseQualityFile,
   parseTrack,
   pointsDelta,
+  resolveCostArm,
   rungById,
   savingsPct,
   withinNoise,
@@ -61,11 +62,17 @@ test("the published file tells the 69 -> 98 -> 96 best-run story with measured c
     ],
   );
   const [baseline, optimized, tuned] = story.rungs;
-  assert.equal(baseline.costPerReview, null);
+  // Baseline tokens are the optimized matched tokens scaled by the same-harness baseline ÷ optimized ratio.
+  assert.equal(Math.round(baseline.costTokens?.input ?? 0), 21276);
+  assert.equal(Math.round(baseline.costTokens?.output ?? 0), 1262);
+  assert.equal(baseline.costTokens?.scaled, true);
+  assert.equal(((baseline.costPerReview ?? 0) * 1000).toFixed(2), "275.86");
+  assert.deepEqual(tuned.costTokens, { input: 20404, output: 1386, scaled: false });
   assert.ok(Math.abs((optimized.costPerReview ?? 0) * 100 - 28.422) < 1e-9);
   assert.ok(Math.abs((tuned.costPerReview ?? 0) * 100 - 0.27334) < 1e-9);
   assert.equal(Math.round(costRatio(optimized, tuned) ?? 0), 104);
-  assert.deepEqual(story.costArms.map((c) => c.arm), ["optimized-astra", "mai2-rft"]);
+  assert.equal(Math.round(costRatio(baseline, tuned) ?? 0), 101);
+  assert.deepEqual(story.costArms.map((c) => c.arm), ["baseline-astra", "optimized-astra", "mai2-rft"]);
   assert.ok(story.costSource?.includes("matched-astra-vs-mai2/report.json"));
 });
 
@@ -144,6 +151,27 @@ test("cost per review is tokens times price per million, and null when an input 
   const cost = { input_tokens_mean: 20404, output_tokens_mean: 1386, usd_per_mtok_input: 0.1, usd_per_mtok_output: 0.5 };
   assert.ok(Math.abs((costPerReview(cost) ?? 0) - 0.0027334) < 1e-12);
   assert.equal(costPerReview({ ...cost, output_tokens_mean: undefined }), null);
+});
+
+test("a scaled cost arm needs its reference arm; without one it has no cost rather than zero", () => {
+  const scaled = {
+    model: "a",
+    usd_per_mtok_input: 10,
+    usd_per_mtok_output: 50,
+    scaled_from: {
+      arm: "ref",
+      same_harness: {
+        arm: { input_tokens_mean: 50, output_tokens_mean: 30 },
+        reference: { input_tokens_mean: 100, output_tokens_mean: 60 },
+      },
+    },
+  };
+  const ref = { model: "a", input_tokens_mean: 1000, output_tokens_mean: 200, usd_per_mtok_input: 10, usd_per_mtok_output: 50 };
+  const resolved = resolveCostArm({ arms: { scaled, ref } }, "scaled");
+  assert.equal(resolved?.input_tokens_mean, 500);
+  assert.equal(resolved?.output_tokens_mean, 100);
+  assert.equal(resolved?.scaled, true);
+  assert.equal(resolveCostArm({ arms: { scaled } }, "scaled"), null);
 });
 
 test("a paired interval that spans zero reads as within noise", () => {
