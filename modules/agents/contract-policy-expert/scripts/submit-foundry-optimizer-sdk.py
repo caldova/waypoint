@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 import time
 from pathlib import Path
 from typing import Any
@@ -63,16 +64,22 @@ def _eval_config_defaults(path: Path) -> dict[str, str]:
     return defaults
 
 
-def _read_jsonl(path: Path, *, max_items: int) -> list[dict[str, Any]]:
-    rows: list[dict[str, Any]] = []
-    with path.open("r", encoding="utf-8") as handle:
-        for line in handle:
-            if not line.strip():
-                continue
-            rows.append(json.loads(line))
-            if len(rows) >= max_items:
-                break
-    return rows
+def _cpa_curation():
+    source = str(AGENT_ROOT.parents[1] / "evals" / "src")
+    if source not in sys.path:
+        sys.path.insert(0, source)
+    from caliber import cpa_curation
+
+    return cpa_curation
+
+
+def _read_jsonl(
+    path: Path, *, max_items: int, agent_name: str,
+) -> list[dict[str, Any]]:
+    curation = _cpa_curation()
+    cpa = agent_name.strip().casefold() == "contract-policy-analyst"
+    rows = curation.read_curation_jsonl(path, source_aware=not cpa)
+    return rows[:max(1, max_items)]
 
 
 def _row_to_query(row: dict[str, Any]) -> str:
@@ -101,13 +108,15 @@ def _row_to_ground_truth(row: dict[str, Any]) -> str:
     return str(row.get("ground_truth", ""))
 
 
-def _load_inline_dataset(path: Path, *, max_items: int) -> AgentOptimizationInlineDatasetInput:
+def _load_inline_dataset(
+    path: Path, *, max_items: int, agent_name: str,
+) -> AgentOptimizationInlineDatasetInput:
     items = [
         AgentOptimizationDatasetItem(
             query=_row_to_query(row),
             ground_truth=_row_to_ground_truth(row),
         )
-        for row in _read_jsonl(path, max_items=max_items)
+        for row in _read_jsonl(path, max_items=max_items, agent_name=agent_name)
     ]
     if not items:
         raise ValueError(f"Dataset has no rows: {path}")
@@ -194,6 +203,24 @@ def main() -> None:
     parser.add_argument("--status-job-id", help="Print status/results for an optimizer job.")
     parser.add_argument("--limit", type=int, default=10, help="Recent job count for --list.")
     args = parser.parse_args()
+    submission = not args.list and not args.status_job_id
+    cpa_submission = submission and args.agent_name.strip().casefold() == "contract-policy-analyst"
+    train_dataset = None
+    if submission:
+        curation = _cpa_curation()
+        if cpa_submission:
+            curation.guard_source_path(args.eval_config)
+        else:
+            curation.guard_curation_path_if_relevant(args.eval_config)
+        if args.eval_config.exists():
+            config_text = args.eval_config.read_text(encoding="utf-8")
+            if cpa_submission:
+                curation.assert_sources_allowed(config_text)
+            else:
+                curation.assert_sources_if_available_or_marked(config_text)
+        train_dataset = _load_inline_dataset(
+            args.dataset, max_items=args.max_items, agent_name=args.agent_name,
+        )
     eval_defaults = _eval_config_defaults(args.eval_config)
     evaluator_name = (
         args.evaluator_name
@@ -203,6 +230,14 @@ def main() -> None:
     evaluator_version = args.evaluator_version or eval_defaults.get("evaluator_version")
     eval_model = args.eval_model or eval_defaults.get("eval_model") or "gpt-6-astra"
     optimization_model = args.optimization_model or "gpt-5.5"
+    if submission:
+        identifiers = (
+            args.agent_name, evaluator_name, evaluator_version, eval_model, optimization_model,
+        )
+        if cpa_submission:
+            curation.assert_sources_allowed(*identifiers)
+        else:
+            curation.assert_sources_if_available_or_marked(*identifiers)
 
     with AIProjectClient(
         endpoint=args.project_endpoint,
@@ -254,8 +289,10 @@ def main() -> None:
                 for skill in config.skills
             ]
 
-        dataset_path = args.dataset.resolve()
-        train_dataset = _load_inline_dataset(dataset_path, max_items=args.max_items)
+        if train_dataset is None:
+            train_dataset = _load_inline_dataset(
+                args.dataset, max_items=args.max_items, agent_name=args.agent_name,
+            )
         if not evaluator_version:
             raise RuntimeError(
                 "Evaluator version was not supplied and could not be read from eval.yaml. "
@@ -281,6 +318,10 @@ def main() -> None:
             )
         )
 
+        if cpa_submission:
+            curation.assert_sources_allowed(optimization_config, job.as_dict())
+        else:
+            curation.assert_sources_if_available_or_marked(optimization_config, job.as_dict())
         poller = project_client.beta.agents.begin_create_optimization_job(job=job)
         job_id = getattr(getattr(poller, "details", None), "job_id", None)
         if not job_id:

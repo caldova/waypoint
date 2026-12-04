@@ -8,8 +8,9 @@ import json
 from pathlib import Path
 from typing import Any
 
+from .cpa_curation import guard_source_path, read_curation_jsonl_with_content
 from .rft import _with_expert_evidence_schema_prompt
-from .schemas import read_jsonl, validate_jsonl
+from .schemas import DatasetRow
 
 PREPARATION_VERSION = "contract-policy-no-label-hints-v1"
 LABEL_KEYS = {
@@ -26,9 +27,12 @@ LABEL_KEYS = {
 
 
 def prepare_rft_prompts(*, source: Path, out: Path) -> dict[str, Any]:
-    validate_jsonl(source)
-    source_sha = hashlib.sha256(source.read_bytes()).hexdigest()
-    rows = [prepare_row(row, source, source_sha) for row in read_jsonl(source)]
+    guard_source_path(out)
+    source_rows, source_content = read_curation_jsonl_with_content(source)
+    for row in source_rows:
+        DatasetRow.from_json(row)
+    source_sha = hashlib.sha256(source_content).hexdigest()
+    rows = [prepare_row(row, source, source_sha) for row in source_rows]
     content = "".join(json.dumps(row, sort_keys=True) + "\n" for row in rows)
     if out.exists():
         if out.read_text(encoding="utf-8") != content:

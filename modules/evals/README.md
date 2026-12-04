@@ -84,6 +84,36 @@ modules/evals/
 - Treat historical agent names and runs as provenance only.
 - P2M is retired; do not reintroduce it as an evaluation path.
 
+### Contract Policy Analyst final-test isolation
+
+The repo-local guard consults `runs/cpa-final-test-v2-denylist/registry.jsonl`
+and rejects registered final-test identifiers or task hashes. CPA-targeted
+optimizer and RFT intake always require a valid registry. For other targets,
+shared optimizer plan, SDK optimizer, and RFT package intake require it for
+identifiable eval-history or trace sources; when the registry exists, they
+check other inspectable inputs too. Eval-history sources require both eval and
+run IDs; trace sources require a response or trace ID.
+
+The shared precomputed-eval script, `caliber eval export-output-items`,
+`caliber datasets contract-policy foundry-eval-input`, and `caliber rft
+prepare-prompts` require the registry for all agents. The output-item exporter
+checks IDs before connecting, checks the complete item before reducing it, and
+retains source identifiers. `study_optimizer_rows` and selected historical
+optimizer and teacher-capture scripts in the local ignored `runs/` tree also
+check their inputs; other scripts there do not. Local ignored-script changes
+are not distributed with a fresh checkout.
+
+These are local intake checks, not a platform-wide access control. Direct
+`azd`, `python -m castia`, SDK/REST calls outside the guarded wrappers, and
+other repo entry points and historical scripts can bypass them. Remote dataset
+references cannot always be inspected, and material whose origin was stripped
+before intake cannot always be identified, especially when the registry is
+missing. Checks are point-in-time: replacing inputs or changing the registry
+between a check and an external submission can race them. Freeze inputs and
+avoid concurrent final-test provisioning during curation. Do not use
+final-test data for training, optimization, or candidate selection through
+any route.
+
 See
 [Foundry traces and fine-tuning](../optimization/docs/FOUNDRY_TRACES_AND_FINE_TUNING.md)
 and

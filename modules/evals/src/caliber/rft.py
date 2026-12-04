@@ -8,9 +8,17 @@ import re
 from pathlib import Path
 from typing import Any
 
+from .cpa_curation import (
+    assert_curation_if_relevant,
+    assert_sources_allowed,
+    assert_sources_if_available_or_marked,
+    guard_curation_path_if_relevant,
+    guard_source_path,
+    read_curation_jsonl,
+)
 from .grader_robustness import PERTURBATIONS, build_perturbations
 from .grading import load_grader, require_score_range
-from .schemas import read_jsonl, validate_jsonl
+from .schemas import DatasetRow, read_jsonl, validate_jsonl
 
 EXPERT_EVIDENCE_SCHEMA_PROMPT = (
     "\n\nReturn exactly this JSON object shape and no other top-level keys: "
@@ -151,8 +159,16 @@ def package_rft_assets(
         if unknown:
             raise ValueError(f"unknown hyperparameters: {sorted(unknown)}")
 
-    train = _package_split(source_path=train_path, split="train")
-    validation = _package_split(source_path=validation_path, split="validation")
+    cpa = agent.strip().casefold() == "contract-policy-analyst"
+    provenance = (agent, base_model, suffix, optimizer_job_id, optimizer_candidate_id)
+    if cpa:
+        assert_sources_allowed(*provenance)
+        guard_source_path(out_dir)
+    else:
+        assert_sources_if_available_or_marked(*provenance)
+        guard_curation_path_if_relevant(out_dir, source=False)
+    train = _package_split(source_path=train_path, split="train", guard_cpa=cpa)
+    validation = _package_split(source_path=validation_path, split="validation", guard_cpa=cpa)
 
     if not grader_path.exists():
         raise ValueError(f"grader file does not exist: {grader_path}")
@@ -708,11 +724,19 @@ def _integration_preflight_next_step(
     return "Run Python grader validation; do not upload files or submit the job yet."
 
 
-def _package_split(*, source_path: Path, split: str) -> dict[str, Any]:
-    validate_jsonl(source_path)
+def _package_split(*, source_path: Path, split: str, guard_cpa: bool = False) -> dict[str, Any]:
+    if guard_cpa:
+        source_rows = read_curation_jsonl(source_path)
+        for row in source_rows:
+            DatasetRow.from_json(row)
+    else:
+        guard_curation_path_if_relevant(source_path)
+        validate_jsonl(source_path)
+        source_rows = read_jsonl(source_path)
+        assert_curation_if_relevant(source_rows, path=source_path)
     rows = [
         _to_rft_row(row, source_path=source_path, line_number=index, split=split)
-        for index, row in enumerate(read_jsonl(source_path), 1)
+        for index, row in enumerate(source_rows, 1)
     ]
     return {"count": len(rows), "rows": rows}
 

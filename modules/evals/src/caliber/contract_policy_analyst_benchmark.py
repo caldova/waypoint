@@ -17,6 +17,12 @@ from pathlib import Path
 from typing import Any
 
 from .contract_policy import _extract_markdown_section, _source_ref
+from .cpa_curation import (
+    assert_curation_source,
+    assert_sources_allowed,
+    guard_source_path,
+    read_curation_jsonl_with_content,
+)
 from .schemas import read_jsonl
 
 VERSION = "contract-policy-analyst-benchmark-v1"
@@ -1842,7 +1848,7 @@ def _verify_final_test_v2(repo: Path) -> Path:
 
 
 def load_study_split(
-    *, repo: Path, split: str, reference_version: str = "v1",
+    *, repo: Path, split: str, reference_version: str = "v1", for_curation: bool = False,
 ) -> list[dict[str, Any]]:
     """Parent-facing read-only API; references never become part of model task text."""
     if split not in (*STUDY_SPLITS, "final-test-v2"):
@@ -1851,28 +1857,50 @@ def load_study_split(
         raise ValueError(f"unknown reference version: {reference_version}")
     if reference_version == "v3" and split == "final-test-v2":
         raise ValueError("final-test-v2 v3 references are derived only at the sanctioned unseal")
+    if for_curation:
+        if split not in {"optimizer-train", "optimizer-validation"}:
+            raise ValueError("heldout cases must not enter optimizer data")
+        assert_sources_allowed(split)
     root = (
         _verify_final_test_v2(repo) if split == "final-test-v2"
         else repo.resolve() / "modules" / "evals" / "datasets" / AGENT / "expanded-v1"
     )
-    report = json.loads((root / "validation-report.json").read_text(encoding="utf-8"))
+    report_path = root / "validation-report.json"
+    if for_curation:
+        guard_source_path(report_path)
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    if for_curation:
+        assert_sources_allowed(report)
     paths = [f"{split}.jsonl", f"references/{split}.jsonl"]
+    guarded = {}
+    if for_curation:
+        guarded = {path: read_curation_jsonl_with_content(root / path) for path in paths}
     for path in paths:
-        if _sha((root / path).read_bytes()) != report["artifact_sha256"][path]:
+        content = guarded[path][1] if for_curation else (root / path).read_bytes()
+        if _sha(content) != report["artifact_sha256"][path]:
             raise ValueError(f"sealed study artifact drift: {path}")
     if reference_version == "v3":
-        manifest = json.loads(
-            (root / "references-v3" / "manifest.json").read_text(encoding="utf-8"),
-        )
+        manifest_path = root / "references-v3" / "manifest.json"
+        if for_curation:
+            guard_source_path(manifest_path)
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if for_curation:
+            assert_sources_allowed(manifest)
         v3_path = f"references-v3/{split}.jsonl"
+        if for_curation:
+            guarded[v3_path] = read_curation_jsonl_with_content(root / v3_path)
+        content = guarded[v3_path][1] if for_curation else (root / v3_path).read_bytes()
         if (
             manifest["sources"].get(paths[1]) != report["artifact_sha256"][paths[1]]
-            or _sha((root / v3_path).read_bytes()) != manifest["artifact_sha256"][v3_path]
+            or _sha(content) != manifest["artifact_sha256"][v3_path]
         ):
             raise ValueError(f"v3 reference drift: {v3_path}")
         paths[1] = v3_path
-    references = {row["id"]: row for row in read_jsonl(root / paths[1])}
-    prompts = read_jsonl(root / paths[0])
+    if for_curation:
+        reference_rows, prompts = guarded[paths[1]][0], guarded[paths[0]][0]
+    else:
+        reference_rows, prompts = read_jsonl(root / paths[1]), read_jsonl(root / paths[0])
+    references = {row["id"]: row for row in reference_rows}
     if len(references) != len(prompts):
         raise ValueError("prompt/reference cardinality mismatch")
     result = []
@@ -1902,9 +1930,14 @@ def study_optimizer_rows(
     """Foundry optimizer data shape; reject heldout data at this integration boundary."""
     if split not in {"optimizer-train", "optimizer-validation"}:
         raise ValueError("heldout cases must not enter optimizer data")
+    assert_sources_allowed(split)
+    rows = load_study_split(
+        repo=repo, split=split, reference_version=reference_version, for_curation=True,
+    )
+    assert_curation_source(rows)
     return [{
         "id": row["id"], "query": row["task"], "ground_truth": row["ground_truth"],
-    } for row in load_study_split(repo=repo, split=split, reference_version=reference_version)]
+    } for row in rows]
 
 
 def foundry_reason_evaluator_body(*, repo: Path, rubric_version: str = "v1") -> dict[str, Any]:

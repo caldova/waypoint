@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+from .cpa_curation import guard_source_path, read_curation_jsonl
 from .paths import git_sha
 
 TRAIN_SUPPLIERS = {
@@ -256,15 +257,12 @@ def write_contract_policy_foundry_eval_input(
 ) -> dict[str, Any]:
     source_path = source.resolve()
     _require_file(source_path)
+    guard_source_path(out)
     rows = []
-    with source_path.open("r", encoding="utf-8") as handle:
-        for line_number, line in enumerate(handle, start=1):
-            if not line.strip():
-                continue
-            row = json.loads(line)
-            if "messages" not in row:
-                raise ValueError(f"{source_path}:{line_number}: missing messages")
-            rows.append(_foundry_eval_input(row))
+    for line_number, row in enumerate(read_curation_jsonl(source), start=1):
+        if "messages" not in row:
+            raise ValueError(f"{source_path}:{line_number}: missing messages")
+        rows.append(_foundry_eval_input(row))
 
     out.parent.mkdir(parents=True, exist_ok=True)
     _write_jsonl(out, rows)
