@@ -2,8 +2,8 @@
   "schemaVersion": "1.0",
   "manifestId": "waypoint-quality-operations",
   "evidenceState": "reference-only",
-  "reviewedAt": "2026-07-21T23:00:00Z",
-  "staleAfter": "2026-08-20T23:00:00Z",
+  "reviewedAt": "2026-12-04T00:00:00Z",
+  "staleAfter": "2027-01-03T00:00:00Z",
   "source": {
     "repository": "caldova/waypoint",
     "workflow": ".github/workflows/agent-quality-operations.yml",
@@ -35,7 +35,7 @@
     {
       "name": "Optimizer and RFT lineage",
       "state": "reference-only",
-      "detail": "Identifiers and aggregate outcomes are preserved from reviewed commit-safe quality evidence."
+      "detail": "Best-run scores and model identifiers are preserved from reviewed 100-item evaluation runs; costs come from measured token counts at list prices."
     },
     {
       "name": "Live Foundry job status",
@@ -44,43 +44,67 @@
     }
   ],
   "lineage": {
-    "agent": "contract-policy-expert",
+    "agent": "contract-policy-analyst",
     "environment": "reviewed-demo-reference",
-    "dataset": {
-      "name": "contract-policy-evidence-compliance",
-      "version": "6.0",
-      "samplesPerRun": 24
+    "eval": {
+      "name": "contract-policy-analyst-eval-100",
+      "items": 100,
+      "selection": "best-run"
     },
-    "evaluator": {
-      "name": "contract-policy-evidence-compliance",
-      "version": "6"
+    "grader": {
+      "name": "contract-policy-analyst-rubric",
+      "version": "1",
+      "judge": "gpt-6-astra",
+      "passThreshold": 0.8
     },
-    "baseline": {
-      "state": "reference-only",
-      "agentVersion": "49",
-      "model": "gpt-5.5",
-      "evaluationId": "eval_ef07bed47adb4df4a4000c01ac4ba41d",
-      "aggregatePassRate": 0.8,
-      "runs": 5
-    },
-    "optimizer": {
-      "state": "reference-only",
-      "jobId": "opt_994a956b2d6e49939506323a15dfc5d2",
-      "status": "succeeded",
-      "baselineCandidateId": "cand_bc834224066e45d8938aa2fa738a9720",
-      "baselineScore": 0.5084,
-      "acceptedCandidateId": "cand_6bf6980ed16f4538ba0faf8935d93c01",
-      "acceptedScore": 0.8521,
-      "strategy": "skills + system_prompt"
-    },
-    "rft": {
-      "state": "reference-only",
-      "jobId": "ftjob-0265d673736e496dbd360530958c6149",
-      "model": "o4-mini-2025-04-16.ft-0265d673736e496dbd360530958c6149",
-      "deployment": "contract-policy-expert-rft-o4-mini",
-      "evaluationId": "eval_d7e99889495f4400a89412d0650acd92",
-      "aggregatePassRate": 0.825,
-      "estimatedCostReduction": 0.696
+    "stages": [
+      {
+        "id": "baseline",
+        "state": "reference-only",
+        "model": "gpt-6-astra",
+        "identifier": "agent v15",
+        "passed": 69,
+        "items": 100,
+        "runs": 5
+      },
+      {
+        "id": "optimizer",
+        "state": "reference-only",
+        "model": "gpt-6-astra",
+        "identifier": "agent v20 · Foundry Agent Optimizer",
+        "passed": 98,
+        "items": 100
+      },
+      {
+        "id": "rft",
+        "state": "reference-only",
+        "model": "MAI-2 Flash (RFT, with evidence supplied)",
+        "identifier": "mai-code-2-flash-2026-11-17 · ckpt-step-16",
+        "passed": 96,
+        "items": 100,
+        "runs": 3
+      }
+    ],
+    "cost": {
+      "source": "modules/agents/contract-policy-analyst/runs/matched-astra-vs-mai2/report.json",
+      "method": "Mean input and output tokens per review from a matched run (same prompt, same 100 items, 3 runs per model) times list price per 1M tokens, no cache discount. Model tokens only; retrieval and training excluded.",
+      "hosting": "Fine-tuned MAI-2 Flash hosting cost negligible at enterprise scale (engineering guidance).",
+      "baseline": {
+        "model": "gpt-6-astra",
+        "inputTokensMean": 21932,
+        "outputTokensMean": 1298,
+        "usdPerMTokInput": 10,
+        "usdPerMTokOutput": 50,
+        "priceSource": "Azure Global Standard retail list price"
+      },
+      "tuned": {
+        "model": "mai-code-2-flash-2026-11-17 (fine-tuned)",
+        "inputTokensMean": 20404,
+        "outputTokensMean": 1386,
+        "usdPerMTokInput": 0.1,
+        "usdPerMTokOutput": 0.5,
+        "priceSource": "Engineering: fine-tuned Code-2-Flash follows base Code-2-Flash pricing"
+      }
     }
   },
   "operations": [

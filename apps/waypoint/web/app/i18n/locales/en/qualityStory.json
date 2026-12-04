@@ -1,7 +1,7 @@
 {
   "title": "Contract Policy Analyst: quality and cost",
-  "subtitle": "From a starter prompt to a fine-tuned small model, measured on the same evaluation cases with the same grader.",
-  "fixtureBanner": "Fixture data: illustrative values, not evaluation results. Run npm run quality:sync after the pipeline writes quality.json.",
+  "subtitle": "From a baseline prompt to a fine-tuned small model, scored on the same 100-item evaluation with the same grader.",
+  "fixtureBanner": "Fixture data: a layout copy, not the published file. Run npm run quality:sync to publish quality.json.",
   "loading": "Loading quality evidence",
   "error": {
     "title": "Quality evidence unavailable",
@@ -11,48 +11,62 @@
     "problem": "Finance checks supplier invoices against contracts and policies. The analyst finds the clause that applies, cites it, and explains what the evidence supports. People make the decision.",
     "toolTitle": "FoundryIQ retrieval",
     "toolDetail": "Contracts and finance-policy knowledge base",
-    "toolNote": "Every version uses this same tool. Only the instructions and the model change."
+    "toolNote": "Every version answers from this same knowledge base. For the small fine-tuned model, the app looks up the policy evidence and passes it in."
   },
   "stage": {
     "build": {
       "title": "Build",
-      "detail": "{{model}} · starter prompt"
+      "detail": "{{model}} · v{{version}} prompt"
     },
     "optimize": {
       "title": "Optimize",
-      "detail": "{{model}} · Foundry Agent Optimizer"
+      "detail": "{{model}} · v{{version}} · Foundry Agent Optimizer"
     },
     "train": {
       "title": "Train",
-      "detail": "{{model}} · reinforcement fine-tuning"
+      "detail": "{{model}} · RFT, with evidence supplied"
     }
   },
   "rung": {
     "passRate": "pass rate",
-    "costPer1k": "per 1K reviews",
-    "latency": "median response",
+    "score": "{{passed}}/{{cases}}",
+    "bestRun": "best run of the {{cases}}-item eval",
+    "costPer100": "model cost per 100 reviews",
     "placeholder": "Revealed on the next step",
-    "vsStarter": "+{{points}} points vs the starter prompt",
+    "vsStarter": "+{{points}} points vs the baseline prompt",
     "vsUntuned": "+{{points}} points vs untuned {{model}}",
-    "beforeRft": "Untuned {{model}}: {{value}}",
-    "cases": "{{cases}} evaluation cases × {{runs}} runs"
+    "beforeRft": "Untuned {{model}}: {{value}}"
   },
   "payoff": {
     "title": "The payoff",
-    "cost": "Cost per 1K reviews",
-    "latency": "Median response time",
-    "cheaper": "{{ratio}}× lower cost than the optimized frontier agent",
-    "savings": "{{value}} lower cost than the starter prompt",
+    "cheaper": "About 1/{{ratio}}th of the model cost: {{tuned}} vs {{optimized}} per 100 reviews",
     "matches": "Quality matches the optimized agent (paired 95% interval includes zero)",
-    "delta": "{{points}} points vs the optimized agent"
+    "delta": "{{points}} points vs the optimized agent",
+    "slider": {
+      "title": "Estimated monthly model-token cost",
+      "label": "Contract reviews per month",
+      "volume": "{{volume}} reviews a month",
+      "perMonth": "{{value}}/mo",
+      "footnote": "Model tokens only, from measured mean tokens per review at list prices. Fine-tuned MAI-2 Flash at $0.10 per 1M input and $0.50 per 1M output tokens; hosting cost negligible at enterprise scale. Retrieval and training are not included."
+    }
   },
   "evidence": {
     "title": "How we know",
+    "scores": "Scores",
     "rubric": "Rubric scores by dimension",
     "retrieval": "Retrieval evidence",
-    "dimension": "Dimension",
-    "metric": "Measure",
-    "notMeasured": "not measured",
+    "agentVersion": "v{{version}}",
+    "finetuned": "fine-tuned (RFT)",
+    "cost": {
+      "title": "Cost basis",
+      "tokens": "Mean tokens per review (input / output)",
+      "tokensValue": "{{input}} / {{output}}",
+      "price": "List price per 1M tokens (input / output)",
+      "priceValue": "{{input}} / {{output}}",
+      "per100": "Model cost per 100 reviews",
+      "source": "Token counts: {{source}}"
+    },
+    "lineage": "{{cases}}-item eval · grader {{grader}} · pass threshold {{threshold}}",
     "metrics": {
       "responses_with_tool_call_rate": "Answers that called FoundryIQ",
       "tool_calls_mean": "Retrieval calls per answer",
@@ -64,9 +78,11 @@
       "criticalFailures": "Critical failures",
       "inputTokens": "Input tokens per review (mean)",
       "outputTokens": "Output tokens per review (mean)",
-      "reasoningTokens": "Reasoning tokens per review (mean)"
+      "reasoningTokens": "Reasoning tokens per review (mean)",
+      "version": "Agent version",
+      "bestRun": "Best run (items passed)",
+      "runs": "Runs"
     },
-    "lineage": "{{split}} split · {{cases}} cases · grader {{grader}} · pass threshold {{threshold}}",
     "generated": "Generated {{date}}",
     "caveats": "Caveats",
     "ms": "{{value}} ms",
@@ -89,7 +105,7 @@
   },
   "link": {
     "title": "Contract Policy Analyst story",
-    "detail": "Starter prompt → Agent Optimizer → RFT on MAI-2, with cost and latency."
+    "detail": "Baseline 69 → Agent Optimizer 98 → RFT on MAI-2 Flash 96, at about 1/100th of the model cost."
   },
   "track": {
     "label": "Frontier model for the Build and Optimize rungs"

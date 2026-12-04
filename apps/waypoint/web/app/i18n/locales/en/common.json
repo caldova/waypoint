@@ -49,7 +49,7 @@
     },
     "qualityStory": {
       "title": "Contract Policy Analyst story - Caldova",
-      "description": "Starter prompt, Agent Optimizer and RFT on MAI-2: quality, cost and latency for the Contract Policy Analyst"
+      "description": "Baseline prompt, Agent Optimizer and RFT on MAI-2 Flash: quality and model cost for the Contract Policy Analyst"
     }
   },
   "error": {
