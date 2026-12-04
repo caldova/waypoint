@@ -11,7 +11,10 @@
     "invoices": "Invoices",
     "activity": "Activity",
     "agent": "Agent Details",
-    "quality": "Quality"
+    "quality": "Quality",
+    "qualityOverview": "Overview",
+    "qualityStory": "Contract Policy Analyst story",
+    "qualityMenu": "Quality pages"
   },
   "userMenu": {
     "devMode": "Dev mode",

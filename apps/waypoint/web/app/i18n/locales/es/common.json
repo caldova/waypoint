@@ -11,7 +11,10 @@
     "invoices": "Facturas",
     "activity": "Actividad",
     "agent": "Detalles del agente",
-    "quality": "Calidad"
+    "quality": "Calidad",
+    "qualityOverview": "Resumen",
+    "qualityStory": "Historia de Contract Policy Analyst",
+    "qualityMenu": "Páginas de calidad"
   },
   "userMenu": {
     "devMode": "Modo de desarrollo",
