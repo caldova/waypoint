@@ -289,25 +289,6 @@ export function monthlyCost(perReview: number, reviews: number): number {
   return perReview * reviews;
 }
 
-/** Slider range for monthly review volume, mapped on a log scale so 1K and 1M both get room. */
-export const VOLUME_MIN = 1_000;
-export const VOLUME_MAX = 1_000_000;
-export const VOLUME_STEPS = 60;
-export const DEFAULT_VOLUME = 100_000;
-
-/** Slider position (0…VOLUME_STEPS) → monthly reviews, rounded to two significant digits. */
-export function volumeAt(position: number): number {
-  const p = Math.min(Math.max(position, 0), VOLUME_STEPS) / VOLUME_STEPS;
-  const raw = VOLUME_MIN * Math.pow(VOLUME_MAX / VOLUME_MIN, p);
-  return Number(raw.toPrecision(2));
-}
-
-/** Inverse of `volumeAt`: the nearest slider position for a volume. */
-export function positionFor(volume: number): number {
-  const clamped = Math.min(Math.max(volume, VOLUME_MIN), VOLUME_MAX);
-  return Math.round((Math.log(clamped / VOLUME_MIN) / Math.log(VOLUME_MAX / VOLUME_MIN)) * VOLUME_STEPS);
-}
-
 /** Sum of per-category counts; `{}` is a measured zero, a missing or malformed map is not measured. */
 export function criticalFailureTotal(failures: unknown): number | null {
   if (!failures || typeof failures !== "object" || Array.isArray(failures)) return null;
@@ -426,49 +407,3 @@ export function withinNoise(c: Comparison | null): boolean | null {
   return c.ci95[0] <= 0 && c.ci95[1] >= 0;
 }
 
-/* ---------- presenter steps (borrowed from the Alaska agent-improvements page) ---------- */
-
-export const STEPS = ["orient", "baseline", "optimized", "rft", "payoff", "evidence"] as const;
-export type StepId = (typeof STEPS)[number];
-export const LAST_STEP = STEPS.length - 1;
-
-export function clampStep(step: number): number {
-  return Math.min(Math.max(Math.trunc(step), 0), LAST_STEP);
-}
-
-/** `?step=` accepts an index or a step name; anything else is the first step. */
-export function parseStep(value: string | null | undefined): number {
-  if (value == null || value.trim() === "") return 0;
-  const named = (STEPS as readonly string[]).indexOf(value.trim());
-  if (named >= 0) return named;
-  const n = Number(value);
-  return Number.isFinite(n) ? clampStep(n) : 0;
-}
-
-export function stepIndex(id: StepId): number {
-  return STEPS.indexOf(id);
-}
-
-export function revealed(step: number, id: StepId): boolean {
-  return step >= stepIndex(id);
-}
-
-export type KeyTarget = "page" | "control" | "editable";
-export type StepAction = "next" | "prev" | "first" | "last";
-
-/** Presenter keys: clickers send PageDown/PageUp or arrows. Nothing fires in text fields; Space only on the page. */
-export function stepKeyAction(key: string, target: KeyTarget): StepAction | null {
-  if (target === "editable") return null;
-  if (key === " ") return target === "page" ? "next" : null;
-  if (key === "ArrowRight" || key === "PageDown") return "next";
-  if (key === "ArrowLeft" || key === "PageUp") return "prev";
-  if (key === "Home") return "first";
-  if (key === "End") return "last";
-  return null;
-}
-
-export function applyStepAction(action: StepAction, step: number): number {
-  if (action === "next") return clampStep(step + 1);
-  if (action === "prev") return clampStep(step - 1);
-  return action === "first" ? 0 : LAST_STEP;
-}

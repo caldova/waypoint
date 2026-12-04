@@ -1,54 +1,11 @@
 {
   "title": "Contract Policy Analyst: calidad y costo",
-  "subtitle": "De un prompt base a un modelo pequeño ajustado, evaluado con la misma evaluación de 100 casos y el mismo evaluador.",
+  "subtitle": "Mejor ejecución de la misma evaluación de {{cases}} elementos, mismo juez de rúbrica · Etapa Entrenar: se le proporciona al modelo la evidencia de la política",
   "fixtureBanner": "Datos de ejemplo: una copia para el diseño, no el archivo publicado. Ejecute npm run quality:sync para publicar quality.json.",
   "loading": "Cargando evidencia de calidad",
   "error": {
     "title": "Evidencia de calidad no disponible",
     "hint": "Verifique que el quality.json del pipeline se copió a public/quality."
-  },
-  "orient": {
-    "problem": "Finanzas revisa facturas de proveedores contra contratos y políticas. El analista encuentra la cláusula aplicable, la cita y explica lo que respalda la evidencia. Las personas toman la decisión.",
-    "toolTitle": "Recuperación con FoundryIQ",
-    "toolDetail": "Base de conocimiento de contratos y políticas financieras",
-    "toolNote": "Todas las versiones responden con esta misma base de conocimiento. Para el modelo pequeño ajustado, la aplicación busca la evidencia de la política y se la entrega."
-  },
-  "stage": {
-    "build": {
-      "title": "Construir",
-      "detail": "{{model}} · prompt v{{version}}"
-    },
-    "optimize": {
-      "title": "Optimizar",
-      "detail": "{{model}} · v{{version}} · Foundry Agent Optimizer"
-    },
-    "train": {
-      "title": "Entrenar",
-      "detail": "{{model}} · RFT, con la evidencia entregada"
-    }
-  },
-  "rung": {
-    "passRate": "tasa de aprobación",
-    "score": "{{passed}}/{{cases}}",
-    "bestRun": "mejor ejecución de la evaluación de {{cases}} casos",
-    "costPer100": "costo del modelo por 100 revisiones",
-    "placeholder": "Se muestra en el siguiente paso",
-    "vsStarter": "+{{points}} puntos frente al prompt base",
-    "vsUntuned": "+{{points}} puntos frente a {{model}} sin ajustar",
-    "beforeRft": "{{model}} sin ajustar: {{value}}"
-  },
-  "payoff": {
-    "title": "El resultado",
-    "cheaper": "Cerca de 1/{{ratio}} del costo del modelo: {{tuned}} frente a {{optimized}} por 100 revisiones",
-    "matches": "La calidad iguala al agente optimizado (el intervalo pareado del 95 % incluye cero)",
-    "delta": "{{points}} puntos frente al agente optimizado",
-    "slider": {
-      "title": "Costo mensual estimado en tokens del modelo",
-      "label": "Revisiones de contratos por mes",
-      "volume": "{{volume}} revisiones al mes",
-      "perMonth": "{{value}}/mes",
-      "footnote": "Solo tokens del modelo, a partir de la media medida de tokens por revisión a precios de lista. MAI-2 Flash ajustado a $0.10 por 1M de tokens de entrada y $0.50 por 1M de salida; el costo de hospedaje es insignificante a escala empresarial. No incluye recuperación ni entrenamiento."
-    }
   },
   "evidence": {
     "title": "Cómo lo sabemos",
@@ -63,8 +20,8 @@
       "tokensValue": "{{input}} / {{output}}",
       "price": "Precio de lista por 1M de tokens (entrada / salida)",
       "priceValue": "{{input}} / {{output}}",
-      "per100": "Costo del modelo por 100 revisiones",
-      "source": "Conteo de tokens: {{source}}"
+      "source": "Conteo de tokens: {{source}}",
+      "per1k": "Costo del modelo por 1000 revisiones"
     },
     "lineage": "Evaluación de {{cases}} casos · evaluador {{grader}} · umbral {{threshold}}",
     "metrics": {
@@ -89,20 +46,6 @@
     "families": "{{n}} familias de fuentes",
     "safetyCost": "Seguridad y uso de tokens"
   },
-  "nav": {
-    "label": "Pasos de la historia",
-    "previous": "Paso anterior",
-    "next": "Paso siguiente",
-    "step": "Paso {{n}}: {{name}}"
-  },
-  "steps": {
-    "orient": "Problema",
-    "baseline": "Construir",
-    "optimized": "Optimizar",
-    "rft": "Entrenar",
-    "payoff": "Resultado",
-    "evidence": "Evidencia"
-  },
   "link": {
     "title": "Historia de Contract Policy Analyst",
     "detail": "Base 69 → Agent Optimizer 98 → RFT en MAI-2 Flash 96, con cerca de 1/100 del costo del modelo."
@@ -115,5 +58,82 @@
     "headline": "Principal · {{split}}",
     "regression": "Regresión · {{split}}",
     "regressionBanner": "Evidencia de regresión con fuentes expuestas: {{split}} usa familias de fuentes que la base de conocimiento ya devuelve, así que sirve para detectar regresiones y no es el resultado principal. El resultado principal es {{headline}}."
+  },
+  "rung": {
+    "score": "{{passed}}/{{cases}}"
+  },
+  "stage": {
+    "aria": "Contract Policy Analyst: avance de calidad y costo",
+    "bestValue": "Mejor valor",
+    "build": {
+      "title": "Construir",
+      "detail": "{{model}} · línea base"
+    },
+    "optimize": {
+      "title": "Optimizar",
+      "detail": "{{model}} · Agent Optimizer"
+    },
+    "train": {
+      "title": "Entrenar",
+      "detail": "{{model}} · RFT"
+    }
+  },
+  "climb": {
+    "aria": "Elementos aprobados: {{list}}",
+    "passed": "de {{cases}} aprobados",
+    "bestRun": "mejor ejecución",
+    "driver": {
+      "build": "Prompt v{{version}}",
+      "optimize": "Prompt v{{version}}",
+      "train": "Ajustado, con evidencia"
+    },
+    "per1k": "{{cost}} por 1000 revisiones",
+    "sameModel": "Mismo modelo que Optimizar"
+  },
+  "cost": {
+    "heading": "Costo mensual del modelo con {{volume}} revisiones",
+    "baseline": "Línea base",
+    "frontier": "Modelo de frontera",
+    "lower": "{{ratio}}× menos costo",
+    "celebrate": "{{amount}} al mes. Celebrar"
+  },
+  "payoff": {
+    "savingsValue": "~{{pct}} %",
+    "savings": "menos costo que el optimizado",
+    "points": "puntos frente a la línea base",
+    "how": "Cómo se calcula",
+    "line": "{{from}} → {{to}} por 1000 revisiones · {{build}} → {{optimize}} → {{train}} de {{cases}} aprobados"
+  },
+  "whatIf": {
+    "label": "Y si",
+    "volume": "{{volume}} revisiones al mes",
+    "savedAmount": "~{{amount}} al año",
+    "savedSuffix": "menos que el agente optimizado"
+  },
+  "disclaimer": "Costo de inferencia ilustrativo; excluye el hospedaje del modelo ajustado. Los costos reales varían según el uso.",
+  "detail": {
+    "close": "Cerrar",
+    "build": "{{model}} con el prompt v{{version}}. Mejor de {{runs}} ejecuciones en la evaluación de {{cases}} elementos: {{passed}} aprobados.",
+    "optimize": "Foundry Agent Optimizer reescribió el prompt como v{{version}}. Mismo modelo, base de conocimiento y evaluación: {{passed}} de {{cases}} aprobados.",
+    "train": "{{base}} ajustado con RFT ({{checkpoint}}). La aplicación busca la evidencia de la política y se la pasa, algo que necesita un modelo pequeño, además de un pequeño ajuste del formato de salida. Mejor de {{runs}} ejecuciones: {{passed}} de {{cases}} aprobados.",
+    "payoff": {
+      "method": "Costo por 1000 revisiones = tokens medios por revisión × precio de lista por 1 M de tokens × 1000.",
+      "costLine": "{{model}}: {{input}} tokens de entrada / {{output}} de salida a {{inPrice}} / {{outPrice}} por 1 M → {{per1k}} por 1000 revisiones.",
+      "savings": "Menos costo: 1 − {{to}} ÷ {{from}} ≈ {{pct}} % ({{ratio}}× menos).",
+      "points": "Puntos: {{train}} − {{build}} = +{{points}} frente a la línea base; {{below}} puntos por debajo de los {{optimize}} del agente optimizado.",
+      "evidence": "Etapa Entrenar: la aplicación busca la evidencia de la política y se la pasa al modelo.",
+      "tokens": "Tokens medidos en ambos modelos en una ejecución equiparada: 3 ejecuciones × 100 revisiones cada una. Se excluye el hospedaje; es insignificante a escala empresarial."
+    }
+  },
+  "nav": {
+    "label": "Pasos de la presentación",
+    "step": "Paso {{n}}: {{name}}"
+  },
+  "steps": {
+    "build": "Construir",
+    "optimize": "Optimizar",
+    "train": "Entrenar",
+    "payoff": "Resultado",
+    "evidence": "Evidencia"
   }
 }

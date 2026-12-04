@@ -1,10 +1,19 @@
 # Contract Policy Analyst: quality story and talk track
 
 The story page lives at `/quality/contract-policy-analyst` (Spanish:
-`/es/quality/contract-policy-analyst`). It is a presenter page: arrow keys,
-PageUp/PageDown (clickers) or the step dots move one beat at a time, and
-`?step=<name>` opens a beat directly (`orient`, `baseline`, `optimized`, `rft`,
-`payoff`, `evidence`).
+`/es/quality/contract-policy-analyst`). It is a stage screen built to fit
+1920×1080 (Edge, full screen or not) with no scrollbar. Each step reveals one
+rung (header, pass-rate bar and monthly cost together). Unrevealed rungs keep
+their space, so nothing shifts. PageDown/PageUp (clickers), the arrow keys,
+Space, a click on the stage, or the step dots move one step at a time.
+
+Deep links:
+
+- `?step=` opens a step: `build`, `optimize`, `train`, `payoff`, `evidence`, or
+  `0`–`4`. The old names `orient`, `baseline`, `optimized` and `rft` still work.
+- `?volume=` seeds the what-if slider, for example `?volume=100000`.
+- `?detail=` opens a card: `build`, `optimize`, `train`, or `payoff` for "How
+  it's calculated".
 
 Every number on the page comes from the committed
 `apps/waypoint/web/public/quality/contract-policy-analyst.quality.json` (see
@@ -22,19 +31,23 @@ threshold 0.8).
 | Optimize | gpt-6-astra, v20 after Foundry Agent Optimizer | 98/100 | published headline figure |
 | Train | MAI-2 Flash (`mai-code-2-flash-2026-11-17`), RFT `ckpt-step-16`, with evidence supplied and a small output-format fix | 96/100 (best of 3 runs: 90, 96, 94) | `runs/rft-mai2-r6a-promptrule/eval/judge/ck16-tworow-c*.json` |
 
-Model-token cost per 100 reviews, from mean tokens per review in a matched run
-(same prompt, same 100 items, 3 runs per model;
-`runs/matched-astra-vs-mai2/report.json`) at list prices with no cache discount:
+Model-token cost per 1K reviews. It comes from mean tokens per review in a
+matched run (`runs/matched-astra-vs-mai2/report.json`: same 100 items, 3 runs
+per model, using the same fine-tuned ck16 checkpoint as the Train score),
+priced at list prices with no cache discount:
 
-| Model | Tokens in / out per review | Price per 1M in / out | Per 100 reviews |
+| Model | Tokens in / out per review | Price per 1M in / out | Per 1K reviews |
 | --- | --- | --- | --- |
-| gpt-6-astra | 21,932 / 1,298 | $10 / $50 (Azure Global Standard retail) | $28.42 |
-| Fine-tuned MAI-2 Flash | 20,404 / 1,386 | $0.10 / $0.50 (engineering: base Code-2-Flash pricing) | $0.27 |
+| gpt-6-astra (v20) | 21,932 / 1,298 | $10 / $50 (Azure Global Standard retail) | $284.22 |
+| Fine-tuned MAI-2 Flash | 20,404 / 1,386 | $0.10 / $0.50 (engineering: base Code-2-Flash pricing) | $2.73 |
 
-That is about 104× cheaper, which the page rounds to "about 1/100th". Hosting
-for the fine-tuned model is treated as negligible at enterprise scale
-(engineering guidance). Retrieval and training are not included. All `runs/`
-paths are under `modules/agents/contract-policy-analyst/`.
+That is about 104× lower, or about 99% lower cost. Hosting for the fine-tuned
+model is treated as negligible at enterprise scale (engineering guidance).
+Retrieval and training are not included.
+
+The Build rung shows no cost. It is the same model as Optimize, and the matched
+run has no v15 arm, so the page does not invent a figure. All `runs/` paths are
+under `modules/agents/contract-policy-analyst/`.
 
 ## Ground rules
 
@@ -50,58 +63,61 @@ paths are under `modules/agents/contract-policy-analyst/`.
 
 ## Talk track
 
-### 1. Orient: the problem
+The subtitle stays up the whole time: "Best run of the same 100-item
+evaluation, same rubric judge · Train rung: policy evidence supplied to the
+model". So does the disclaimer: "Illustrative inference cost; excludes
+fine-tuned model hosting. Actual costs vary with usage." Monthly costs on the
+stage are at the slider's volume, which starts at 1K reviews a month.
 
-On screen: the problem statement, the FoundryIQ card, and the three empty
-rungs (Build, Optimize, Train).
+### 1. Build: the baseline
 
-> Caldova's finance team checks supplier invoices against contracts and
-> policies. The Contract Policy Analyst finds the clause that applies, cites
-> it, and explains what the evidence supports. People make the decision.
-> Every version answers from the same FoundryIQ knowledge base. For the small
-> fine-tuned model, the app looks up the policy evidence and passes it in.
+On screen: the Build rung (gpt-6-astra · baseline), 69 of 100 passed (best
+run), "v15 prompt", "Same model as Optimize".
 
-### 2. Build: the baseline
+> Caldova's Contract Policy Analyst checks supplier invoices against
+> contracts and policies, and cites the clause that applies. We start with
+> our baseline prompt on gpt-6-astra. Its best run passes 69 of the 100
+> evaluation items.
 
-On screen: the Build rung, gpt-6-astra with the v15 prompt, 69/100.
+### 2. Optimize: Foundry Agent Optimizer
 
-> We start with our baseline prompt on gpt-6-astra. Its best run passes 69
-> of the 100 evaluation items.
+On screen: the Optimize rung (gpt-6-astra · Agent Optimizer), 98 of 100,
+"v20 prompt", $284.22 per 1K reviews, and $284 a month at 1K reviews.
 
-### 3. Optimize: Foundry Agent Optimizer
-
-On screen: the Optimize rung, gpt-6-astra v20, 98/100, "+29 points vs the
-baseline prompt", and $28.42 model cost per 100 reviews.
-
-> Foundry Agent Optimizer rewrote the agent against the same rubric. Same
+> Foundry Agent Optimizer rewrote the prompt against the same rubric. Same
 > model. The best run now passes 98 of 100. That's a great agent, at about
-> $28 of model cost per 100 reviews.
+> $284 of model cost per thousand reviews.
 
-### 4. Train: RFT on MAI-2 Flash
+### 3. Train: RFT on MAI-2 Flash
 
-On screen: the Train rung, MAI-2 Flash with RFT and evidence supplied,
-96/100, and $0.27 per 100 reviews.
+On screen: the Train rung (MAI-2 Flash · RFT, "Best value"), 96 of 100,
+"Fine-tuned, evidence supplied", $2.73 per 1K reviews, $3 a month at 1K
+reviews, and "104× lower cost".
 
-> Now we move that behavior to a much smaller model. We fine-tuned MAI-2
-> Flash with reinforcement fine-tuning. With the evidence supplied, its best
-> run passes 96 of 100, for 27 cents of model cost per 100 reviews.
+> Now we move that behavior to a much smaller model, fine-tuned with
+> reinforcement fine-tuning. With the policy evidence supplied, its best run
+> passes 96 of 100, for under $3 per thousand reviews.
 
-### 5. Payoff: cost at your volume
+### 4. Payoff: cost at your volume
 
-On screen: "About 1/100th of the model cost: $0.27 vs $28.42 per 100
-reviews", "−2 points vs the optimized agent", and the monthly cost slider.
+On screen: the payoff band ("~99% lower cost than the optimized agent", "+27
+points vs baseline", "$284.22 → $2.73 per 1K reviews · 69 → 98 → 96 of 100
+passed") and the what-if slider (20 log steps from 1K to 2M, starting at 1K).
 
-> Two points below the optimized agent, at about one hundredth of the model
-> cost. Drag the slider to your volume: at 100,000 reviews a month that's
-> about $273 instead of about $28,400 in model tokens.
+> About 99% lower cost than the optimized agent, and 27 points above where we
+> started. Drag the slider to your volume: at 100K reviews a month that's
+> $273 instead of $28,422, about $338K a year.
 
-Move the slider and read only the values it shows. The footnote covers
-hosting: negligible at enterprise scale.
+Move the slider and read only the values it shows. "How it's calculated"
+opens the token counts, prices and formulas. It also says that Train is 2
+points below Optimize and that the policy evidence is supplied. The slider
+holds the presenter keys while it has focus; click the stage to hand them
+back.
 
-### 6. Evidence: how we know
+### 5. Evidence: how we know
 
-On screen: agent versions, best-run scores and run counts; the cost basis
-(tokens, prices, per-100 cost) with its source; and the caveats.
+On screen: agent versions and best-run scores; the cost basis (tokens,
+prices, per-1K cost) with its source; and the caveats.
 
 > Every number traces back to a run: the same 100 items, the same judge, and
 > measured token counts at list prices.
@@ -145,7 +161,9 @@ Top-level `cost_model`:
 | `source`, `notes[]` | Cost-basis source line and caveats |
 
 Cost per review is `(input tokens × input price + output tokens × output
-price) / 1M`. The slider multiplies it by monthly volume (1K to 1M reviews, log
-scale, default 100K). Missing values stay `null` and are hidden, never shown as
-zero. The TypeScript types and adapter live in
-`apps/waypoint/web/lib/analystQuality.ts`.
+price) / 1M`. The stage shows it per 1K reviews, and the slider multiplies it by
+monthly volume (20 log-scale steps from 1K to 2M reviews, default 1K). Missing
+values stay `null` and are hidden, never shown as zero. The TypeScript types
+and adapter live in `apps/waypoint/web/lib/analystQuality.ts`. The step, key
+and slider logic lives in `apps/waypoint/web/lib/qualityStage.ts`, and the stage
+UI lives in `apps/waypoint/web/app/components/quality-story/Stage.tsx`.

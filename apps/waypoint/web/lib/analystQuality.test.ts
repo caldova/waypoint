@@ -2,25 +2,16 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
-  applyStepAction,
   buildStory,
-  DEFAULT_VOLUME,
-  VOLUME_MAX,
-  VOLUME_MIN,
-  VOLUME_STEPS,
   costPerReview,
   costRatio,
   criticalFailureTotal,
   headlineSplit,
   parseQualityFile,
-  parseStep,
   parseTrack,
   pointsDelta,
-  positionFor,
   rungById,
   savingsPct,
-  stepKeyAction,
-  volumeAt,
   withinNoise,
   type AnalystQualityFile,
 } from "./analystQuality.ts";
@@ -155,27 +146,8 @@ test("cost per review is tokens times price per million, and null when an input 
   assert.equal(costPerReview({ ...cost, output_tokens_mean: undefined }), null);
 });
 
-test("the volume slider spans 1K to 1M on a log scale and round-trips the default", () => {
-  assert.equal(volumeAt(0), VOLUME_MIN);
-  assert.equal(volumeAt(VOLUME_STEPS), VOLUME_MAX);
-  assert.equal(volumeAt(-5), VOLUME_MIN);
-  assert.equal(volumeAt(positionFor(DEFAULT_VOLUME)), DEFAULT_VOLUME);
-  assert.equal(positionFor(1), 0);
-});
-
 test("a paired interval that spans zero reads as within noise", () => {
   assert.equal(withinNoise({ a: "x", b: "y", split: "s", ci95: [-0.02, 0.03] }), true);
   assert.equal(withinNoise({ a: "x", b: "y", split: "s", ci95: [0.01, 0.03] }), false);
   assert.equal(withinNoise(null), null);
-});
-
-test("presenter steps accept names and indexes and ignore text fields", () => {
-  assert.equal(parseStep("payoff"), 4);
-  assert.equal(parseStep("99"), 5);
-  assert.equal(parseStep("nope"), 0);
-  assert.equal(stepKeyAction("PageDown", "control"), "next");
-  assert.equal(stepKeyAction(" ", "control"), null);
-  assert.equal(stepKeyAction("ArrowRight", "editable"), null);
-  assert.equal(applyStepAction("prev", 0), 0);
-  assert.equal(applyStepAction("last", 1), 5);
 });
