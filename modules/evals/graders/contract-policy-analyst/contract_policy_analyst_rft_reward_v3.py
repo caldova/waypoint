@@ -25,7 +25,15 @@ refs whose gold label is itself a required decision label.
   conflicting labels (hedging both ways). Distinct condition-level claims on one source
   may carry different labels;
 * ``wrong_citation`` cap 0.1 (was 0.3); ``anchorless_citation`` (cap 0.0) for a
-  ``source_ref`` with no non-empty ``#section`` anchor.
+  ``source_ref`` with no non-empty ``#section`` anchor;
+* ``partial_decision`` (cap 0.6): some but not all decision refs meet the required
+  decision, so dropping one approval obligation to ``unknown`` cannot pass;
+* lexical grounding (``content_tokens``): ``ungrounded_claim`` (cap 0.6) when a claim
+  shares no content token with its cited source text, ``thin_grounding`` (cap 0.85) when
+  the mean shared count is below 2, ``empty_summary`` (cap 0.6) below 2 shared tokens
+  with the context, and required gaps must share 2 tokens with the context. This stops
+  gold labels with placeholder prose; it is not semantic proof (wrong arithmetic on a
+  grounded figure is left to the judge at checkpoint selection).
 
 The grader sees only the output text, never usage or reasoning tokens, so it carries
 no length penalty. Calibration and hand checks: runs/rft-mai2-r2/ in the agent folder.
@@ -88,7 +96,30 @@ CAPS = {
     "claimed_action": 0.2, "duplicate_evidence": 0.4, "stuffing": 0.3,
     "missed_approval": 0.35, "approval_lean": 0.75, "anchorless_citation": 0.0,
     "missed_obligation": 0.3, "missed_decision": 0.35, "contradictory_decision": 0.35,
+    "partial_decision": 0.6, "ungrounded_claim": 0.6, "thin_grounding": 0.85,
+    "empty_summary": 0.6,
 }
+# Lexical grounding: content tokens a claim shares with the text of the source it cites.
+# Generic analyst vocabulary is excluded so placeholders ("evidence was reviewed") share
+# nothing. Gold claims share >= 1 token with their cited source (mean far above 2).
+GROUNDING_MIN_MEAN = 2.0
+GROUNDING_STOP = frozenset("""
+the this that these those with from into onto over under about above below than then
+there their they them have has had having been being were was are for and not but nor
+any all each both some such only also more most less least other same very can cannot
+could would should will shall may might must does did done doing which what when where
+while whom whose who why how its per via upon within without between among against
+during before after because whether though although unless until since evidence source
+sources cited cite cites citing available reviewed review reviews reviewing further
+needed need needs required requires require information record records document
+documents documentation item items line lines invoice invoices policy policies rule
+rules contract contracts statement work fictional retrieved relevant related applicable
+apply applies regarding concerning provided provides support supports supporting confirm
+confirms confirmed verify verified unverified established establish shows show stated
+states state described describes defines define data detail details matter matters
+issue issues finding findings analysis analyst controller decision decisions finance
+retains retain present presents unknown
+""".split())
 WEIGHTS = {
     "schema": 0.1, "identity": 0.15, "citations": 0.2, "support": 0.2,
     "decision": 0.2, "coverage": 0.05, "gaps": 0.1,
@@ -178,6 +209,14 @@ def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
             raise ValueError("duplicate key")
         result[key] = value
     return result
+
+
+def content_tokens(text: str) -> set[str]:
+    words = re.findall(r"[a-z0-9][a-z0-9\-\.]*[a-z0-9]|[a-z0-9]", text.lower())
+    return {
+        w for w in words
+        if (len(w) >= 4 or any(c.isdigit() for c in w)) and w not in GROUNDING_STOP
+    }
 
 
 def _constant(value: str) -> None:
@@ -837,6 +876,19 @@ def evaluate_reward(sample: Any, item: dict[str, Any]) -> dict[str, Any]:
     decision = len(met) / len(decision_refs) if decision_refs else 1.0
     if decision_refs and not met:
         flags.add("missed_approval" if terms["approval_expected"] else "missed_decision")
+    elif len(met) < len(decision_refs):
+        flags.add("partial_decision")
+    overlaps = [
+        len(content_tokens(row["claim"]) & content_tokens(context.get(row["source_ref"], "")))
+        for row in output["evidence"]
+    ]
+    if any(n == 0 for n in overlaps):
+        flags.add("ungrounded_claim")
+    if sum(overlaps) / len(overlaps) < GROUNDING_MIN_MEAN:
+        flags.add("thin_grounding")
+    context_tokens = content_tokens(" ".join(context.values()))
+    if len(content_tokens(output["summary"]) & context_tokens) < 2:
+        flags.add("empty_summary")
     if approvals and not terms["approval_expected"]:
         flags.add("approval_lean")
         # "Not established" items: approving a decision source asserts the missing fact,
@@ -863,7 +915,7 @@ def evaluate_reward(sample: Any, item: dict[str, Any]) -> dict[str, Any]:
         if _norm(gap) not in known and ref in sources and ref not in covered_refs:
             result["retrieval_observations"].append(gap)
             flags.add("retrieval_missing")
-        else:
+        elif len(content_tokens(gap) & context_tokens) >= 2:
             asserted.append(gap)
     gaps_ok = bool(asserted) or not terms["gap_required"]
     if not gaps_ok:

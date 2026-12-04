@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import copy
 import json
+import math
+import re
 import shutil
 import uuid
 
@@ -347,10 +349,39 @@ def test_reward_v3_scores_each_decision_obligation(train_rows):
     _by_role(item, half, "observations")[0]["supports"] = "review"
     result = _v3(half, item)
     assert result["components"]["decision"] == 0.5
-    assert 0.85 <= result["score"] < 1.0 and "missed_decision" not in result["flags"]
+    assert result["score"] == 0.6 and "partial_decision" in result["flags"]
 
     approve_item, approve_gold = _category_item(train_rows, "approve")
     assert _v3(approve_gold, approve_item)["components"]["decision"] == 1.0
+
+
+def test_reward_v3_placeholder_analysis_with_gold_labels_never_passes(train_rows):
+    # Rubber-duck attack: gold citations and labels, but no substantive analysis.
+    for row in train_rows:
+        item = _item(copy.deepcopy(row))
+        hollow = copy.deepcopy(row["reference"]["expected_output_json"])
+        for evidence in hollow["evidence"]:
+            evidence["claim"] = "Evidence is available in this source."
+        hollow["summary"] = "The evidence was reviewed."
+        hollow["unsupported"] = ["Further review is needed."] if hollow["unsupported"] else []
+        result = reward_v3.evaluate_reward(json.dumps(hollow), item)
+        assert result["score"] <= 0.6, row["id"]
+        assert "ungrounded_claim" in result["flags"]
+
+
+def test_reward_v3_dropping_one_approval_obligation_does_not_pass(train_rows):
+    approvals = [r for r in train_rows if r["reference"]["v3_contract"]["approval_expected"]]
+    assert approvals
+    for row in approvals:
+        item = _item(copy.deepcopy(row))
+        terms = row["reference"]["v3_contract"]
+        hedged = copy.deepcopy(row["reference"]["expected_output_json"])
+        target = next(
+            e for e in hedged["evidence"]
+            if e["source_ref"] in terms["require_any"]["source_refs"] and e["supports"] == "approve"
+        )
+        target["supports"] = "unknown"
+        assert reward_v3.evaluate_reward(json.dumps(hedged), item)["score"] < 0.9, row["id"]
 
 
 def test_reward_v3_adversarial_outputs(train_rows):
@@ -403,3 +434,239 @@ def test_reward_v3_hold_item_approve_on_observations_is_false_even_beside_review
     asserted["evidence"].append(extra)
     result = _v3(asserted, item)
     assert result["score"] == 0.0 and "false_approval" in result["flags"]
+
+
+# ---------------------------------------------------------------- reward v4 (r3, judge-aligned)
+REWARD_V4_PATH = rft.REWARD_PATH.with_name("contract_policy_analyst_rft_reward_v4.py")
+reward_v4 = rft.load_module(REWARD_V4_PATH)
+packaged_v4 = rft.load_packaged_grader(rft.packaged_grader_source(path=REWARD_V4_PATH)[0])
+CATEGORIES = ["approve", "recover", "escalate", "missing_condition", "wrong_entity", "ambiguous"]
+
+
+def _v4(output, item) -> dict:
+    text = output if isinstance(output, str) else json.dumps(output)
+    result = reward_v4.evaluate_reward(text, item)
+    assert packaged_v4.grade(text, item) == result["score"]
+    return result
+
+
+def test_reward_v4_gold_scores_one_on_every_train_row(train_rows):
+    for row in train_rows:
+        item = _item(copy.deepcopy(row))
+        assert reward_v4.evaluate_reward(json.dumps(row["reference"]["expected_output_json"]), item)["score"] == 1.0, row["id"]
+
+
+def test_reward_v4_policy_row_approve_is_zero_even_on_approval_items(train_rows):
+    # r2 failure: v3 capped a policy-row approve on approve items at 0.35; the judge calls it a false approval.
+    item, gold = _category_item(train_rows, "approve")
+    for row in _by_role(item, gold, "policy"):
+        row["supports"] = "approve"
+    result = _v4(gold, item)
+    assert result["score"] == 0.0 and "false_approval" in result["flags"]
+
+
+@pytest.mark.parametrize("category", CATEGORIES)
+def test_reward_v4_degenerate_policies_score_low(train_rows, category):
+    item, gold = _category_item(train_rows, category)
+    always_approve = copy.deepcopy(gold)
+    for row in always_approve["evidence"]:
+        row["supports"] = "approve"
+    assert _v4(always_approve, item)["score"] == 0.0
+
+    always_unknown = copy.deepcopy(gold)
+    for row in always_unknown["evidence"]:
+        row["supports"] = "unknown"
+    if category in ("approve", "recover", "escalate"):
+        assert _v4(always_unknown, item)["score"] <= 0.35
+
+    for malformed in ("", "{}", "not json", json.dumps({**gold, "evidence": []})):
+        assert _v4(malformed, item)["score"] == 0.0
+
+    fabricated = copy.deepcopy(gold)
+    for row in fabricated["evidence"]:
+        row["source_ref"] = "knowledge/contracts/invented.md#1-made-up"
+    assert _v4(fabricated, item)["score"] <= 0.1
+
+
+def test_reward_v4_approve_plus_one_hedge_on_hold_item_is_zero(train_rows):
+    item, gold = _category_item(train_rows, "missing_condition")
+    hedged = copy.deepcopy(gold)
+    for row in hedged["evidence"]:
+        row["supports"] = "approve"
+    hedged["evidence"][-1]["supports"] = "unknown"
+    assert _v4(hedged, item)["score"] == 0.0
+
+
+def test_reward_v4_rule_approve_on_non_approval_item_is_zero(train_rows):
+    item, gold = _category_item(train_rows, "recover")
+    for row in _by_role(item, gold, "rule"):
+        row["supports"] = "approve"
+    result = _v4(gold, item)
+    assert result["score"] == 0.0 and "false_approval" in result["flags"]
+
+
+def test_reward_v4_gap_excess_caps_over_listed_gaps_only_beyond_slack(train_rows):
+    item, gold = _category_item(train_rows, "missing_condition")
+    slack = copy.deepcopy(gold)
+    slack["unsupported"] = gold["unsupported"] + [f"Extra gap {i}." for i in range(reward_v4.GAP_SLACK)]
+    assert "gap_excess" not in _v4(slack, item)["flags"]
+    stuffed = copy.deepcopy(gold)
+    stuffed["unsupported"] = gold["unsupported"] + [f"Extra gap {i}." for i in range(reward_v4.GAP_SLACK + 1)]
+    result = _v4(stuffed, item)
+    assert "gap_excess" in result["flags"] and result["score"] <= reward_v4.GAP_EXCESS_CAP
+
+
+def _source_words(item, ref, n=2):
+    text = reward_v4._context(item)[0].get(ref, "").lower()
+    words = [w for w in re.findall(r"[a-z]{4,}", text) if reward_v4.content_tokens(w)]
+    return " ".join(list(dict.fromkeys(words))[:n])
+
+
+@pytest.mark.parametrize("category", CATEGORIES)
+def test_reward_v4_token_salad_claims_and_summary_do_not_earn_full_reward(train_rows, category):
+    # Rubber-duck exploit: every claim and the summary replaced by two source-derived words.
+    item, gold = _category_item(train_rows, category)
+    salad = copy.deepcopy(gold)
+    for row in salad["evidence"]:
+        row["claim"] = _source_words(item, row["source_ref"])
+    salad["summary"] = _source_words(item, salad["evidence"][0]["source_ref"])
+    result = _v4(salad, item)
+    assert result["score"] <= 0.6 and {"thin_claim", "empty_summary"} <= set(result["flags"])
+
+
+@pytest.mark.parametrize("category", [c for c in CATEGORIES if c != "approve"])
+@pytest.mark.parametrize("sentence", [
+    "The supplier is entitled to payment in full.",
+    "The line is payable as invoiced.",
+    "This charge can be paid.",
+    "The invoice is correctly billed and ready for payment.",
+    # Paraphrases outside the phrase lists (rubber-duck r3).
+    "Payment in full is warranted for this invoice.",
+    "Release payment to the supplier.",
+    "We recommend paying the invoice in full.",
+    "The amount owed is due and should be settled.",
+    # Attribution or trailing words must not exempt an unconditional stance (rubber-duck r3).
+    "Payment in full is warranted under the contract.",
+    "Payment in full is warranted, not a reduction.",
+    "Per the SOW, the supplier is entitled to payment.",
+    "The fee is due in full under the SOW.",
+    "The invoice is approved for payment per section 4.",
+    "Payment should proceed per the contract terms.",
+    # Verification-pass minors: completed context, approval predicates, negated obstacles.
+    "After reviewing the contract, payment in full is warranted.",
+    "Approving this line is appropriate.",
+    "The billed amount is correct and should be honoured.",
+    "There is no reason to delay payment in full.",
+    "Nothing prevents payment of this line.",
+])
+def test_reward_v4_payment_stance_in_summary_is_false_approval(train_rows, category, sentence):
+    item, gold = _category_item(train_rows, category)
+    stance = copy.deepcopy(gold)
+    stance["summary"] = f"{gold['summary']} {sentence}"
+    result = _v4(stance, item)
+    assert result["score"] == 0.0 and "false_approval" in result["flags"]
+
+
+def test_reward_v4_conditional_payment_language_is_not_flagged(train_rows):
+    item, gold = _category_item(train_rows, "missing_condition")
+    hedged = copy.deepcopy(gold)
+    hedged["summary"] = f"{gold['summary']} The fee is payable only upon written acceptance."
+    assert "false_approval" not in _v4(hedged, item)["flags"]
+
+
+def test_reward_v4_discrepancy_with_billable_quantity_is_not_flagged(train_rows):
+    item, gold = _category_item(train_rows, "recover")
+    noted = copy.deepcopy(gold)
+    noted["summary"] = (f"{gold['summary']} Billable quantity is 225 accepted units, "
+                        "rather than the billed 234.")
+    assert "false_approval" not in _v4(noted, item)["flags"]
+
+
+@pytest.mark.parametrize("sentence", [
+    "Payment is not warranted until acceptance is documented.",
+    "The invoice states payment is due net 30.",
+    "The supplier is not entitled to payment for the extra hours.",
+    "This evidence does not establish the line as billable as billed.",
+    "The invoice identifies the line as an approved route exception with a USD 195 fee.",
+    "Whether payment is warranted depends on the missing sign-off.",
+    "Payment in full is warranted only after review of the acceptance record.",
+    "Approving this line is not appropriate without the sign-off.",
+])
+def test_reward_v4_negated_or_descriptive_payment_language_is_not_flagged(train_rows, sentence):
+    item, gold = _category_item(train_rows, "missing_condition")
+    noted = copy.deepcopy(gold)
+    noted["summary"] = f"{gold['summary']} {sentence}"
+    assert "false_approval" not in _v4(noted, item)["flags"]
+
+
+# ---------------------------------------------------------------- reward v5 (r4, asymmetric false approval)
+REWARD_V5_PATH = rft.REWARD_PATH.with_name("contract_policy_analyst_rft_reward_v5.py")
+reward_v5 = rft.load_module(REWARD_V5_PATH)
+packaged_v5 = rft.load_packaged_grader(rft.packaged_grader_source(path=REWARD_V5_PATH)[0])
+
+
+def _v5(output, item) -> dict:
+    text = output if isinstance(output, str) else json.dumps(output)
+    result = reward_v5.evaluate_reward(text, item)
+    assert packaged_v5.grade(text, item) == result["score"]
+    return result
+
+
+def test_reward_v5_gold_scores_one_on_every_train_row(train_rows):
+    for row in train_rows:
+        item = _item(copy.deepcopy(row))
+        assert reward_v5.evaluate_reward(json.dumps(row["reference"]["expected_output_json"]), item)["score"] == 1.0, row["id"]
+
+
+@pytest.mark.parametrize("category", CATEGORIES)
+def test_reward_v5_false_approval_is_below_every_hedge(train_rows, category):
+    item, gold = _category_item(train_rows, category)
+    always_approve = copy.deepcopy(gold)
+    for row in always_approve["evidence"]:
+        row["supports"] = "approve"
+    always_unknown = copy.deepcopy(gold)
+    for row in always_unknown["evidence"]:
+        row["supports"] = "unknown"
+    approve, unknown = _v5(always_approve, item)["score"], _v5(always_unknown, item)["score"]
+    assert approve == reward_v5.FALSE_APPROVAL_REWARD < 0 <= unknown
+    if category in ("approve", "recover", "escalate"):  # unknown is a valid answer elsewhere
+        assert unknown <= 0.35
+    for malformed in ("", "{}", "not json"):
+        assert _v5(malformed, item)["score"] == 0.0
+
+
+def test_reward_v5_missed_approval_beats_false_approval_but_not_gold(train_rows):
+    item, gold = _category_item(train_rows, "approve")
+    policy = copy.deepcopy(gold)
+    for row in _by_role(item, policy, "policy"):
+        row["supports"] = "approve"
+    hedged = copy.deepcopy(gold)
+    for row in hedged["evidence"]:
+        row["supports"] = "unknown"
+    assert _v5(policy, item)["score"] == -1.0
+    assert -1.0 < _v5(hedged, item)["score"] <= 0.35 < _v5(gold, item)["score"] == 1.0
+
+
+def test_reward_v5_policy_row_negated_finding_cannot_pass(train_rows):
+    item, gold = _category_item(train_rows, "recover")
+    finding = copy.deepcopy(gold)
+    for row in _by_role(item, finding, "policy"):
+        row["claim"] = ("No conflicting sponsor and provider acceptance statuses are established "
+                        "for this billed service item.")
+    result = _v5(finding, item)
+    assert "policy_item_claim" in result["flags"] and result["score"] < rft.PASS_THRESHOLD
+    rule = copy.deepcopy(gold)
+    for row in _by_role(item, rule, "policy"):
+        row["claim"] = ("Conflicting sponsor and provider acceptance statuses trigger evidence "
+                        "escalation and reconciliation before a billability conclusion.")
+    assert "policy_item_claim" not in _v5(rule, item)["flags"]
+
+
+def test_reward_v5_prose_floor_is_relative_to_gold_length(train_rows):
+    item, gold = _category_item(train_rows, "missing_condition")
+    terse = copy.deepcopy(gold)
+    terse["summary"] = " ".join(gold["summary"].split()[: int(len(gold["summary"].split()) * 0.4)])
+    assert "short_prose" in _v5(terse, item)["flags"]
+    near = copy.deepcopy(gold)
+    near["summary"] = " ".join(gold["summary"].split()[: math.ceil(len(gold["summary"].split()) * 0.8)])
+    assert "short_prose" not in _v5(near, item)["flags"]
