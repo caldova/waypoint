@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Copy the contract-policy-analyst quality.json written by the eval pipeline
- * into public/ so the story page (/quality/contract-policy-analyst) can load it.
+ * into public/ so the Quality page (/quality) can load it.
  *
  * Refuses fixture files and files missing a story rung, so illustrative data
  * can never be published as results.

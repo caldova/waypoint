@@ -48,10 +48,6 @@
     "families": "{{n}} 個來源類別",
     "safetyCost": "安全性與 Token 用量"
   },
-  "link": {
-    "title": "Contract Policy Analyst 故事",
-    "detail": "基準版本 69 → Agent Optimizer 98 → 以 RFT 微調 MAI Code 2 Flash 96，成本效率約高 100 倍。"
-  },
   "track": {
     "label": "建置與最佳化階段使用的前沿模型"
   },

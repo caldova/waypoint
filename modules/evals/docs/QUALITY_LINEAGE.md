@@ -12,9 +12,9 @@ verify, report, and gate. Every gate defaults to blocked.
 
 The repository-level operator flow is documented in
 [`../../../docs/quality-operations.md`](../../../docs/quality-operations.md).
-The authenticated Waypoint quality page and the `castia eval` / `castia
-optimize` loop present the same sequence:
-run, inspect, measure, improve, and release with approval.
+The `castia eval` / `castia optimize` loop presents the sequence
+run, inspect, measure, improve, and release with approval. The authenticated
+Waypoint Quality page shows its outcome as the Contract Policy Analyst story.
 
 ## Why this exists
 

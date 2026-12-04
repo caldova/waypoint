@@ -1,7 +1,8 @@
 # Contract Policy Analyst: quality story and talk track
 
-The story page ("Contract Policy Analyst: quality and efficiency") lives at `/quality/contract-policy-analyst` (Spanish:
-`/es/quality/contract-policy-analyst`). It is a stage screen built to fit
+The story is the Quality page ("Contract Policy Analyst: quality and
+efficiency") at `/quality` (Spanish: `/es/quality`, Traditional Chinese:
+`/zh-TW/quality`). Quality is a single link in the top nav. It is a stage screen built to fit
 1920×1080 (Edge, full screen or not) with no scrollbar. Each step reveals one
 rung (header, pass-rate bar and monthly cost together). Unrevealed rungs keep
 their space, so nothing shifts. PageDown/PageUp (clickers), the arrow keys,

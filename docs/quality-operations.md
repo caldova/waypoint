@@ -43,8 +43,10 @@ safe way to run a smaller cohort.
 
 ## Follow the controlled quality loop
 
-Open the authenticated **Quality** page at `/quality`. Its numbered flow aligns
-with the castia quality loop against `contract-agent`:
+The authenticated **Quality** page at `/quality` tells the Contract Policy
+Analyst story (baseline, Agent Optimizer, then RFT); see
+[the story and talk track](../apps/waypoint/docs/contract-policy-analyst-story.md).
+The castia quality loop against `contract-agent` runs outside the app:
 
 | Step | Purpose | Tooling |
 | --- | --- | --- |
