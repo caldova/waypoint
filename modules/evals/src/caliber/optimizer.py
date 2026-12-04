@@ -3,6 +3,17 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from .cpa_curation import (
+    assert_curation_if_relevant,
+    assert_curation_source,
+    assert_sources_allowed,
+    assert_sources_if_available_or_marked,
+    guard_curation_path_if_relevant,
+    guard_source_path,
+    is_derived_curation_source,
+    read_curation_jsonl,
+)
+
 OPTIMIZER_PACKAGE = "azure-ai-agentserver-optimization"
 REQUIRED_CONTRACT_KEYS = (
     "agent",
@@ -31,6 +42,11 @@ def build_optimizer_plan(
         raise ValueError(f"Forge path is not a directory: {root}")
     if not agent.strip():
         raise ValueError("agent is required")
+    if agent.strip().casefold() == "contract-policy-analyst":
+        _guard_cpa_inputs(dataset_path=dataset_path, eval_config_path=eval_config_path)
+    else:
+        assert_sources_if_available_or_marked(agent)
+        _guard_shared_sources(dataset_path=dataset_path, eval_config_path=eval_config_path)
 
     azure_yaml = root / "azure.yaml"
     agent_root = root / "agents" / agent
@@ -94,6 +110,36 @@ def build_optimizer_plan(
         ),
     ]
 
+    optimizer_commands = [
+        (
+            f"azd ai agent optimize {agent} "
+            "--config <reviewed-eval-yaml> "
+            "--eval-model <existing-eval-model-deployment> "
+            "--optimize-model <existing-optimization-model-deployment> "
+            "--target instruction "
+            "--no-wait --no-prompt --output json"
+        ),
+        "azd ai agent optimize status <operation-id> --watch",
+        "azd ai agent optimize apply --candidate <candidate-id>",
+    ]
+    next_steps = _next_steps(
+        optimizer_ready=optimizer_ready,
+        hosted_applicable=hosted_service and hosted_agent,
+        optimizer_wired=optimizer_wired,
+        baseline_ready=baseline_ready,
+        prompt_contract_aligned=prompt_contract["aligned"],
+    )
+    if agent.strip().casefold() == "contract-policy-analyst":
+        optimizer_commands = [
+            "Direct azd and Castia optimizer commands bypass the repo-local CPA source guard."
+        ]
+        next_steps = [
+            step for step in next_steps if not step.startswith("Run azd ai agent optimize")
+        ]
+        next_steps.append(
+            "Use a guarded CPA optimizer intake; direct azd and Castia commands are not guarded."
+        )
+
     return {
         "agent": agent,
         "forge_path": str(root),
@@ -108,18 +154,7 @@ def build_optimizer_plan(
                     "Use Agent Optimizer to improve hosted-agent instructions and non-model assets "
                     "before spending model fine-tuning budget."
                 ),
-                "commands": [
-                    (
-                        f"azd ai agent optimize {agent} "
-                        "--config <reviewed-eval-yaml> "
-                        "--eval-model <existing-eval-model-deployment> "
-                        "--optimize-model <existing-optimization-model-deployment> "
-                        "--target instruction "
-                        "--no-wait --no-prompt --output json"
-                    ),
-                    "azd ai agent optimize status <operation-id> --watch",
-                    "azd ai agent optimize apply --candidate <candidate-id>",
-                ],
+                "commands": optimizer_commands,
             },
             "prompt_agent_repair": {
                 "applicable": prompt_repair_ready,
@@ -133,14 +168,142 @@ def build_optimizer_plan(
         },
         "checks": checks,
         "prompt_contract": prompt_contract,
-        "next_steps": _next_steps(
-            optimizer_ready=optimizer_ready,
-            hosted_applicable=hosted_service and hosted_agent,
-            optimizer_wired=optimizer_wired,
-            baseline_ready=baseline_ready,
-            prompt_contract_aligned=prompt_contract["aligned"],
-        ),
+        "next_steps": next_steps,
     }
+
+
+def _guard_cpa_inputs(*, dataset_path: Path | None, eval_config_path: Path | None) -> None:
+    assert_sources_allowed("contract-policy-analyst")
+    if dataset_path is not None:
+        read_curation_jsonl(dataset_path)
+    if eval_config_path is None:
+        return
+
+    import yaml
+
+    guard_source_path(eval_config_path)
+    text = eval_config_path.read_text(encoding="utf-8")
+    config = yaml.safe_load(text)
+    assert_sources_allowed(text, config)
+    if not isinstance(config, dict):
+        raise ValueError("optimizer config must be an object")
+
+    for key in ("dataset", "train_dataset", "validation_dataset"):
+        if key in config:
+            _guard_dataset_spec(config[key], eval_config_path.parent)
+    optimization = config.get("optimization_configuration") or {}
+    evaluation = optimization.get("evaluation_configuration") or {}
+    for key in ("training_set", "validation_set"):
+        if key in evaluation:
+            _guard_dataset_spec(evaluation[key], eval_config_path.parent)
+
+
+def _guard_shared_sources(*, dataset_path: Path | None, eval_config_path: Path | None) -> None:
+    if dataset_path is not None:
+        guard_curation_path_if_relevant(dataset_path)
+        if dataset_path.is_file():
+            read_curation_jsonl(dataset_path, source_aware=True)
+        elif is_derived_curation_source(None, path=dataset_path):
+            raise ValueError("optimizer dataset source lacks locally inspectable content")
+    if eval_config_path is None:
+        return
+
+    guard_curation_path_if_relevant(eval_config_path)
+    if not eval_config_path.is_file():
+        return
+    import yaml
+
+    text = eval_config_path.read_text(encoding="utf-8")
+    assert_sources_if_available_or_marked(text)
+    try:
+        config = yaml.safe_load(text)
+    except yaml.YAMLError as exc:
+        if is_derived_curation_source({"source": text}):
+            raise ValueError("cannot inspect source-derived optimizer config") from exc
+        return
+    assert_sources_if_available_or_marked(config)
+    if not isinstance(config, dict):
+        return
+    for key in ("dataset", "train_dataset", "validation_dataset"):
+        if key in config:
+            _guard_dataset_spec(config[key], eval_config_path.parent, source_aware=True)
+    optimization = config.get("optimization_configuration") or {}
+    if not isinstance(optimization, dict):
+        return
+    evaluation = optimization.get("evaluation_configuration") or {}
+    if not isinstance(evaluation, dict):
+        return
+    for key in ("training_set", "validation_set"):
+        if key in evaluation:
+            _guard_dataset_spec(evaluation[key], eval_config_path.parent, source_aware=True)
+
+
+def _guard_dataset_spec(spec: Any, base: Path, *, source_aware: bool = False) -> bool:
+    if source_aware:
+        assert_curation_if_relevant(spec)
+    else:
+        assert_sources_allowed(spec)
+    if isinstance(spec, list):
+        if not source_aware:
+            assert_curation_source(spec)
+        return True
+    if isinstance(spec, str):
+        path = base / spec
+        if not source_aware or path.is_file():
+            read_curation_jsonl(path, source_aware=source_aware)
+            return True
+        else:
+            guard_curation_path_if_relevant(path)
+            if is_derived_curation_source(spec, path=path):
+                raise ValueError("optimizer dataset source lacks locally inspectable content")
+        return False
+    if not isinstance(spec, dict):
+        if not source_aware:
+            raise ValueError("optimizer dataset source must be locally inspectable")
+        return False
+
+    inspected = False
+    for key in ("local_uri", "file_path", "path"):
+        location = spec.get(key)
+        if isinstance(location, str) and location:
+            path = base / location
+            if not source_aware or path.is_file():
+                read_curation_jsonl(path, source_aware=source_aware)
+                inspected = True
+            else:
+                guard_curation_path_if_relevant(path)
+                if is_derived_curation_source(location, path=path):
+                    raise ValueError("optimizer dataset source lacks locally inspectable content")
+    inline_keys = ("items", "dataset_items", "test_cases")
+    if spec.get("type") == "file_content":
+        inline_keys += ("content",)
+    for key in inline_keys:
+        if key in spec:
+            if not isinstance(spec[key], list):
+                raise ValueError("optimizer inline dataset must be a list")
+            if source_aware:
+                assert_curation_if_relevant(spec[key])
+            else:
+                assert_curation_source(spec[key])
+            inspected = True
+    file_content = spec.get("file_content")
+    if file_content is not None:
+        if not isinstance(file_content, dict) or not isinstance(file_content.get("content"), list):
+            raise ValueError("optimizer file_content must contain a list")
+        if source_aware:
+            assert_curation_if_relevant(file_content["content"])
+        else:
+            assert_curation_source(file_content["content"])
+        inspected = True
+    if isinstance(spec.get("source"), (dict, list)) or (
+        isinstance(spec.get("source"), str) and not inspected
+    ):
+        inspected = _guard_dataset_spec(
+            spec["source"], base, source_aware=source_aware,
+        ) or inspected
+    if not inspected and (not source_aware or is_derived_curation_source(spec)):
+        raise ValueError("optimizer dataset source lacks locally inspectable content")
+    return inspected
 
 
 def _read_text(path: Path) -> str:

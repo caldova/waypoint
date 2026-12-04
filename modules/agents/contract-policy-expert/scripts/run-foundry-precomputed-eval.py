@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -35,7 +36,21 @@ def _credential() -> ChainedTokenCredential:
     )
 
 
-def _read_jsonl(path: Path, *, limit: int | None = None) -> list[dict[str, Any]]:
+def _cpa_curation():
+    source = str(AGENT_ROOT.parents[1] / "evals" / "src")
+    if source not in sys.path:
+        sys.path.insert(0, source)
+    from caliber import cpa_curation
+
+    return cpa_curation
+
+
+def _read_jsonl(
+    path: Path, *, limit: int | None = None, guard_cpa: bool = False,
+) -> list[dict[str, Any]]:
+    if guard_cpa:
+        rows = _cpa_curation().read_curation_jsonl(path)
+        return rows if limit is None else rows[:max(1, limit)]
     rows: list[dict[str, Any]] = []
     with path.open("r", encoding="utf-8") as handle:
         for line in handle:
@@ -214,13 +229,31 @@ def main() -> None:
     parser.add_argument("--skip-submit", action="store_true")
     args = parser.parse_args()
 
+    input_rows = None
+    output_rows = None
+    if not args.skip_invoke or not args.skip_submit:
+        curation = _cpa_curation()
+        curation.assert_sources_allowed(
+            args.agent_name, args.eval_name, args.run_name, args.dataset_name,
+        )
+        curation.guard_source_path(args.output)
+        if not args.skip_invoke:
+            input_rows = _read_jsonl(args.input, limit=args.limit, guard_cpa=True)
+            if args.resume and args.output.exists():
+                output_rows = _read_jsonl(args.output, guard_cpa=True)
+                curation.assert_curation_source(output_rows, kind="trace")
+        elif not args.skip_submit:
+            output_rows = _read_jsonl(args.output, guard_cpa=True)
+            curation.assert_curation_source(output_rows, kind="trace")
+
     credential = _credential()
     token = credential.get_token("https://ai.azure.com/.default").token
 
     if not args.skip_invoke:
-        rows = _read_jsonl(args.input, limit=args.limit)
+        rows = input_rows if input_rows is not None else _read_jsonl(args.input, limit=args.limit)
         endpoint = _agent_endpoint(args.project_endpoint, args.agent_name)
-        output_rows = _read_jsonl(args.output) if args.resume and args.output.exists() else []
+        if output_rows is None:
+            output_rows = _read_jsonl(args.output) if args.resume and args.output.exists() else []
         completed_ids = {row.get("id") for row in output_rows}
         for index, row in enumerate(rows, start=1):
             if args.resume and row.get("id") in completed_ids:
@@ -258,6 +291,11 @@ def main() -> None:
                         )
                     )
                     time.sleep(args.retry_delay * attempt)
+            curation.assert_curation_source(
+                response,
+                provenance={"response_id": response.get("id")},
+                kind="trace",
+            )
             elapsed = round(time.time() - started, 3)
             output_rows.append(
                 {
@@ -292,6 +330,8 @@ def main() -> None:
         print(json.dumps({"output": str(args.output)}, indent=2))
         return
 
+    output_rows = _read_jsonl(args.output, guard_cpa=True)
+    curation.assert_curation_source(output_rows, kind="trace")
     version = args.dataset_version or str(int(time.time()))
     with AIProjectClient(endpoint=args.project_endpoint, credential=credential) as project_client:
         dataset = project_client.datasets.upload_file(

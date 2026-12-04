@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from .cpa_curation import assert_curation_source, guard_source_path
+
 
 def export_eval_output_items(
     *,
@@ -21,6 +23,10 @@ def export_eval_output_items(
         raise ValueError("run id is required")
     if limit <= 0:
         raise ValueError("limit must be greater than zero")
+
+    provenance = {"source": "foundry_eval_output_items", "eval_id": eval_id, "run_id": run_id}
+    assert_curation_source(provenance, kind="eval")
+    guard_source_path(out_path)
 
     try:
         from azure.ai.projects import AIProjectClient
@@ -40,7 +46,7 @@ def export_eval_output_items(
         eval_id=eval_id,
         limit=limit,
     ):
-        rows.append(_output_item_row(item))
+        rows.append(_output_item_row(item, provenance=provenance))
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(
@@ -60,8 +66,9 @@ def export_eval_output_items(
     }
 
 
-def _output_item_row(item: Any) -> dict[str, Any]:
+def _output_item_row(item: Any, *, provenance: dict[str, str]) -> dict[str, Any]:
     data = item.model_dump() if hasattr(item, "model_dump") else dict(item)
+    assert_curation_source(data, provenance=provenance, kind="eval")
     sample = data.get("sample") or {}
     output = sample.get("output") or []
     assistant_messages = [
@@ -79,4 +86,24 @@ def _output_item_row(item: Any) -> dict[str, Any]:
         "tool_messages": tool_messages,
         "results": data.get("results"),
         "usage": data.get("usage"),
+        "provenance": {
+            **provenance,
+            "source_identifiers": _source_identifiers(data),
+        },
     }
+
+
+def _source_identifiers(value: Any, prefix: str = "") -> dict[str, str]:
+    result: dict[str, str] = {}
+    if isinstance(value, dict):
+        for key, item in value.items():
+            path = f"{prefix}.{key}" if prefix else str(key)
+            normalized = "".join(char for char in str(key).lower() if char.isalnum())
+            if isinstance(item, str) and normalized.endswith(("id", "name", "uri", "url")):
+                result[path] = item
+            else:
+                result.update(_source_identifiers(item, path))
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            result.update(_source_identifiers(item, f"{prefix}[{index}]"))
+    return result

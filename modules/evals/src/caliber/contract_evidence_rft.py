@@ -205,13 +205,22 @@ def _endpoint() -> str:
 _TOKEN: dict[str, Any] = {}
 
 
-def _token() -> str:
+def _default_credential() -> Any:
     from azure.identity import AzureCliCredential
 
+    return AzureCliCredential(process_timeout=120)
+
+
+# Callers that must pin a subscription/tenant replace this factory (see caliber.caldova_auth).
+CREDENTIAL_FACTORY = _default_credential
+
+
+def _token() -> str:
     cached = _TOKEN.get("token")
-    if cached is None or cached.expires_on - time.time() < 300:
-        cached = AzureCliCredential(process_timeout=120).get_token("https://ai.azure.com/.default")
-        _TOKEN["token"] = cached
+    if (cached is None or cached.expires_on - time.time() < 300
+            or _TOKEN.get("factory") is not CREDENTIAL_FACTORY):
+        cached = CREDENTIAL_FACTORY().get_token("https://ai.azure.com/.default")
+        _TOKEN.update(token=cached, factory=CREDENTIAL_FACTORY)
     return cached.token
 
 
