@@ -46,7 +46,9 @@
     "caveats": "Caveats",
     "ms": "{{value}} ms",
     "families": "{{n}} source families",
-    "safetyCost": "Safety and token usage"
+    "safetyCost": "Safety and token usage",
+    "open": "Evidence details",
+    "close": "Close evidence details"
   },
   "track": {
     "label": "Frontier model for the Build and Optimize rungs"
@@ -83,7 +85,7 @@
     "driver": {
       "build": "v{{version}} prompt",
       "optimize": "v{{version}} prompt",
-      "train": "Fine-tuned, evidence supplied"
+      "train": "v{{version}} prompt, fine-tuned"
     },
     "per1k": "{{cost}} per 1K reviews",
     "tokens": "{{input}} in · {{output}} out per review",
@@ -115,7 +117,7 @@
     "close": "Close",
     "build": "{{model}} with the v{{version}} prompt. Best of {{runs}} runs on the {{cases}}-item evaluation: {{passed}} passed.",
     "optimize": "The Foundry Agent Optimizer rewrote the prompt as v{{version}}. Same model, knowledge base and evaluation: {{passed}} of {{cases}} passed.",
-    "train": "{{base}} fine-tuned with RFT ({{checkpoint}}). The app looks up the policy evidence and passes it in, which a small model needs, plus a small output-format fix. Best of {{runs}} runs: {{passed}} of {{cases}} passed.",
+    "train": "{{base}} fine-tuned with RFT ({{checkpoint}}) on the v{{version}} prompt. The app looks up the policy evidence and passes it in, which a small model needs, plus a small output-format fix. Best of {{runs}} runs: {{passed}} of {{cases}} passed.",
     "payoff": {
       "method": "Cost per 1K reviews = mean tokens per review × list price per 1M tokens × 1,000.",
       "costLine": "{{model}}: {{input}} input / {{output}} output tokens at {{inPrice}} / {{outPrice}} per 1M → {{per1k}} per 1K reviews.",
@@ -136,7 +138,6 @@
     "build": "Build",
     "optimize": "Optimize",
     "train": "Train",
-    "payoff": "Payoff",
-    "evidence": "Evidence"
+    "payoff": "Payoff"
   }
 }

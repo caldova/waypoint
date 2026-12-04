@@ -1,9 +1,9 @@
 // Presenter logic for the quality story stage, ported from the Alaska "Agent improvements" page: one rung per step,
-// then the payoff and what-if slider, then the evidence tables as an appendix. Step, open detail and volume live in
-// the URL (`?step=`, `?detail=`, `?volume=`) so review links and screen captures land exactly.
+// then the payoff and what-if slider. The evidence tables open in a lightbox, not as a step. Step, open detail and
+// volume live in the URL (`?step=`, `?detail=`, `?volume=`) so review links and screen captures land exactly.
 
 /** Rung steps are named for the rung stages (RungView.stage), so `revealed(step, rung.stage)` works directly. */
-export const STEPS = ["build", "optimize", "train", "payoff", "evidence"] as const;
+export const STEPS = ["build", "optimize", "train", "payoff"] as const;
 export type StepId = (typeof STEPS)[number];
 export const LAST_STEP = STEPS.length - 1;
 
@@ -13,6 +13,7 @@ const LEGACY_STEPS: Record<string, StepId> = {
   baseline: "build",
   optimized: "optimize",
   rft: "train",
+  evidence: "payoff",
 };
 
 export function clampStep(step: number): number {
@@ -45,7 +46,7 @@ export type Section = (typeof SECTIONS)[number];
 export function openSection(value: string | null | undefined, step: number): Section | null {
   const id = (value ?? "").trim();
   if (!(SECTIONS as readonly string[]).includes(id)) return null;
-  return revealed(step, id as Section) && step < stepIndex("evidence") ? (id as Section) : null;
+  return revealed(step, id as Section) ? (id as Section) : null;
 }
 
 export type KeyTarget = "page" | "control" | "stage-control" | "panel" | "editable";

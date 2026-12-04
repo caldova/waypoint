@@ -54,6 +54,7 @@
       }
     },
     "mai2-rft": {
+      "agent_version": "21",
       "model": "MAI Code 2 Flash",
       "description": "mai-code-2-flash (2026-11-17) fine-tuned with RFT (ckpt-step-16), with evidence supplied and a small output-format fix",
       "results": {

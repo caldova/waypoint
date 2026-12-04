@@ -6,12 +6,15 @@ efficiency") at `/quality` (Spanish: `/es/quality`, Traditional Chinese:
 1920×1080 (Edge, full screen or not) with no scrollbar. Each step reveals one
 rung (header, pass-rate bar and monthly cost together). Unrevealed rungs keep
 their space, so nothing shifts. PageDown/PageUp (clickers), the arrow keys,
-Space, a click on the stage, or the step dots move one step at a time.
+Space, a click on the stage, or the step dots move one step at a time, and
+stop at payoff. The evidence tables open in a lightbox from the "Evidence
+details" link next to the disclaimer.
 
 Deep links:
 
-- `?step=` opens a step: `build`, `optimize`, `train`, `payoff`, `evidence`, or
-  `0`–`4`. The old names `orient`, `baseline`, `optimized` and `rft` still work.
+- `?step=` opens a step: `build`, `optimize`, `train`, `payoff`, or `0`–`3`.
+  The old names `orient`, `baseline`, `optimized` and `rft` still work, and the
+  old `evidence` step lands on payoff.
 - `?volume=` seeds the what-if slider, for example `?volume=100000`.
 - `?detail=` opens a card: `build`, `optimize`, `train`, or `payoff` for "How
   it's calculated".
@@ -30,7 +33,7 @@ threshold 0.8).
 | --- | --- | --- | --- |
 | Build | gpt-6-astra, v15 prompt | 69/100 (best of 5 runs) | `runs/validation-5run-3arm/summary-baseline.json` |
 | Optimize | gpt-6-astra, v20 after Foundry Agent Optimizer | 98/100 | published headline figure |
-| Train | MAI Code 2 Flash (`mai-code-2-flash (2026-11-17)`), RFT `ckpt-step-16`, with evidence supplied and a small output-format fix | 96/100 (best of 3 runs: 90, 96, 94) | `runs/rft-mai2-r6a-promptrule/eval/judge/ck16-tworow-c*.json` |
+| Train | MAI Code 2 Flash (`mai-code-2-flash (2026-11-17)`), v21 prompt, RFT `ckpt-step-16`, with evidence supplied and a small output-format fix | 96/100 (best of 3 runs: 90, 96, 94) | `runs/rft-mai2-r6a-promptrule/eval/judge/ck16-tworow-c*.json` |
 
 Model-token cost per 1K reviews. It comes from mean tokens per review in a
 matched run (`runs/matched-astra-vs-mai2/report.json`: same 100 items, 3 runs
@@ -66,7 +69,7 @@ All `runs/` paths are under `modules/agents/contract-policy-analyst/`.
 - Narration claims only what is on screen. If a number is not visible, do not
   say it.
 - Screens stay clean: no red or failed rows, no error panels, no empty panels.
-  Caveats live in the evidence beat, in neutral styling.
+  Caveats live in the evidence lightbox, in neutral styling.
 - Always say "best run" for a score. Never call it an average.
 - Say "MAI Code 2 Flash" for the model; use `mai-code-2-flash (2026-11-17)`
   only where a model ID belongs (details, evidence, "How it's calculated").
@@ -111,7 +114,7 @@ $284 a month at 1K reviews.
 ### 3. Train: RFT on MAI Code 2 Flash
 
 On screen: the Train rung (MAI Code 2 Flash · RFT, "Best value"), 96 of 100,
-"Fine-tuned, evidence supplied", $2.73 per 1K reviews, "20.4K in · 1.4K out
+"v21 prompt, fine-tuned", $2.73 per 1K reviews, "20.4K in · 1.4K out
 per review", $3 a month at 1K reviews, and "104× more efficient".
 
 > Now we move that behavior to a much smaller model, fine-tuned with
@@ -138,7 +141,11 @@ points below Optimize and that the policy evidence is supplied. The slider
 holds the presenter keys while it has focus; click the stage to hand them
 back.
 
-### 5. Evidence: how we know
+### Evidence lightbox (optional): how we know
+
+Not a step. Open it only if asked, from "Evidence details" next to the
+disclaimer on the payoff step; Esc, the X or a click outside closes it, and the
+presenter keys do nothing while it is open.
 
 On screen: agent versions and best-run scores; cost efficiency (tokens,
 prices, per-1K cost) with its source; and the caveats.
