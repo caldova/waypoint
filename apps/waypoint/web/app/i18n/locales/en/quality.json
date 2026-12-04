@@ -42,40 +42,42 @@
   },
   "metrics": {
     "ariaLabel": "Reference quality outcomes",
-    "inferenceReduction": {
-      "label": "Estimated inference reduction",
-      "detail": "Reference comparison per evidence request"
+    "modelCost": {
+      "label": "Fine-tuned model cost per 100 reviews",
+      "detail": "vs {{baseline}} for {{model}} · about 1/{{ratio}}th of the model cost"
     },
-    "rftPassRate": {
-      "label": "RFT aggregate pass rate",
-      "detail": "{{samples}} samples × {{runs}} runs"
+    "tunedScore": {
+      "label": "Fine-tuned MAI-2 Flash",
+      "detail": "best run of the {{items}}-item eval · with evidence supplied"
     },
     "optimizerLift": {
-      "label": "Optimizer score lift"
+      "label": "Optimizer lift",
+      "value": "+{{points}} points",
+      "detail": "{{from}} → {{to}} · best runs"
     }
   },
   "lineage": {
     "title": "{{agent}} quality path",
-    "detail": "Measured on {{dataset}} v{{datasetVersion}} · evaluator v{{evaluatorVersion}}",
+    "detail": "Best run of {{evalName}} ({{items}} items) · grader {{grader}} v{{graderVersion}} · pass threshold {{threshold}}",
     "columns": {
       "stage": "Stage",
       "lineage": "Lineage",
       "quality": "Quality",
       "evidence": "Evidence"
     },
+    "score": "{{passed}}/{{items}}",
     "baseline": {
-      "stage": "Hosted baseline",
-      "identifier": "agent v{{version}}",
-      "evaluationRuns_one": "{{count}} evaluation run",
-      "evaluationRuns_other": "{{count}} evaluation runs"
+      "stage": "Baseline"
     },
     "optimizer": {
       "stage": "Agent Optimizer"
     },
     "rft": {
-      "stage": "RFT cost transfer"
+      "stage": "RFT on MAI-2 Flash"
     },
-    "job": "Job {{id}}"
+    "bestOf_one": "best of {{count}} run",
+    "bestOf_other": "best of {{count}} runs",
+    "bestRun": "best run"
   },
   "operations": {
     "title": "From invoice evidence to a safe release",

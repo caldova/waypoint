@@ -1,7 +1,7 @@
 {
   "title": "Contract Policy Analyst: calidad y costo",
-  "subtitle": "De un prompt inicial a un modelo pequeño ajustado, medido con los mismos casos de evaluación y el mismo evaluador.",
-  "fixtureBanner": "Datos de ejemplo: valores ilustrativos, no resultados de evaluación. Ejecute npm run quality:sync cuando el pipeline genere quality.json.",
+  "subtitle": "De un prompt base a un modelo pequeño ajustado, evaluado con la misma evaluación de 100 casos y el mismo evaluador.",
+  "fixtureBanner": "Datos de ejemplo: una copia para el diseño, no el archivo publicado. Ejecute npm run quality:sync para publicar quality.json.",
   "loading": "Cargando evidencia de calidad",
   "error": {
     "title": "Evidencia de calidad no disponible",
@@ -11,48 +11,62 @@
     "problem": "Finanzas revisa facturas de proveedores contra contratos y políticas. El analista encuentra la cláusula aplicable, la cita y explica lo que respalda la evidencia. Las personas toman la decisión.",
     "toolTitle": "Recuperación con FoundryIQ",
     "toolDetail": "Base de conocimiento de contratos y políticas financieras",
-    "toolNote": "Todas las versiones usan esta misma herramienta. Solo cambian las instrucciones y el modelo."
+    "toolNote": "Todas las versiones responden con esta misma base de conocimiento. Para el modelo pequeño ajustado, la aplicación busca la evidencia de la política y se la entrega."
   },
   "stage": {
     "build": {
       "title": "Construir",
-      "detail": "{{model}} · prompt inicial"
+      "detail": "{{model}} · prompt v{{version}}"
     },
     "optimize": {
       "title": "Optimizar",
-      "detail": "{{model}} · Foundry Agent Optimizer"
+      "detail": "{{model}} · v{{version}} · Foundry Agent Optimizer"
     },
     "train": {
       "title": "Entrenar",
-      "detail": "{{model}} · ajuste fino por refuerzo"
+      "detail": "{{model}} · RFT, con la evidencia entregada"
     }
   },
   "rung": {
     "passRate": "tasa de aprobación",
-    "costPer1k": "por 1K revisiones",
-    "latency": "respuesta mediana",
+    "score": "{{passed}}/{{cases}}",
+    "bestRun": "mejor ejecución de la evaluación de {{cases}} casos",
+    "costPer100": "costo del modelo por 100 revisiones",
     "placeholder": "Se muestra en el siguiente paso",
-    "vsStarter": "+{{points}} puntos frente al prompt inicial",
+    "vsStarter": "+{{points}} puntos frente al prompt base",
     "vsUntuned": "+{{points}} puntos frente a {{model}} sin ajustar",
-    "beforeRft": "{{model}} sin ajustar: {{value}}",
-    "cases": "{{cases}} casos de evaluación × {{runs}} ejecuciones"
+    "beforeRft": "{{model}} sin ajustar: {{value}}"
   },
   "payoff": {
     "title": "El resultado",
-    "cost": "Costo por 1K revisiones",
-    "latency": "Tiempo de respuesta mediano",
-    "cheaper": "{{ratio}}× menor costo que el agente optimizado de frontera",
-    "savings": "{{value}} menor costo que el prompt inicial",
+    "cheaper": "Cerca de 1/{{ratio}} del costo del modelo: {{tuned}} frente a {{optimized}} por 100 revisiones",
     "matches": "La calidad iguala al agente optimizado (el intervalo pareado del 95 % incluye cero)",
-    "delta": "{{points}} puntos frente al agente optimizado"
+    "delta": "{{points}} puntos frente al agente optimizado",
+    "slider": {
+      "title": "Costo mensual estimado en tokens del modelo",
+      "label": "Revisiones de contratos por mes",
+      "volume": "{{volume}} revisiones al mes",
+      "perMonth": "{{value}}/mes",
+      "footnote": "Solo tokens del modelo, a partir de la media medida de tokens por revisión a precios de lista. MAI-2 Flash ajustado a $0.10 por 1M de tokens de entrada y $0.50 por 1M de salida; el costo de hospedaje es insignificante a escala empresarial. No incluye recuperación ni entrenamiento."
+    }
   },
   "evidence": {
     "title": "Cómo lo sabemos",
+    "scores": "Puntuaciones",
     "rubric": "Puntuación de la rúbrica por dimensión",
     "retrieval": "Evidencia de recuperación",
-    "dimension": "Dimensión",
-    "metric": "Medida",
-    "notMeasured": "no medido",
+    "agentVersion": "v{{version}}",
+    "finetuned": "ajustado (RFT)",
+    "cost": {
+      "title": "Base del costo",
+      "tokens": "Tokens medios por revisión (entrada / salida)",
+      "tokensValue": "{{input}} / {{output}}",
+      "price": "Precio de lista por 1M de tokens (entrada / salida)",
+      "priceValue": "{{input}} / {{output}}",
+      "per100": "Costo del modelo por 100 revisiones",
+      "source": "Conteo de tokens: {{source}}"
+    },
+    "lineage": "Evaluación de {{cases}} casos · evaluador {{grader}} · umbral {{threshold}}",
     "metrics": {
       "responses_with_tool_call_rate": "Respuestas que llamaron a FoundryIQ",
       "tool_calls_mean": "Llamadas de recuperación por respuesta",
@@ -64,9 +78,11 @@
       "criticalFailures": "Fallos críticos",
       "inputTokens": "Tokens de entrada por revisión (media)",
       "outputTokens": "Tokens de salida por revisión (media)",
-      "reasoningTokens": "Tokens de razonamiento por revisión (media)"
+      "reasoningTokens": "Tokens de razonamiento por revisión (media)",
+      "version": "Versión del agente",
+      "bestRun": "Mejor ejecución (casos aprobados)",
+      "runs": "Ejecuciones"
     },
-    "lineage": "División {{split}} · {{cases}} casos · evaluador {{grader}} · umbral {{threshold}}",
     "generated": "Generado {{date}}",
     "caveats": "Advertencias",
     "ms": "{{value}} ms",
@@ -89,7 +105,7 @@
   },
   "link": {
     "title": "Historia de Contract Policy Analyst",
-    "detail": "Prompt inicial → Agent Optimizer → RFT en MAI-2, con costo y latencia."
+    "detail": "Base 69 → Agent Optimizer 98 → RFT en MAI-2 Flash 96, con cerca de 1/100 del costo del modelo."
   },
   "track": {
     "label": "Modelo frontera para los peldaños Construir y Optimizar"

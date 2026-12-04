@@ -24,13 +24,14 @@ export interface RetrievalSummary {
 
 export interface SplitSummary {
   unique_cases?: number;
+  /** How many runs were considered; with `selection: "best_run"`, `pass_rate` is the best of them. */
   runs?: number;
+  selection?: "best_run" | "pooled";
   responses?: number;
   mean_score?: number;
   pass_rate?: number;
   latency_ms?: { p50?: number; p95?: number; mean?: number };
   tokens_mean?: { input_tokens?: number; output_tokens?: number; reasoning_tokens?: number };
-  cost_usd_per_1k_lines?: number;
   /** Critical-failure counts by category; `{}` means measured with none, absent means not measured. */
   critical_failures?: Record<string, number>;
   rubric_dimensions?: Record<string, RubricDimension>;
@@ -56,6 +57,24 @@ export interface Comparison {
   paired_sign_flip_p?: number;
 }
 
+/** Per-arm model-token cost inputs: measured mean tokens per review times list price per 1M tokens. */
+export interface CostArm {
+  model: string;
+  input_tokens_mean: number;
+  output_tokens_mean: number;
+  usd_per_mtok_input: number;
+  usd_per_mtok_output: number;
+  price_source?: string;
+}
+
+export interface CostModel {
+  /** Where the token counts were measured. */
+  source?: string;
+  method?: string;
+  notes?: string[];
+  arms: Record<string, CostArm>;
+}
+
 export interface AnalystQualityFile {
   agent: string;
   generated_at?: string;
@@ -73,7 +92,8 @@ export interface AnalystQualityFile {
   headline_split?: string;
   /** Splits that are regression evidence only (e.g. exposed-source `study-heldout`); never the headline. */
   regression_splits?: string[];
-  rft_job?: { id?: string; base_model?: string; train_rows?: number; status?: string } | null;
+  rft_job?: { id?: string; base_model?: string; checkpoint?: string; train_rows?: number; status?: string } | null;
+  cost_model?: CostModel;
   arms: Record<string, ArmRecord>;
   comparisons?: Comparison[];
   caveats?: string[];
@@ -118,12 +138,18 @@ export function parseTrack(value: string | null | undefined): TrackId | null {
 export interface ArmView {
   arm: string;
   model: string | null;
+  agentVersion: string | null;
   description: string | null;
   passRate: number | null;
+  /** Items passed, `round(pass_rate × cases)`; null when either is unmeasured. */
+  passed: number | null;
+  /** True when `passRate` is the best run rather than a pooled rate. */
+  bestRun: boolean;
   meanScore: number | null;
   cases: number | null;
   runs: number | null;
-  costPer1k: number | null;
+  /** Model-token cost of one review from `cost_model`; null when the arm has no cost inputs. */
+  costPerReview: number | null;
   latencyP50: number | null;
   latencyP95: number | null;
   dimensions: Record<string, RubricDimension>;
@@ -164,6 +190,11 @@ export interface StoryView {
   benchmarkRows: number | null;
   rftTrainRows: number | null;
   rftBaseModel: string | null;
+  rftCheckpoint: string | null;
+  /** Cost inputs for the arms that have them, in `ARM_ORDER`. */
+  costArms: (CostArm & { arm: string; costPerReview: number })[];
+  costSource: string | null;
+  costNotes: string[];
   caveats: string[];
   scope: string | null;
 }
@@ -215,17 +246,23 @@ export function regressionSplits(file: AnalystQualityFile, track: TrackId, headl
   return (file.regression_splits ?? []).filter((s) => s !== headline && reportedByRungs(file, track, s));
 }
 
-function armView(arm: string, record: ArmRecord, split: string): ArmView {
+function armView(arm: string, record: ArmRecord, split: string, costModel?: CostModel): ArmView {
   const s = record.results[split] ?? {};
+  const passRate = num(s.pass_rate);
+  const cases = num(s.unique_cases);
+  const cost = costModel?.arms?.[arm];
   return {
     arm,
     model: record.model,
+    agentVersion: record.agent_version ?? null,
     description: record.description ?? null,
-    passRate: num(s.pass_rate),
+    passRate,
+    passed: passRate !== null && cases !== null ? Math.round(passRate * cases) : null,
+    bestRun: s.selection === "best_run",
     meanScore: num(s.mean_score),
-    cases: num(s.unique_cases),
+    cases,
     runs: num(s.runs),
-    costPer1k: num(s.cost_usd_per_1k_lines),
+    costPerReview: cost ? costPerReview(cost) : null,
     latencyP50: num(s.latency_ms?.p50),
     latencyP95: num(s.latency_ms?.p95),
     dimensions: s.rubric_dimensions ?? {},
@@ -235,6 +272,40 @@ function armView(arm: string, record: ArmRecord, split: string): ArmView {
     outputTokens: num(s.tokens_mean?.output_tokens),
     reasoningTokens: num(s.tokens_mean?.reasoning_tokens),
   };
+}
+
+/** USD for one review: (input tokens × input price + output tokens × output price) / 1M; null if any input is missing. */
+export function costPerReview(cost: Partial<CostArm>): number | null {
+  const inTok = num(cost.input_tokens_mean);
+  const outTok = num(cost.output_tokens_mean);
+  const inPrice = num(cost.usd_per_mtok_input);
+  const outPrice = num(cost.usd_per_mtok_output);
+  if (inTok === null || outTok === null || inPrice === null || outPrice === null) return null;
+  return (inTok * inPrice + outTok * outPrice) / 1_000_000;
+}
+
+/** Monthly model-token cost for `reviews` contract reviews a month. */
+export function monthlyCost(perReview: number, reviews: number): number {
+  return perReview * reviews;
+}
+
+/** Slider range for monthly review volume, mapped on a log scale so 1K and 1M both get room. */
+export const VOLUME_MIN = 1_000;
+export const VOLUME_MAX = 1_000_000;
+export const VOLUME_STEPS = 60;
+export const DEFAULT_VOLUME = 100_000;
+
+/** Slider position (0…VOLUME_STEPS) → monthly reviews, rounded to two significant digits. */
+export function volumeAt(position: number): number {
+  const p = Math.min(Math.max(position, 0), VOLUME_STEPS) / VOLUME_STEPS;
+  const raw = VOLUME_MIN * Math.pow(VOLUME_MAX / VOLUME_MIN, p);
+  return Number(raw.toPrecision(2));
+}
+
+/** Inverse of `volumeAt`: the nearest slider position for a volume. */
+export function positionFor(volume: number): number {
+  const clamped = Math.min(Math.max(volume, VOLUME_MIN), VOLUME_MAX);
+  return Math.round((Math.log(clamped / VOLUME_MIN) / Math.log(VOLUME_MAX / VOLUME_MIN)) * VOLUME_STEPS);
 }
 
 /** Sum of per-category counts; `{}` is a measured zero, a missing or malformed map is not measured. */
@@ -265,14 +336,20 @@ export function buildStory(
   const regression = regressionSplits(file, track, headline);
   const split = requestedSplit && regression.includes(requestedSplit) ? requestedSplit : headline;
   const armIds = rungArms(track);
+  const costModel = file.cost_model;
   const rungs = RUNG_DEFS.map((r) => ({
-    ...armView(armIds[r.id], file.arms[armIds[r.id]], split),
+    ...armView(armIds[r.id], file.arms[armIds[r.id]], split, costModel),
     id: r.id,
     stage: r.stage,
   }));
   const before = file.arms[BEFORE_RFT_ARM];
-  const beforeRft = isArm(before) ? armView(BEFORE_RFT_ARM, before, split) : null;
-  const arms = ARM_ORDER.filter((id) => isArm(file.arms[id])).map((id) => armView(id, file.arms[id], split));
+  const beforeRft = isArm(before) ? armView(BEFORE_RFT_ARM, before, split, costModel) : null;
+  const arms = ARM_ORDER.filter((id) => isArm(file.arms[id])).map((id) => armView(id, file.arms[id], split, costModel));
+  const costArms = ARM_ORDER.flatMap((id) => {
+    const cost = costModel?.arms?.[id];
+    const perReview = cost ? costPerReview(cost) : null;
+    return cost && perReview !== null ? [{ ...cost, arm: id, costPerReview: perReview }] : [];
+  });
 
   const dimensions = new Map<string, string>();
   for (const view of arms) {
@@ -305,6 +382,10 @@ export function buildStory(
     benchmarkRows: num(file.benchmark?.splits?.[split]?.rows),
     rftTrainRows: num(file.rft_job?.train_rows),
     rftBaseModel: file.rft_job?.base_model ?? null,
+    rftCheckpoint: file.rft_job?.checkpoint ?? null,
+    costArms,
+    costSource: costModel?.source ?? null,
+    costNotes: costModel?.notes ?? [],
     caveats: file.caveats ?? [],
     scope: file.evaluation_scope?.statement ?? null,
   };
@@ -316,16 +397,16 @@ export function rungById(story: StoryView, id: RungId): RungView {
   return found;
 }
 
-/** How many times cheaper `to` is than `from` (e.g. 40 → "40× lower cost"); null if either is unmeasured. */
+/** How many times cheaper `to` is than `from` per review (e.g. 100 → "1/100th"); null if either is unmeasured. */
 export function costRatio(from: ArmView, to: ArmView): number | null {
-  if (from.costPer1k === null || to.costPer1k === null || to.costPer1k <= 0) return null;
-  return from.costPer1k / to.costPer1k;
+  if (from.costPerReview === null || to.costPerReview === null || to.costPerReview <= 0) return null;
+  return from.costPerReview / to.costPerReview;
 }
 
 /** Percent saved per review moving from `from` to `to` (1 − to/from); null if either is unmeasured. */
 export function savingsPct(from: ArmView, to: ArmView): number | null {
-  if (from.costPer1k === null || to.costPer1k === null || from.costPer1k <= 0) return null;
-  return 1 - to.costPer1k / from.costPer1k;
+  if (from.costPerReview === null || to.costPerReview === null || from.costPerReview <= 0) return null;
+  return 1 - to.costPerReview / from.costPerReview;
 }
 
 /** Pass-rate change in percentage points between two arms; null if either is unmeasured. */

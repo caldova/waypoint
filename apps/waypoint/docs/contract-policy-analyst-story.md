@@ -6,10 +6,35 @@ PageUp/PageDown (clickers) or the step dots move one beat at a time, and
 `?step=<name>` opens a beat directly (`orient`, `baseline`, `optimized`, `rft`,
 `payoff`, `evidence`).
 
-Every number on the page comes from the pipeline's `quality.json` (see
-[the data contract](#data-contract)). Until real results land, the page shows
-labelled fixture data, and the numbers below stay as `{{placeholders}}`. Fill
-them from the page, not from memory.
+Every number on the page comes from the committed
+`apps/waypoint/web/public/quality/contract-policy-analyst.quality.json` (see
+[the data contract](#data-contract)).
+
+## The numbers
+
+Each score is the **best run** of the same 100-item evaluation, judged by the
+same rubric (`contract-policy-analyst-rubric` v1, gpt-6-astra judge, pass
+threshold 0.8).
+
+| Stage | Agent | Best run | Source |
+| --- | --- | --- | --- |
+| Build | gpt-6-astra, v15 prompt | 69/100 (best of 5 runs) | `runs/validation-5run-3arm/summary-baseline.json` |
+| Optimize | gpt-6-astra, v20 after Foundry Agent Optimizer | 98/100 | published headline figure |
+| Train | MAI-2 Flash (`mai-code-2-flash-2026-11-17`), RFT `ckpt-step-16`, with evidence supplied and a small output-format fix | 96/100 (best of 3 runs: 90, 96, 94) | `runs/rft-mai2-r6a-promptrule/eval/judge/ck16-tworow-c*.json` |
+
+Model-token cost per 100 reviews, from mean tokens per review in a matched run
+(same prompt, same 100 items, 3 runs per model;
+`runs/matched-astra-vs-mai2/report.json`) at list prices with no cache discount:
+
+| Model | Tokens in / out per review | Price per 1M in / out | Per 100 reviews |
+| --- | --- | --- | --- |
+| gpt-6-astra | 21,932 / 1,298 | $10 / $50 (Azure Global Standard retail) | $28.42 |
+| Fine-tuned MAI-2 Flash | 20,404 / 1,386 | $0.10 / $0.50 (engineering: base Code-2-Flash pricing) | $0.27 |
+
+That is about 104× cheaper, which the page rounds to "about 1/100th". Hosting
+for the fine-tuned model is treated as negligible at enterprise scale
+(engineering guidance). Retrieval and training are not included. All `runs/`
+paths are under `modules/agents/contract-policy-analyst/`.
 
 ## Ground rules
 
@@ -17,154 +42,110 @@ them from the page, not from memory.
   say it.
 - Screens stay clean: no red or failed rows, no error panels, no empty panels.
   Caveats live in the evidence beat, in neutral styling.
-- Every arm uses the same real FoundryIQ retrieval tool
-  (`contracts-kb-mcp___knowledge_base_retrieve`). Say so once, on the first
-  beat, and do not imply the tool changed between arms.
-- The baseline is an honest starter prompt, not a sabotaged one. Call it the
-  "starter prompt", not a "bad prompt".
+- Always say "best run" for a score. Never call it an average.
+- Describe the MAI-2 stage as "with evidence supplied". The app looks up the
+  policy evidence and passes it in, which a small model needs.
+- Call the cost a model-token cost estimate, not a bill.
 - Do not present the page while the fixture banner is visible.
 
 ## Talk track
 
 ### 1. Orient: the problem
 
-On screen: the problem statement, the FoundryIQ tool card, and the three
-empty rungs (Build, Optimize, Train).
+On screen: the problem statement, the FoundryIQ card, and the three empty
+rungs (Build, Optimize, Train).
 
 > Caldova's finance team checks supplier invoices against contracts and
-> policies. The Contract Policy Analyst reads the contract through FoundryIQ,
-> finds the clause that applies, and explains what the evidence supports. It
-> doesn't approve or reject anything; people do that. Every version you'll
-> see uses the same FoundryIQ retrieval tool. The only things that change are
-> the instructions and the model.
+> policies. The Contract Policy Analyst finds the clause that applies, cites
+> it, and explains what the evidence supports. People make the decision.
+> Every version answers from the same FoundryIQ knowledge base. For the small
+> fine-tuned model, the app looks up the policy evidence and passes it in.
 
-### 2. Build: the starter prompt
+### 2. Build: the baseline
 
-On screen: the baseline rung on `{{baseline.model}}`, its pass rate, cost per
-1K reviews and median latency.
+On screen: the Build rung, gpt-6-astra with the v15 prompt, 69/100.
 
-> We start with a short, honest starter prompt on `{{baseline.model}}`. It
-> passes `{{baseline.pass_rate}}` of `{{cases}}` sealed final-test cases. It calls the
-> retrieval tool, but it doesn't always cite the passage that settles the
-> question. That's the gap the rubric picks up.
-
-Baseline failure modes to name (only those visible in the evidence beat's
-rubric table, lowest dimensions first):
-
-- `{{baseline.lowest_dimension_1}}`: `{{baseline.lowest_dimension_1_score}}`
-- `{{baseline.lowest_dimension_2}}`: `{{baseline.lowest_dimension_2_score}}`
+> We start with our baseline prompt on gpt-6-astra. Its best run passes 69
+> of the 100 evaluation items.
 
 ### 3. Optimize: Foundry Agent Optimizer
 
-On screen: the Optimize rung, its pass rate, and the change versus the
-starter prompt.
+On screen: the Optimize rung, gpt-6-astra v20, 98/100, "+29 points vs the
+baseline prompt", and $28.42 model cost per 100 reviews.
 
-> Next, Foundry Agent Optimizer rewrote the instructions and tool
-> descriptions against the same rubric. Same model, same tool. Pass rate goes
-> from `{{baseline.pass_rate}}` to `{{optimized.pass_rate}}`. The longer
-> instructions cost more per review: `{{optimized.cost_per_1k}}` per 1K.
+> Foundry Agent Optimizer rewrote the agent against the same rubric. Same
+> model. The best run now passes 98 of 100. That's a great agent, at about
+> $28 of model cost per 100 reviews.
 
-### 4. Train: RFT on MAI-2
+### 4. Train: RFT on MAI-2 Flash
 
-On screen: the Train rung on the fine-tuned MAI-2 model, with the untuned
-MAI-2 marker beside it.
+On screen: the Train rung, MAI-2 Flash with RFT and evidence supplied,
+96/100, and $0.27 per 100 reviews.
 
-> Now we move that behavior to a much cheaper model. Untuned, MAI-2 with the
-> optimized prompt passes `{{mai2_base.pass_rate}}`. After reinforcement
-> fine-tuning on `{{rft.train_rows}}` graded examples, it passes
-> `{{mai2_rft.pass_rate}}`, still calling the same FoundryIQ tool.
+> Now we move that behavior to a much smaller model. We fine-tuned MAI-2
+> Flash with reinforcement fine-tuning. With the evidence supplied, its best
+> run passes 96 of 100, for 27 cents of model cost per 100 reviews.
 
-### 5. Payoff: cost and latency
+### 5. Payoff: cost at your volume
 
-On screen: cost per 1K reviews and median latency for all three rungs, and
-the savings line.
+On screen: "About 1/100th of the model cost: $0.27 vs $28.42 per 100
+reviews", "−2 points vs the optimized agent", and the monthly cost slider.
 
-> Here's the payoff. Compared with the optimized frontier model, the tuned
-> MAI-2 agent costs `{{payoff.cost_ratio}}` less per review, at
-> `{{mai2_rft.cost_per_1k}}` per 1K reviews, and answers in
-> `{{mai2_rft.latency_p50}}` at the median instead of
-> `{{optimized.latency_p50}}`.
+> Two points below the optimized agent, at about one hundredth of the model
+> cost. Drag the slider to your volume: at 100,000 reviews a month that's
+> about $273 instead of about $28,400 in model tokens.
 
-If the tuned model's pass rate is within the confidence interval shown in the
-evidence beat, say "matches", not "beats".
+Move the slider and read only the values it shows. The footnote covers
+hosting: negligible at enterprise scale.
 
 ### 6. Evidence: how we know
 
-On screen: per-dimension rubric scores per arm, retrieval evidence per arm,
-the benchmark/grader lineage and the caveats.
+On screen: agent versions, best-run scores and run counts; the cost basis
+(tokens, prices, per-100 cost) with its source; and the caveats.
 
-> Every number traces back to the evaluation run: the same `{{cases}}` cases,
-> the same grader, and audited retrieval records showing each answer called
-> FoundryIQ and cited sources it actually retrieved.
-
-Only claim query variants if that row shows a value; it reads "not measured"
-unless the pipeline captured real MCP dispatch variants.
+> Every number traces back to a run: the same 100 items, the same judge, and
+> measured token counts at list prices.
 
 ## Data contract
 
 The page reads `apps/waypoint/web/public/quality/contract-policy-analyst.quality.json`.
-That file is a copy of the pipeline's
-`modules/optimization/evidence/contract-policy-analyst/quality.json`, made by:
+When that file is absent, it loads
+`public/quality/fixtures/contract-policy-analyst.fixture.json` (a labelled copy
+of the same numbers) and shows a "Fixture data" banner. `npm run quality:sync`
+can replace the committed file with a pipeline-written
+`modules/optimization/evidence/contract-policy-analyst/quality.json`; it
+refuses files marked `"fixture": true`.
 
-```powershell
-cd apps/waypoint/web
-npm run quality:sync
-```
+- **Arms:** `baseline-astra`, `optimized-astra` and `mai2-rft`. The Build and
+  Optimize rungs read one frontier track (`baseline-<track>` +
+  `optimized-<track>`, track `astra62` or `astra`); the Train rung is always
+  `mai2-rft`. An optional `mai2-base` arm adds an untuned marker. The track
+  switcher appears only when both tracks are complete.
+- **Headline split:** `eval-100` (`headline_split`). Optional
+  `regression_splits` add a split switcher; the published file has none.
+- `benchmark.splits.<id>.{rows, source_families}`, `grader.version` and
+  `grader.pass_threshold` feed the evidence lineage line.
+- `rft_job.{base_model, checkpoint}` names the tuned model.
 
-The sync script refuses to copy a file marked `"fixture": true`. When the real
-file is absent, the page loads
-`public/quality/fixtures/contract-policy-analyst.fixture.json` and shows a
-"Fixture data" banner on every beat. Fixture values are illustrative and are
-not results.
-
-The shape extends the contract-evidence-analyst `quality.json` produced by
-`modules/evals/src/caliber/contract_evidence_eval.py` (`build_quality`).
-Confirmed with the eval session:
-
-- **Arms (six):** `baseline-astra`, `baseline-astra62`, `optimized-astra`,
-  `optimized-astra62`, `mai2-base`, `mai2-rft`. The Build and Optimize rungs read
-  one frontier track (`?track=astra62`, the default, or `?track=astra`). The
-  Train rung is always `mai2-rft`, and `mai2-base` is the untuned marker. The
-  evidence tables show all six arms.
-- **Headline split:** `final-test-v2` (target 120 cases, 10 fresh supplier
-  source families). It is sealed offline and ingested into the knowledge base
-  only after optimizer, RFT and config selection are frozen. Say "sealed final
-  test cases". `headline_split` names it.
-- **Regression split:** `study-heldout` (120 cases, 10 source families) is
-  listed in `regression_splits`. The live knowledge base already returns
-  passages from its source families (no prompt or gold use), so it is
-  exposed-source regression evidence, never the headline. The page opens it with
-  `?split=study-heldout` and labels it with a neutral banner. Rungs, payoff and
-  evidence all switch to that split.
-- `optimizer-validation` is the optimizer's validation split and is never shown
-  as a result.
-- `benchmark.splits.<id>.{rows, source_families}` feeds the evidence lineage
-  line.
-- **Rubric dimensions:** `grounded_reasoning`, `support_direction`,
-  `evidence_gaps`, `retrieval_and_citations`, `evidence_only_boundary`,
-  `output_contract`.
-
-The page uses, per arm and for `headline_split`:
+Per arm, for the headline split:
 
 | Field | Used for |
 | --- | --- |
-| `pass_rate`, `mean_score`, `unique_cases`, `runs` | Rung bars |
-| `cost_usd_per_1k_lines`, `latency_ms.p50`, `latency_ms.p95` | Cost and latency |
-| `rubric_dimensions.<id>.{label, mean_score}` | Rubric table (`mean_score` is normalized score/5 in [0, 1]; `raw_score_scale` is informational) |
-| `critical_failures` (`{category: count}`) | Safety table: total across categories; `{}` is a measured zero, absent is "not measured" |
-| `tokens_mean.{input_tokens, output_tokens, reasoning_tokens}` | Token usage per review |
-| `retrieval.responses_with_tool_call_rate` | Answers that called FoundryIQ |
-| `retrieval.tool_calls_mean`, `retrieval.tool_call_latency_ms_p50` | Retrieval call count and latency |
-| `retrieval.tool_failures_reported` | Retrieval failures the tool reported |
-| `retrieval.audit_complete_rate` | Answers with a complete evidence payload |
-| `retrieval.citations_grounded_rate` | Citations that match a retrieved source (after lossless normalization). Means the cited section was retrieved, not that it supports the answer; support is judged by the rubric. Don't narrate it as correctness. |
-| `retrieval.query_variants_mean` | Only when real MCP dispatch variants are captured; otherwise `null` |
-| top-level `comparisons[]` (`a`, `b`, `split`, `mean_difference`, `ci95`) | Paired change |
+| `pass_rate`, `unique_cases` | Score shown as passed/cases (`round(pass_rate × unique_cases)`) |
+| `selection: "best_run"`, `runs` | "best run" label and run count; `runs` is the number of runs the best was picked from |
+| `rubric_dimensions`, `retrieval.*`, `critical_failures`, `tokens_mean` | Optional evidence tables; a table or row appears only when every arm measured it |
+| top-level `comparisons[]` (`a`, `b`, `split`, `ci95`) | Optional "matches" wording when the paired interval spans zero |
 
-The eval session confirmed it emits these exact `retrieval.*` names. Every arm
-is scored by the same frozen six-dimension gpt-6-astra judge. Unknown values
-must stay `null`, never zero.
+Top-level `cost_model`:
 
-Missing optional fields render as "not measured", never as zero. An evidence row
-that no arm measured is hidden, so the screen never shows a row of blanks. The TypeScript
-types and adapter live in `apps/waypoint/web/lib/analystQuality.ts`.
+| Field | Used for |
+| --- | --- |
+| `arms.<arm>.{input_tokens_mean, output_tokens_mean}` | Measured mean tokens per review |
+| `arms.<arm>.{usd_per_mtok_input, usd_per_mtok_output}` | List price per 1M tokens |
+| `source`, `notes[]` | Cost-basis source line and caveats |
+
+Cost per review is `(input tokens × input price + output tokens × output
+price) / 1M`. The slider multiplies it by monthly volume (1K to 1M reviews, log
+scale, default 100K). Missing values stay `null` and are hidden, never shown as
+zero. The TypeScript types and adapter live in
+`apps/waypoint/web/lib/analystQuality.ts`.

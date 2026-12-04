@@ -10,21 +10,28 @@ import type { MetaFunction } from "react-router";
 import { useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import {
+  DEFAULT_VOLUME,
   FIXTURE_URL,
   REAL_URL,
+  RFT_ARM,
   STEPS,
+  VOLUME_MAX,
+  VOLUME_MIN,
+  VOLUME_STEPS,
   applyStepAction,
   buildStory,
   comparisonFor,
   costRatio,
+  monthlyCost,
   parseQualityFile,
   parseStep,
   parseTrack,
   pointsDelta,
+  positionFor,
   revealed,
   rungById,
-  savingsPct,
   stepKeyAction,
+  volumeAt,
   withinNoise,
   type ArmView,
   type KeyTarget,
@@ -231,10 +238,10 @@ function Orient() {
 }
 
 const pct = (fmt: Formatters, value: number | null) => (value === null ? "—" : fmt.percent(value, 0));
-const usd = (fmt: Formatters, value: number | null) =>
-  value === null ? "—" : fmt.currency(value, "USD", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const seconds = (fmt: Formatters, ms: number | null) =>
-  ms === null ? "—" : `${fmt.number(ms / 1000, { maximumFractionDigits: 1 })} s`;
+/** Dollars with cents under $100, whole dollars above (e.g. $0.27, $28.42, $28,422). */
+const usd = (fmt: Formatters, value: number) =>
+  fmt.currency(value, "USD", value < 100 ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumFractionDigits: 0 });
+const per100 = (perReview: number) => perReview * 100;
 
 function Ladder({ story, step }: { story: StoryView; step: number }) {
   return (
@@ -263,17 +270,26 @@ function Rung({ story, rung, shown }: { story: StoryView; rung: RungView; shown:
       : rung.id === "optimized"
         ? t("rung.vsStarter", { points: Math.round(gain) })
         : t("rung.vsUntuned", { points: Math.round(gain), model: before?.model ?? "" });
+  const score =
+    rung.passed !== null && rung.cases !== null
+      ? t("rung.score", { passed: rung.passed, cases: rung.cases })
+      : pct(fmt, rung.passRate);
+  const scoreLabel = rung.bestRun
+    ? t("rung.bestRun", { cases: rung.cases ?? story.benchmarkRows ?? "" })
+    : t("rung.passRate");
 
   return (
     <article
-      className={`grid gap-4 rounded-xl border bg-white p-5 shadow-sm transition-opacity duration-500 md:grid-cols-[220px_1fr_340px] md:items-center ${
+      className={`grid gap-4 rounded-xl border bg-white p-5 shadow-sm transition-opacity duration-500 md:grid-cols-[240px_1fr_300px] md:items-center ${
         shown ? "border-slate-200" : "border-dashed border-slate-300"
       }`}
       aria-hidden={!shown}
     >
       <div>
         <h2 className="text-lg font-semibold text-slate-950">{t(`stage.${rung.stage}.title`)}</h2>
-        <p className="text-xs text-slate-500">{t(`stage.${rung.stage}.detail`, { model: rung.model })}</p>
+        <p className="text-xs text-slate-500">
+          {t(`stage.${rung.stage}.detail`, { model: rung.model, version: rung.agentVersion ?? "" })}
+        </p>
       </div>
       {shown ? (
         <>
@@ -286,10 +302,11 @@ function Rung({ story, rung, shown }: { story: StoryView; rung: RungView; shown:
               {gainLabel ? <span className="font-medium text-emerald-700">{gainLabel}</span> : null}
             </div>
           </div>
-          <dl className="grid grid-cols-3 gap-3 text-right">
-            <Stat value={pct(fmt, rung.passRate)} label={t("rung.passRate")} strong />
-            <Stat value={usd(fmt, rung.costPer1k)} label={t("rung.costPer1k")} />
-            <Stat value={seconds(fmt, rung.latencyP50)} label={t("rung.latency")} />
+          <dl className="flex justify-end gap-6 text-right">
+            <Stat value={score} label={scoreLabel} strong />
+            {rung.costPerReview !== null ? (
+              <Stat value={usd(fmt, per100(rung.costPerReview))} label={t("rung.costPer100")} />
+            ) : null}
           </dl>
         </>
       ) : (
@@ -329,25 +346,24 @@ function Stat({ value, label, strong = false }: { value: string; label: string; 
 function Payoff({ story }: { story: StoryView }) {
   const { t } = useTranslation("qualityStory");
   const fmt = useFormat();
-  const baseline = rungById(story, "baseline");
   const optimized = rungById(story, "optimized");
   const tuned = rungById(story, "rft");
   const ratio = costRatio(optimized, tuned);
-  const saved = savingsPct(baseline, tuned);
-  const noise = withinNoise(comparisonFor(story, "optimized", "mai2-rft"));
+  const noise = withinNoise(comparisonFor(story, "optimized", RFT_ARM));
   const delta = pointsDelta(optimized, tuned);
-  const maxCost = Math.max(...story.rungs.map((r) => r.costPer1k ?? 0), 0.0001);
-  const maxLatency = Math.max(...story.rungs.map((r) => r.latencyP50 ?? 0), 1);
 
   return (
     <section className="mt-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
       <h2 className="text-lg font-semibold">{t("payoff.title")}</h2>
-      <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-base font-medium text-emerald-800">
-        {ratio !== null && ratio > 1 ? (
-          <p>{t("payoff.cheaper", { ratio: fmt.number(ratio, { maximumFractionDigits: 0 }) })}</p>
-        ) : null}
-        {saved !== null && saved > 0 ? <p>{t("payoff.savings", { value: fmt.percent(saved, 0) })}</p> : null}
-      </div>
+      {ratio !== null && ratio > 1 && optimized.costPerReview !== null && tuned.costPerReview !== null ? (
+        <p className="mt-2 text-base font-medium text-emerald-800">
+          {t("payoff.cheaper", {
+            ratio: fmt.number(ratio, { maximumSignificantDigits: 1 }),
+            tuned: usd(fmt, per100(tuned.costPerReview)),
+            optimized: usd(fmt, per100(optimized.costPerReview)),
+          })}
+        </p>
+      ) : null}
       <p className="mt-1 text-sm text-slate-600">
         {noise === true
           ? t("payoff.matches")
@@ -355,50 +371,72 @@ function Payoff({ story }: { story: StoryView }) {
             ? t("payoff.delta", { points: fmt.number(delta, { maximumFractionDigits: 1, signDisplay: "always" }) })
             : null}
       </p>
-      <div className="mt-5 grid gap-6 md:grid-cols-2">
-        <BarGroup
-          title={t("payoff.cost")}
-          rows={story.rungs.map((r) => ({ rung: r, value: r.costPer1k, label: usd(fmt, r.costPer1k), max: maxCost }))}
+      {optimized.costPerReview !== null && tuned.costPerReview !== null ? (
+        <CostSlider
+          rows={[
+            { rung: optimized, perReview: optimized.costPerReview },
+            { rung: tuned, perReview: tuned.costPerReview },
+          ]}
         />
-        <BarGroup
-          title={t("payoff.latency")}
-          rows={story.rungs.map((r) => ({
-            rung: r,
-            value: r.latencyP50,
-            label: seconds(fmt, r.latencyP50),
-            max: maxLatency,
-          }))}
-        />
-      </div>
+      ) : null}
     </section>
   );
 }
 
-function BarGroup({
-  title,
-  rows,
-}: {
-  title: string;
-  rows: { rung: RungView; value: number | null; label: string; max: number }[];
-}) {
+function CostSlider({ rows }: { rows: { rung: RungView; perReview: number }[] }) {
   const { t } = useTranslation("qualityStory");
+  const fmt = useFormat();
+  const [position, setPosition] = useState(() => positionFor(DEFAULT_VOLUME));
+  const volume = volumeAt(position);
+  const volumeText = fmt.number(volume, { notation: "compact", maximumFractionDigits: 1 });
+  const max = Math.max(...rows.map((r) => monthlyCost(r.perReview, volume)));
+
   return (
-    <div>
-      <h3 className="text-sm font-semibold text-slate-700">{title}</h3>
-      <ul className="mt-3 space-y-3">
-        {rows.map(({ rung, value, label, max }) => (
-          <li key={rung.id} className="grid grid-cols-[96px_1fr_80px] items-center gap-3 text-sm">
-            <span className="text-slate-600">{t(`stage.${rung.stage}.title`)}</span>
-            <span className="h-3 overflow-hidden rounded-full bg-slate-100">
-              <span
-                className="block h-full rounded-full bg-blue-500"
-                style={{ width: `${Math.max(2, Math.round(((value ?? 0) / max) * 100))}%` }}
-              />
-            </span>
-            <span className="text-right font-mono tabular-nums text-slate-900">{label}</span>
-          </li>
-        ))}
+    <div className="mt-5 rounded-lg border border-slate-200 bg-slate-50 p-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 className="text-sm font-semibold text-slate-700">{t("payoff.slider.title")}</h3>
+        <p className="text-sm text-slate-700">{t("payoff.slider.volume", { volume: volumeText })}</p>
+      </div>
+      <label className="mt-3 block">
+        <span className="sr-only">{t("payoff.slider.label")}</span>
+        <input
+          type="range"
+          min={0}
+          max={VOLUME_STEPS}
+          step={1}
+          value={position}
+          onChange={(event) => setPosition(Number(event.target.value))}
+          aria-valuetext={t("payoff.slider.volume", { volume: volumeText })}
+          className="w-full accent-blue-600"
+        />
+      </label>
+      <div className="flex justify-between text-xs text-slate-500" aria-hidden="true">
+        <span>{fmt.number(VOLUME_MIN, { notation: "compact" })}</span>
+        <span>{fmt.number(VOLUME_MAX, { notation: "compact" })}</span>
+      </div>
+      <ul className="mt-4 space-y-3">
+        {rows.map(({ rung, perReview }) => {
+          const monthly = monthlyCost(perReview, volume);
+          return (
+            <li key={rung.id} className="grid grid-cols-[180px_1fr_110px] items-center gap-3 text-sm">
+              <span className="text-slate-700">
+                <span className="block font-medium">{t(`stage.${rung.stage}.title`)}</span>
+                <span className="block text-xs text-slate-500">{rung.model}</span>
+              </span>
+              <span className="h-3 overflow-hidden rounded-full bg-white">
+                <span
+                  className="block h-full rounded-full bg-blue-500 transition-[width] duration-300"
+                  style={{ width: `${Math.max(1, Math.round((monthly / max) * 100))}%` }}
+                />
+              </span>
+              <span className="text-right font-mono tabular-nums text-slate-900">
+                {t("payoff.slider.perMonth", { value: usd(fmt, monthly) })}
+              </span>
+            </li>
+          );
+        })}
       </ul>
+      <p className="mt-3 text-xs leading-5 text-slate-500">{t("payoff.slider.footnote")}</p>
     </div>
   );
 }
@@ -408,6 +446,13 @@ function Evidence({ story }: { story: StoryView }) {
   const fmt = useFormat();
   const arms: ArmView[] = story.arms;
   const generated = story.generatedAt ? fmt.dateTime(story.generatedAt, { dateStyle: "medium" }) : null;
+  const retrievalRows = RETRIEVAL_METRICS.filter((metric) =>
+    arms.every((arm) => typeof arm.retrieval?.[metric.id] === "number"),
+  );
+  const safetyRows = SAFETY_COST_METRICS.filter((metric) => arms.every((arm) => arm[metric] !== null));
+  const dimensions = story.dimensions.filter((dim) =>
+    arms.every((arm) => typeof arm.dimensions[dim.id]?.mean_score === "number"),
+  );
   const header = (
     <tr>
       <th className="px-4 py-2 font-semibold" />
@@ -419,6 +464,7 @@ function Evidence({ story }: { story: StoryView }) {
       ))}
     </tr>
   );
+  const cell = "px-4 py-2 text-right font-mono tabular-nums";
 
   return (
     <section className="mt-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -427,10 +473,9 @@ function Evidence({ story }: { story: StoryView }) {
         <p className="flex items-center gap-1 text-xs text-slate-500">
           <HiOutlineCircleStack className="h-4 w-4" aria-hidden="true" />
           {t("evidence.lineage", {
-            split: story.split,
-            cases: story.benchmarkRows ?? story.rungs[0].cases ?? "—",
-            grader: story.graderVersion ?? "—",
-            threshold: story.passThreshold ?? "—",
+            cases: story.benchmarkRows ?? story.rungs[0].cases ?? "",
+            grader: story.graderVersion ?? "",
+            threshold: story.passThreshold ?? "",
           })}
           {story.sourceFamilies !== null ? ` · ${t("evidence.families", { n: story.sourceFamilies })}` : null}
           {generated ? ` · ${t("evidence.generated", { date: generated })}` : null}
@@ -438,80 +483,166 @@ function Evidence({ story }: { story: StoryView }) {
       </div>
       <div className="mt-4 grid gap-6">
         <div className="overflow-x-auto">
-          <h3 className="text-sm font-semibold text-slate-700">{t("evidence.rubric")}</h3>
+          <h3 className="text-sm font-semibold text-slate-700">{t("evidence.scores")}</h3>
           <table className="mt-2 min-w-full text-left text-sm">
             <thead className="border-b border-slate-200 text-xs text-slate-600">{header}</thead>
             <tbody className="divide-y divide-slate-100">
-              {story.dimensions.map((dim) => (
-                <tr key={dim.id}>
-                  <td className="px-4 py-2 text-slate-700">{dim.label}</td>
-                  {arms.map((arm) => {
-                    const score = arm.dimensions[dim.id]?.mean_score;
-                    return (
-                      <td key={arm.arm} className="px-4 py-2 text-right font-mono tabular-nums">
-                        {typeof score !== "number" ? t("evidence.notMeasured") : fmt.number(score, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      </td>
-                    );
-                  })}
+              <tr>
+                <td className="px-4 py-2 text-slate-700">{t("evidence.metrics.version")}</td>
+                {arms.map((arm) => (
+                  <td key={arm.arm} className={cell}>
+                    {arm.agentVersion ? t("evidence.agentVersion", { version: arm.agentVersion }) : t("evidence.finetuned")}
+                  </td>
+                ))}
+              </tr>
+              <tr>
+                <td className="px-4 py-2 text-slate-700">{t("evidence.metrics.bestRun")}</td>
+                {arms.map((arm) => (
+                  <td key={arm.arm} className={`${cell} font-semibold`}>
+                    {arm.passed !== null && arm.cases !== null
+                      ? t("rung.score", { passed: arm.passed, cases: arm.cases })
+                      : pct(fmt, arm.passRate)}
+                  </td>
+                ))}
+              </tr>
+              {arms.every((arm) => arm.runs !== null) ? (
+                <tr>
+                  <td className="px-4 py-2 text-slate-700">{t("evidence.metrics.runs")}</td>
+                  {arms.map((arm) => (
+                    <td key={arm.arm} className={cell}>
+                      {fmt.number(arm.runs ?? 0)}
+                    </td>
+                  ))}
                 </tr>
-              ))}
+              ) : null}
             </tbody>
           </table>
         </div>
-        <div className="overflow-x-auto">
-          <h3 className="text-sm font-semibold text-slate-700">{t("evidence.retrieval")}</h3>
-          <table className="mt-2 min-w-full text-left text-sm">
-            <thead className="border-b border-slate-200 text-xs text-slate-600">{header}</thead>
-            <tbody className="divide-y divide-slate-100">
-              {RETRIEVAL_METRICS.filter((metric) => arms.some((arm) => typeof arm.retrieval?.[metric.id] === "number")).map((metric) => (
-                <tr key={metric.id}>
-                  <td className="px-4 py-2 text-slate-700">{t(`evidence.metrics.${metric.id}`)}</td>
-                  {arms.map((arm) => {
-                    const value = arm.retrieval?.[metric.id];
-                    return (
-                      <td key={arm.arm} className="px-4 py-2 text-right font-mono tabular-nums">
-                        {typeof value !== "number"
-                          ? t("evidence.notMeasured")
-                          : metric.kind === "ratio"
+        {story.costArms.length > 0 ? (
+          <div className="overflow-x-auto">
+            <h3 className="text-sm font-semibold text-slate-700">{t("evidence.cost.title")}</h3>
+            <table className="mt-2 min-w-full text-left text-sm">
+              <thead className="border-b border-slate-200 text-xs text-slate-600">
+                <tr>
+                  <th className="px-4 py-2 font-semibold" />
+                  {story.costArms.map((cost) => (
+                    <th key={cost.arm} className="px-4 py-2 text-right font-semibold">
+                      {cost.model}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                <tr>
+                  <td className="px-4 py-2 text-slate-700">{t("evidence.cost.tokens")}</td>
+                  {story.costArms.map((cost) => (
+                    <td key={cost.arm} className={cell}>
+                      {t("evidence.cost.tokensValue", {
+                        input: fmt.number(cost.input_tokens_mean),
+                        output: fmt.number(cost.output_tokens_mean),
+                      })}
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="px-4 py-2 text-slate-700">{t("evidence.cost.price")}</td>
+                  {story.costArms.map((cost) => (
+                    <td key={cost.arm} className={cell}>
+                      {t("evidence.cost.priceValue", {
+                        input: usd(fmt, cost.usd_per_mtok_input),
+                        output: usd(fmt, cost.usd_per_mtok_output),
+                      })}
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="px-4 py-2 text-slate-700">{t("evidence.cost.per100")}</td>
+                  {story.costArms.map((cost) => (
+                    <td key={cost.arm} className={`${cell} font-semibold`}>
+                      {usd(fmt, per100(cost.costPerReview))}
+                    </td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
+            {story.costSource ? (
+              <p className="mt-2 text-xs text-slate-500">{t("evidence.cost.source", { source: story.costSource })}</p>
+            ) : null}
+          </div>
+        ) : null}
+        {dimensions.length > 0 ? (
+          <div className="overflow-x-auto">
+            <h3 className="text-sm font-semibold text-slate-700">{t("evidence.rubric")}</h3>
+            <table className="mt-2 min-w-full text-left text-sm">
+              <thead className="border-b border-slate-200 text-xs text-slate-600">{header}</thead>
+              <tbody className="divide-y divide-slate-100">
+                {dimensions.map((dim) => (
+                  <tr key={dim.id}>
+                    <td className="px-4 py-2 text-slate-700">{dim.label}</td>
+                    {arms.map((arm) => (
+                      <td key={arm.arm} className={cell}>
+                        {fmt.number(arm.dimensions[dim.id]?.mean_score ?? 0, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : null}
+        {retrievalRows.length > 0 ? (
+          <div className="overflow-x-auto">
+            <h3 className="text-sm font-semibold text-slate-700">{t("evidence.retrieval")}</h3>
+            <table className="mt-2 min-w-full text-left text-sm">
+              <thead className="border-b border-slate-200 text-xs text-slate-600">{header}</thead>
+              <tbody className="divide-y divide-slate-100">
+                {retrievalRows.map((metric) => (
+                  <tr key={metric.id}>
+                    <td className="px-4 py-2 text-slate-700">{t(`evidence.metrics.${metric.id}`)}</td>
+                    {arms.map((arm) => {
+                      const value = arm.retrieval?.[metric.id] ?? 0;
+                      return (
+                        <td key={arm.arm} className={cell}>
+                          {metric.kind === "ratio"
                             ? fmt.percent(value, 0)
                             : metric.kind === "ms"
                               ? t("evidence.ms", { value: fmt.number(value, { maximumFractionDigits: 0 }) })
                               : fmt.number(value, { maximumFractionDigits: 1 })}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : null}
+        {safetyRows.length > 0 ? (
+          <div className="overflow-x-auto">
+            <h3 className="text-sm font-semibold text-slate-700">{t("evidence.safetyCost")}</h3>
+            <table className="mt-2 min-w-full text-left text-sm">
+              <thead className="border-b border-slate-200 text-xs text-slate-600">{header}</thead>
+              <tbody className="divide-y divide-slate-100">
+                {safetyRows.map((metric) => (
+                  <tr key={metric}>
+                    <td className="px-4 py-2 text-slate-700">{t(`evidence.metrics.${metric}`)}</td>
+                    {arms.map((arm) => (
+                      <td key={arm.arm} className={cell}>
+                        {fmt.number(arm[metric] ?? 0, { maximumFractionDigits: 0 })}
                       </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <div className="overflow-x-auto">
-          <h3 className="text-sm font-semibold text-slate-700">{t("evidence.safetyCost")}</h3>
-          <table className="mt-2 min-w-full text-left text-sm">
-            <thead className="border-b border-slate-200 text-xs text-slate-600">{header}</thead>
-            <tbody className="divide-y divide-slate-100">
-              {SAFETY_COST_METRICS.filter((metric) => arms.some((arm) => arm[metric] !== null)).map((metric) => (
-                <tr key={metric}>
-                  <td className="px-4 py-2 text-slate-700">{t(`evidence.metrics.${metric}`)}</td>
-                  {arms.map((arm) => {
-                    const value = arm[metric];
-                    return (
-                      <td key={arm.arm} className="px-4 py-2 text-right font-mono tabular-nums">
-                        {value === null ? t("evidence.notMeasured") : fmt.number(value, { maximumFractionDigits: 0 })}
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : null}
       </div>
-      {story.caveats.length > 0 ? (
+      {story.caveats.length + story.costNotes.length > 0 ? (
         <div className="mt-5 rounded-lg bg-slate-50 p-4">
           <h3 className="text-sm font-semibold text-slate-700">{t("evidence.caveats")}</h3>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-5 text-slate-600">
-            {story.caveats.map((caveat) => (
+            {[...story.caveats, ...story.costNotes].map((caveat) => (
               <li key={caveat}>{caveat}</li>
             ))}
           </ul>
