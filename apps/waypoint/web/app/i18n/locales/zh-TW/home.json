@@ -1,0 +1,42 @@
+{
+  "hero": {
+    "heading": "Caldova 協助查核供應商發票、守住涉及智慧財產（IP）的製造承諾，並控管供應商造成的品質偏差何時、如何呈報。",
+    "body": "先在 Teams 或 Copilot 提問，再回到這裡檢視發票證據、供應商行為、批次紀錄、品質日誌與 agent 決策，讓財務、採購、法務或品質團隊在行動前掌握全貌。",
+    "reviewInvoices": "檢視發票",
+    "viewAgentRuns": "檢視 Agent 執行紀錄"
+  },
+  "areasLabel": "Caldova 功能區",
+  "destinations": {
+    "invoices": {
+      "title": "發票",
+      "description": "對照採購單、MSA、批次紀錄、品質日誌及涉及 IP 的製程條款，審查發票的稽核發現，並對尚未審查的發票執行稽核。"
+    },
+    "activity": {
+      "title": "活動",
+      "description": "在稽核執行期間即時追蹤進度，並查看接下來排入佇列的項目。"
+    },
+    "agent": {
+      "title": "Agent 執行紀錄",
+      "description": "依發票分組列出 Foundry Assurance Orchestrator 的每次執行，以及每項決策背後各專家 agent 提供的證據。"
+    },
+    "quality": {
+      "title": "品質",
+      "description": "衡量並改善稽核 agent；每次發布前都須經過核准。"
+    }
+  },
+  "principles": {
+    "heading": "資料量再大，結果依然可信",
+    "showWork": {
+      "title": "過程透明可查",
+      "detail": "列出資料來源、中間步驟，以及為何建議採取此行動。"
+    },
+    "keepControl": {
+      "title": "讓控管清楚可見",
+      "detail": "在 agent 發布或修改資料之前，明確劃出需經核准的界線。"
+    },
+    "reduceLoad": {
+      "title": "減輕審查負擔",
+      "detail": "優先處理影響重大的例外，同時保留逐層深入查看（drill-down）的入口。"
+    }
+  }
+}

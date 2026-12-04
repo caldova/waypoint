@@ -105,35 +105,48 @@ npm run build
 
 ## Localization
 
-The web UI ships in English (`en`) and Latin American Spanish (`es`), using
+The web UI ships in English (`en`), Latin American Spanish (`es`), and
+Traditional Chinese for Taiwan (`zh-TW`), using
 [i18next](https://www.i18next.com/) and `react-i18next`. Only the UI is
-translated. Agent findings, corpus data, and API messages stay in English.
+translated. Agent findings, corpus data, and API messages stay in English,
+except that run titles and summary lines are rebuilt from run data
+(`web/app/i18n/runText.ts`) and known category, scenario, action, evidence-type
+and classification ids get translated labels.
 
 - **Strings** live in `web/app/i18n/locales/<locale>/<namespace>.json`, with one
   namespace per page plus `common` for the shell and shared labels. English is
   the source of truth: `t()` keys are type-checked against the English files,
   so a missing key fails `npm run typecheck`.
 - **URLs:** English pages are unprefixed (`/invoices`) and other languages
-  live under their code (`/es/invoices`). Links stay in the current language;
-  use `localize()` from `useLocale()` for in-app paths. `/en/...` redirects to
-  the unprefixed URL.
-- **Language choice:** an unprefixed URL redirects to `/es/...` when the
-  visitor prefers Spanish: the `waypoint_lang` cookie (set by the language
-  picker in the user menu or on the sign-in page) first, then the browser's
-  `Accept-Language`. `/auth/msal/callback` is never prefixed.
+  live under their code (`/es/invoices`, `/zh-TW/invoices`). Codes match
+  case-insensitively, and `/zh-tw/...` redirects to `/zh-TW/...`. Links stay in
+  the current language; use `localize()` from `useLocale()` for in-app paths.
+  `/en/...` redirects to the unprefixed URL.
+- **Language choice:** an unprefixed URL redirects to `/es/...` or `/zh-TW/...`
+  when the visitor prefers that language: the `waypoint_lang` cookie (set by the
+  language picker in the user menu or on the sign-in page) first, then the
+  browser's `Accept-Language`. Traditional Chinese tags (`zh-TW`, `zh-HK`,
+  `zh-Hant`) pick `zh-TW`; Simplified Chinese (`zh-CN`, `zh-Hans`) stays
+  English. `/auth/msal/callback` is never prefixed.
 - **Formatting:** use `useFormat()` from `web/app/i18n/format.ts` for currency,
   numbers, percentages, and dates. Don't call `toLocaleString()` or hardcode `$`.
-  Decision, run-status, and action labels come from `useLabels()` in
+  `zh-TW` always shows `2026/11/05 06:50` (24-hour, no seconds) and drops the
+  cents from whole amounts (`US$111,000`); pass `unitPrice: true` to keep them.
+  Decision, run-status, action, and category labels come from `useLabels()` in
   `web/app/i18n/labels.ts`.
+- **Chinese layout:** `ch`-based widths wrap Chinese at half the intended
+  measure; add `cjk:max-w-[40em]` next to them.
 - **Keep in English:** product, plane, and agent names (Caldova, Waypoint,
   Foundry, FoundryIQ, WorkIQ, WebIQ, FabricIQ, Microsoft 365, Teams, Copilot,
-  OneLake, Assurance Orchestrator, and so on) and acronyms such as MSA and RFT.
+  OneLake, Assurance Orchestrator, Contract Policy Expert, and so on) and
+  acronyms such as MSA and RFT. In `zh-TW`, "agent", Token, Prompt, Schema,
+  and pipeline also stay in English, per the Taiwan reviewer's glossary.
 
 To add a string, add the key to the English file and to every other locale,
 then use `t("key")` from `useTranslation("<namespace>")`. Use `{{name}}`
 interpolation instead of concatenating strings. Plurals use `_one` and
-`_other`, and Spanish also needs `_many`. `npm run i18n:check` (also run in CI)
-fails when locales drift apart.
+`_other`; Spanish also needs `_many`, and Chinese uses only `_other`.
+`npm run i18n:check` (also run in CI) fails when locales drift apart.
 
 To add a language, add a locale folder with every namespace and add the code to
 `SUPPORTED_LOCALES`, `LOCALE_NAMES`, and `INTL_LOCALES`. Then register its

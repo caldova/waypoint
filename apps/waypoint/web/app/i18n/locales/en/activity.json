@@ -1,9 +1,10 @@
 {
   "header": {
     "title": "Active & pending runs",
-    "description": "Live runs opened by the assurance pipeline, refreshed automatically. Open a run to inspect the full expert fan-out in Agent Details.",
+    "description": "Live runs opened by the assurance pipeline, refreshed automatically. Open a run to inspect the full expert fan-out in Agent runs.",
     "updatedAgo": "Updated {{duration}} ago",
-    "refresh": "Refresh"
+    "refresh": "Refresh",
+    "updatedJustNow": "Updated just now"
   },
   "focus": {
     "reused": "Reused the active assurance run for invoice {{invoice}}; no duplicate Foundry run was started.",
@@ -20,9 +21,9 @@
     "loading": "Loading…",
     "noActive": "No runs are executing right now.",
     "startFromQueue": "Runs start from the <invoiceLink>invoice queue</invoiceLink>.",
-    "reviewCompleted_one": "<button>Review the {{count}} recently completed run</button>.",
-    "reviewCompleted_other": "<button>Review the {{count}} recently completed runs</button>.",
-    "noPending": "Nothing queued."
+    "noPending": "Nothing queued.",
+    "startOrReview_one": "Runs start from the <invoiceLink>invoice queue</invoiceLink>, or <button>review the {{count}} recently completed run</button>.",
+    "startOrReview_other": "Runs start from the <invoiceLink>invoice queue</invoiceLink>, or <button>review the {{count}} recently completed runs</button>."
   },
   "run": {
     "invoice": "Invoice {{invoice}}",

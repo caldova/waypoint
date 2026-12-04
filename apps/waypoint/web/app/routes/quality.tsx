@@ -157,6 +157,49 @@ const OPERATION_STAGES = [
   detailKey: string;
 }>;
 
+/**
+ * UI copy for manifest text, keyed by operation id or the manifest's English
+ * text. Anything not listed (a newer manifest) shows as written.
+ */
+const OPERATION_PURPOSE_KEYS = {
+  "invoice-run": "operations.purpose.invoice-run",
+  "trace-export": "operations.purpose.trace-export",
+  "eval-run": "operations.purpose.eval-run",
+  "quality-status": "operations.purpose.quality-status",
+  "optimizer-start": "operations.purpose.optimizer-start",
+  "rft-prepare": "operations.purpose.rft-prepare",
+  "rft-submit": "operations.purpose.rft-submit",
+} as const;
+
+const PREREQUISITE_KEYS = {
+  "Deployed assurance-orchestrator": "operations.prerequisite.deployedOrchestrator",
+  "Foundry project endpoint": "operations.prerequisite.foundryEndpoint",
+  "Azure OIDC repository variables": "operations.prerequisite.azureOidc",
+  "Trace ID": "operations.prerequisite.traceId",
+  "Log Analytics workspace customer ID": "operations.prerequisite.logAnalyticsWorkspace",
+  "Reviewed eval config": "operations.prerequisite.reviewedEvalConfig",
+  "Existing evaluator model deployment": "operations.prerequisite.evaluatorDeployment",
+  "Committed Caliber datasets and grader": "operations.prerequisite.caliberDatasets",
+  "Optimizer-ready hosted agent": "operations.prerequisite.optimizerReadyAgent",
+  "Existing eval and optimization model deployments": "operations.prerequisite.evalAndOptimizationDeployments",
+  "Reviewed train and validation datasets": "operations.prerequisite.reviewedDatasets",
+  "Reviewed Python grader": "operations.prerequisite.reviewedGrader",
+  "Accepted optimizer lineage": "operations.prerequisite.acceptedLineage",
+  "quality-rft-submit environment approval": "operations.prerequisite.environmentApproval",
+  "Explicit live-spend confirmation": "operations.prerequisite.spendConfirmation",
+  "First-class committed submission command": "operations.prerequisite.submissionCommand",
+} as const;
+
+const CHECK_KEYS = {
+  "Operations workflow contract": "workflowContract",
+  "Optimizer and RFT lineage": "lineage",
+  "Live Foundry job status": "liveStatus",
+} as const;
+
+function lookup<T extends Record<string, string>>(table: T, key: string): T[keyof T] | null {
+  return Object.prototype.hasOwnProperty.call(table, key) ? table[key as keyof T] : null;
+}
+
 /** UI copy for each evidence state (the manifest's own labels stay as evidence data). */
 const EVIDENCE_STATE_KEYS = {
   current: {
@@ -195,8 +238,9 @@ function formatPercent(value: number, fmt: Formatters): string {
   return fmt.percent(value, 1);
 }
 
+// Three decimals, matching the optimizer scores shown elsewhere on the page.
 function formatScore(value: number, fmt: Formatters): string {
-  return fmt.number(value, { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+  return fmt.number(value, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 }
 
 function formatDate(value: string, fmt: Formatters, t: TFunction<["quality", "common"]>): string {
@@ -319,7 +363,7 @@ function Hero({
           <h1 className="mt-4 text-2xl font-semibold tracking-tight text-slate-950">
             {t("hero.title")}
           </h1>
-          <p className="mt-2 max-w-[65ch] text-sm leading-6 text-slate-600">
+          <p className="mt-2 max-w-[65ch] text-sm leading-6 text-slate-600 cjk:max-w-[40em]">
             {t("hero.description")}
           </p>
         </div>
@@ -594,6 +638,7 @@ function OperationRow({
     },
   }[operation.execution];
   const ExecutionIcon = execution.icon;
+  const purposeKey = lookup(OPERATION_PURPOSE_KEYS, operation.id);
 
   return (
     <li className="grid gap-x-6 py-3 md:grid-cols-[minmax(0,1fr)_auto]">
@@ -602,7 +647,9 @@ function OperationRow({
           <h4 className="text-sm font-semibold text-slate-950">{operation.label}</h4>
           <AvailabilityBadge availability={operation.availability} />
         </div>
-        <p className="mt-1 max-w-[70ch] text-sm leading-6 text-slate-600">{operation.purpose}</p>
+        <p className="mt-1 max-w-[70ch] text-sm leading-6 text-slate-600 cjk:max-w-[40em]">
+          {purposeKey ? t(purposeKey) : operation.purpose}
+        </p>
         <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 type-meta">
           <span className="inline-flex items-center gap-1.5 font-medium text-slate-600">
             <ExecutionIcon className="h-4 w-4 text-blue-600" aria-hidden="true" />
@@ -615,12 +662,15 @@ function OperationRow({
             {t("operations.viewPrerequisites")}
           </summary>
           <ul className="space-y-2 pb-2 leading-5">
-            {operation.prerequisites.map((prerequisite) => (
-              <li key={prerequisite} className="flex gap-2">
-                <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-slate-400" />
-                {prerequisite}
-              </li>
-            ))}
+            {operation.prerequisites.map((prerequisite) => {
+              const key = lookup(PREREQUISITE_KEYS, prerequisite);
+              return (
+                <li key={prerequisite} className="flex gap-2">
+                  <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-slate-400" />
+                  {key ? t(key) : prerequisite}
+                </li>
+              );
+            })}
           </ul>
         </details>
       </div>
@@ -655,15 +705,22 @@ function EvidencePanel({ manifest }: { manifest: QualityManifest }) {
         flush
       />
       <div className="mt-5 space-y-4">
-        {manifest.checks.map((check) => (
-          <div key={check.name} className="border-b border-slate-100 pb-4 last:border-0 last:pb-0">
-            <div className="flex items-center justify-between gap-3">
-              <h3 className="text-sm font-semibold text-slate-900">{check.name}</h3>
-              <StateBadge state={check.state} compact />
+        {manifest.checks.map((check) => {
+          const key = lookup(CHECK_KEYS, check.name);
+          return (
+            <div key={check.name} className="border-b border-slate-100 pb-4 last:border-0 last:pb-0">
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="text-sm font-semibold text-slate-900">
+                  {key ? t(`evidence.checks.${key}.name`) : check.name}
+                </h3>
+                <StateBadge state={check.state} compact />
+              </div>
+              <p className="mt-2 text-xs leading-5 text-slate-600">
+                {key ? t(`evidence.checks.${key}.detail`) : check.detail}
+              </p>
             </div>
-            <p className="mt-2 text-xs leading-5 text-slate-600">{check.detail}</p>
-          </div>
-        ))}
+          );
+        })}
       </div>
       <div className="mt-5 border-t border-slate-100 pt-4">
         <h3 className="type-label">{t("evidence.source")}</h3>

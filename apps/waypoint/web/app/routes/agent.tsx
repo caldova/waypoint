@@ -31,6 +31,7 @@ import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 import { useFormat, type Formatters } from "../i18n/format";
 import { normalizeDecision, useLabels, type Labels } from "../i18n/labels";
 import { pageMeta } from "../i18n/meta";
+import { useRunText } from "../i18n/runText";
 
 export const meta: MetaFunction = ({ location }) => pageMeta(location, "agent");
 
@@ -178,7 +179,7 @@ const IQ_META: Record<IqKey, IqMeta> = {
     key: "foundryiq",
     label: "FoundryIQ",
     agent: "Contract Policy Expert",
-    tool: "Azure AI Foundry",
+    tool: "Microsoft Foundry",
     icon: HiLightningBolt,
     img: "/iq/foundry-iq.png",
     ring: "ring-blue-200",
@@ -332,6 +333,16 @@ function isEvidenceLane(lane: FanoutLane): boolean {
 
 function evidenceFanout(metadata: RunMetadata): FanoutLane[] {
   return Array.isArray(metadata.fanout) ? metadata.fanout.filter(isEvidenceLane) : [];
+}
+
+/**
+ * Experts the run consulted, whether or not they cited evidence; the same count
+ * Activity shows as expert progress.
+ */
+function consultedExpertCount(metadata: RunMetadata): number {
+  return Array.isArray(metadata.fanout)
+    ? metadata.fanout.filter((lane) => !isAnalystLane(lane) && !isPipelineControlLane(lane)).length
+    : 0;
 }
 
 function laneClaimCount(lane: FanoutLane): number {
@@ -782,7 +793,7 @@ export default function Agent() {
                   <h1 id="agent-heading" className="text-2xl font-semibold tracking-tight">
                     {t("page.heading")}
                   </h1>
-                  <p className="mt-1 max-w-[65ch] text-sm leading-6 text-slate-600">
+                  <p className="mt-1 max-w-[65ch] text-sm leading-6 text-slate-600 cjk:max-w-[40em]">
                     {t("page.intro")}
                   </p>
                 </div>
@@ -1458,6 +1469,7 @@ function RunRow({
   const { t } = useTranslation("agent");
   const fmt = useFormat();
   const labels = useLabels();
+  const runText = useRunText();
   const meta = run.metadata ?? {};
   const fanout = evidenceFanout(meta);
   const sources = sourceMetasFor(fanout);
@@ -1488,7 +1500,7 @@ function RunRow({
             <span className="max-w-full truncate type-meta">{formatTimestamp(fmt, run.created_at)}</span>
           </div>
           <p className="mt-0.5 line-clamp-1 text-sm text-slate-600">
-            {run.summary || t("run.noSummary")}
+            {runText.summary(run.summary, meta, consultedExpertCount(meta)) || t("run.noSummary")}
           </p>
           {sources.length > 0 ? (
             <div className="mt-1 flex items-center gap-1">
@@ -1512,8 +1524,11 @@ function RunLightbox({ run, onClose }: { run: AgentRun; onClose: () => void }) {
   const { t } = useTranslation("agent");
   const fmt = useFormat();
   const labels = useLabels();
+  const runText = useRunText();
   const meta = run.metadata ?? {};
   const fanout = evidenceFanout(meta);
+  const consulted = consultedExpertCount(meta);
+  const summary = runText.summary(run.summary, meta, consulted);
   const analystLanes = useMemo(
     () => (Array.isArray(meta.fanout) ? meta.fanout.filter(isAnalystLane) : []),
     [meta.fanout],
@@ -1597,7 +1612,7 @@ function RunLightbox({ run, onClose }: { run: AgentRun; onClose: () => void }) {
               value={typeof meta.confidence === "number" ? fmt.percent(meta.confidence, 0) : "—"}
               size="lg"
             />
-            <Stat label={t("lightbox.experts")} value={String(fanout.length)} size="lg" />
+            <Stat label={t("lightbox.experts")} value={String(consulted)} size="lg" />
             <Stat
               label={t("lightbox.findings")}
               size="lg"
@@ -1605,10 +1620,8 @@ function RunLightbox({ run, onClose }: { run: AgentRun; onClose: () => void }) {
             />
           </dl>
 
-          {run.summary ? (
-            <p className="max-w-[75ch] text-sm leading-6 text-slate-700">
-              {run.summary}
-            </p>
+          {summary ? (
+            <p className="max-w-[75ch] text-sm leading-6 text-slate-700">{summary}</p>
           ) : null}
 
           <EvidenceMap
@@ -3252,7 +3265,7 @@ function MapTile({
 
       {level !== "compact" ? (
         <span
-          className={`line-clamp-2 max-w-[120px] text-[12px] font-semibold leading-tight ${
+          className={`line-clamp-2 max-w-[120px] text-[12px] font-semibold leading-tight cjk:break-keep ${
             node.active ? "text-slate-800" : "text-slate-500"
           }`}
         >
@@ -3297,7 +3310,7 @@ function MapTile({
 
 function ExpertLane({ lane }: { lane: FanoutLane }) {
   const { t } = useTranslation("agent");
-  const fmt = useFormat();
+  const labels = useLabels();
   const evidence = citedEvidence(lane);
   const meta = metaForLane(lane);
   return (
@@ -3323,10 +3336,14 @@ function ExpertLane({ lane }: { lane: FanoutLane }) {
                     {cleanSourceRef(item.source_ref)}
                   </code>
                 ) : null}
-                {item.supports ? <span>· {t("lane.supports", { value: item.supports })}</span> : null}
-                {item.classification ? <span>· {item.classification}</span> : null}
+                {item.supports ? (
+                  <span>
+                    · {t("lane.supports", { value: labels.decision(item.supports).toLowerCase() })}
+                  </span>
+                ) : null}
+                {item.classification ? <span>· {labels.classification(item.classification)}</span> : null}
                 {typeof item.confidence === "number" ? (
-                  <span>· {fmt.percent(item.confidence, 0)}</span>
+                  <span>· {labels.score(item.confidence, true)}</span>
                 ) : null}
               </span>
             </li>
