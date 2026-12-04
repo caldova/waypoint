@@ -16,7 +16,7 @@ export const NAMESPACES = [
   "home",
   "auth",
   "activity",
-  "quality",
+  "qualityStory",
   "agent",
   "invoices",
 ] as const;

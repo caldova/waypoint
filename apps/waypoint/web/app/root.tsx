@@ -75,7 +75,7 @@ function Document({ children }: { children: React.ReactNode }) {
  * Root application component.
  */
 export default function App() {
-  const { otelConfig, msalConfig, env, qualityOperations, buildVersion } =
+  const { otelConfig, msalConfig, env, buildVersion } =
     useLoaderData<typeof loader>();
 
   // Initialize telemetry on mount
@@ -108,7 +108,7 @@ export default function App() {
 
   return (
     <AuthProvider localMode={env.localMode} msalConfig={msalConfig}>
-      <Outlet context={{ env, qualityOperations, buildVersion }} />
+      <Outlet context={{ env, buildVersion }} />
     </AuthProvider>
   );
 }

@@ -48,10 +48,6 @@
     "families": "{{n}} source families",
     "safetyCost": "Safety and token usage"
   },
-  "link": {
-    "title": "Contract Policy Analyst story",
-    "detail": "Baseline 69 → Agent Optimizer 98 → RFT on MAI Code 2 Flash 96, about 100× more cost-efficient."
-  },
   "track": {
     "label": "Frontier model for the Build and Optimize rungs"
   },

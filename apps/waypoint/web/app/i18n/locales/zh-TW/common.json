@@ -11,10 +11,7 @@
     "invoices": "發票",
     "activity": "活動",
     "agent": "Agent 執行紀錄",
-    "quality": "品質",
-    "qualityOverview": "總覽",
-    "qualityStory": "Contract Policy Analyst 故事",
-    "qualityMenu": "品質頁面"
+    "quality": "品質"
   },
   "userMenu": {
     "devMode": "開發模式",
@@ -47,10 +44,6 @@
       "description": "Caldova 發票決策與 agent 判斷依據"
     },
     "quality": {
-      "title": "品質與最佳化 - Caldova",
-      "description": "Caldova agent 的品質譜系（lineage）、就緒狀態，以及受控的 GitHub 作業"
-    },
-    "qualityStory": {
       "title": "Contract Policy Analyst 故事 - Caldova",
       "description": "基準 Prompt、Agent Optimizer 與以 RFT 微調的 MAI Code 2 Flash：Contract Policy Analyst 的品質與成本效率"
     }
