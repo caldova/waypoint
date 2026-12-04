@@ -425,7 +425,7 @@ function renderHtml(instanceId) {
     }
     .layout {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 16px;
       align-items: start;
     }
@@ -747,6 +747,14 @@ function renderHtml(instanceId) {
       }
       td:first-child {
         width: 100%;
+      }
+    }
+    @media (max-width: 420px) {
+      .rate-grid {
+        grid-template-columns: 1fr;
+      }
+      .lineage code {
+        overflow-wrap: anywhere;
       }
     }
     @media (max-width: 360px) {
