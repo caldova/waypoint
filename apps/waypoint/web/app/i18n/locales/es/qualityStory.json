@@ -1,0 +1,146 @@
+{
+  "title": "Contract Policy Analyst: calidad y eficiencia",
+  "subtitle": "Mejor ejecución de la misma evaluación de {{cases}} elementos, mismo juez de rúbrica · Etapa Entrenar: se le proporciona al modelo la evidencia de la política",
+  "fixtureBanner": "Datos de ejemplo: una copia para el diseño, no el archivo publicado. Ejecute npm run quality:sync para publicar quality.json.",
+  "loading": "Cargando evidencia de calidad",
+  "error": {
+    "title": "Evidencia de calidad no disponible",
+    "hint": "Verifique que el quality.json del pipeline se copió a public/quality."
+  },
+  "evidence": {
+    "title": "Cómo lo sabemos",
+    "scores": "Puntuaciones",
+    "rubric": "Puntuación de la rúbrica por dimensión",
+    "retrieval": "Evidencia de recuperación",
+    "agentVersion": "v{{version}}",
+    "finetuned": "ajustado (RFT)",
+    "cost": {
+      "title": "Eficiencia de costo",
+      "tokens": "Tokens medios por revisión (entrada / salida)",
+      "tokensValue": "{{input}} / {{output}}",
+      "price": "Precio de lista por 1M de tokens (entrada / salida)",
+      "priceValue": "{{input}} / {{output}}",
+      "source": "Conteo de tokens: {{source}}",
+      "per1k": "Costo del modelo por 1000 revisiones",
+      "tokensValueScaled": "~{{input}} / {{output}} (escalados)",
+      "scaledNote": "Los tokens de la línea base se escalan a partir de los tokens emparejados del agente optimizado con la proporción línea base ÷ optimizado del mismo arnés: {{source}}"
+    },
+    "lineage": "Evaluación de {{cases}} casos · evaluador {{grader}} · umbral {{threshold}}",
+    "metrics": {
+      "responses_with_tool_call_rate": "Respuestas que llamaron a FoundryIQ",
+      "tool_calls_mean": "Llamadas de recuperación por respuesta",
+      "tool_call_latency_ms_p50": "Latencia de la llamada de recuperación (p50)",
+      "tool_failures_reported": "Fallos de recuperación notificados",
+      "audit_complete_rate": "Respuestas con evidencia completa",
+      "citations_grounded_rate": "Citas que coinciden con una fuente recuperada",
+      "query_variants_mean": "Variantes de consulta por llamada",
+      "criticalFailures": "Fallos críticos",
+      "inputTokens": "Tokens de entrada por revisión (media)",
+      "outputTokens": "Tokens de salida por revisión (media)",
+      "reasoningTokens": "Tokens de razonamiento por revisión (media)",
+      "version": "Versión del agente",
+      "bestRun": "Mejor ejecución (casos aprobados)",
+      "runs": "Ejecuciones"
+    },
+    "generated": "Generado {{date}}",
+    "caveats": "Advertencias",
+    "ms": "{{value}} ms",
+    "families": "{{n}} familias de fuentes",
+    "safetyCost": "Seguridad y uso de tokens"
+  },
+  "link": {
+    "title": "Historia de Contract Policy Analyst",
+    "detail": "Base 69 → Agent Optimizer 98 → RFT en MAI Code 2 Flash 96, cerca de 100× más eficiente en costo."
+  },
+  "track": {
+    "label": "Modelo frontera para los peldaños Construir y Optimizar"
+  },
+  "split": {
+    "label": "Conjunto de evaluación",
+    "headline": "Principal · {{split}}",
+    "regression": "Regresión · {{split}}",
+    "regressionBanner": "Evidencia de regresión con fuentes expuestas: {{split}} usa familias de fuentes que la base de conocimiento ya devuelve, así que sirve para detectar regresiones y no es el resultado principal. El resultado principal es {{headline}}."
+  },
+  "rung": {
+    "score": "{{passed}}/{{cases}}"
+  },
+  "stage": {
+    "aria": "Contract Policy Analyst: avance de calidad y eficiencia",
+    "bestValue": "Mejor valor",
+    "build": {
+      "title": "Construir",
+      "detail": "{{model}} · línea base"
+    },
+    "optimize": {
+      "title": "Optimizar",
+      "detail": "{{model}} · Agent Optimizer"
+    },
+    "train": {
+      "title": "Entrenar",
+      "detail": "{{model}} · RFT"
+    }
+  },
+  "climb": {
+    "aria": "Elementos aprobados: {{list}}",
+    "passed": "de {{cases}} aprobados",
+    "bestRun": "mejor ejecución",
+    "driver": {
+      "build": "Prompt v{{version}}",
+      "optimize": "Prompt v{{version}}",
+      "train": "Ajustado, con evidencia"
+    },
+    "per1k": "{{cost}} por 1000 revisiones",
+    "tokens": "{{input}} de entrada · {{output}} de salida por revisión",
+    "tokensScaled": "~{{input}} de entrada · {{output}} de salida por revisión"
+  },
+  "cost": {
+    "heading": "Eficiencia · costo mensual del modelo con {{volume}} revisiones",
+    "baseline": "Línea base",
+    "frontier": "Modelo de frontera",
+    "lower": "{{ratio}}× más eficiente",
+    "celebrate": "{{amount}} al mes. Celebrar"
+  },
+  "payoff": {
+    "savingsValue": "~{{pct}} %",
+    "savings": "más eficiente que el agente optimizado",
+    "points": "puntos frente a la línea base",
+    "how": "Cómo se calcula",
+    "line": "{{from}} → {{to}} por 1000 revisiones · {{build}} → {{optimize}} → {{train}} de {{cases}} aprobados",
+    "lineWithBase": "{{from}} → {{to}} por 1000 revisiones · {{baseRatio}}× más eficiente que la línea base ({{base}}) · {{build}} → {{optimize}} → {{train}} de {{cases}} aprobados"
+  },
+  "whatIf": {
+    "label": "Y si",
+    "volume": "{{volume}} revisiones al mes",
+    "savedAmount": "~{{amount}} al año",
+    "savedSuffix": "menos que el agente optimizado"
+  },
+  "disclaimer": "Costo de inferencia ilustrativo; excluye el hospedaje del modelo ajustado. Los costos reales varían según el uso.",
+  "detail": {
+    "close": "Cerrar",
+    "build": "{{model}} con el prompt v{{version}}. Mejor de {{runs}} ejecuciones en la evaluación de {{cases}} elementos: {{passed}} aprobados.",
+    "optimize": "Foundry Agent Optimizer reescribió el prompt como v{{version}}. Mismo modelo, base de conocimiento y evaluación: {{passed}} de {{cases}} aprobados.",
+    "train": "{{base}} ajustado con RFT ({{checkpoint}}). La aplicación busca la evidencia de la política y se la pasa, algo que necesita un modelo pequeño, además de un pequeño ajuste del formato de salida. Mejor de {{runs}} ejecuciones: {{passed}} de {{cases}} aprobados.",
+    "payoff": {
+      "method": "Costo por 1000 revisiones = tokens medios por revisión × precio de lista por 1 M de tokens × 1000.",
+      "costLine": "{{model}}: {{input}} tokens de entrada / {{output}} de salida a {{inPrice}} / {{outPrice}} por 1 M → {{per1k}} por 1000 revisiones.",
+      "savings": "Eficiencia: 1 − {{to}} ÷ {{from}} ≈ {{pct}} % menos costo del modelo ({{ratio}}× más eficiente).",
+      "points": "Puntos: {{train}} − {{build}} = +{{points}} frente a la línea base; {{below}} puntos por debajo de los {{optimize}} del agente optimizado.",
+      "evidence": "Etapa Entrenar: la aplicación busca la evidencia de la política y se la pasa al modelo.",
+      "tokens": "Tokens del agente optimizado y del ajustado medidos en una ejecución emparejada: 3 ejecuciones × 100 revisiones cada una. Se excluye el hospedaje; es insignificante a escala empresarial.",
+      "costLineScaled": "Línea base ({{model}}): ~{{input}} tokens de entrada / {{output}} de salida (escalados) a {{inPrice}} / {{outPrice}} por 1 M → {{per1k}} por 1000 revisiones.",
+      "baselineTokens": "Los tokens de la línea base están escalados, no medidos en la ejecución emparejada: los tokens emparejados del agente optimizado × línea base ÷ optimizado de la validación de 5 ejecuciones con el mismo arnés (entrada × {{inRatio}}, salida × {{outRatio}}).",
+      "baseSavings": "Frente a la línea base: 1 − {{to}} ÷ {{from}} ≈ {{pct}} % menos costo del modelo ({{ratio}}× más eficiente)."
+    }
+  },
+  "nav": {
+    "label": "Pasos de la presentación",
+    "step": "Paso {{n}}: {{name}}"
+  },
+  "steps": {
+    "build": "Construir",
+    "optimize": "Optimizar",
+    "train": "Entrenar",
+    "payoff": "Resultado",
+    "evidence": "Evidencia"
+  }
+}

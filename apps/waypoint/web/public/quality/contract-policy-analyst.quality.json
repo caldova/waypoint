@@ -1,0 +1,120 @@
+{
+  "agent": "contract-policy-analyst",
+  "generated_at": "2026-12-04T00:00:00+00:00",
+  "evaluation_scope": {
+    "capability": "tool_grounded_reasoning",
+    "tools": "foundryiq",
+    "statement": "Each score is the best run of the same 100-item Contract Policy Analyst evaluation, judged by the same rubric."
+  },
+  "grader": {
+    "path": "contract-policy-analyst-rubric v1 (gpt-6-astra judge)",
+    "version": "contract-policy-analyst-rubric v1",
+    "pass_threshold": 0.8
+  },
+  "benchmark": {
+    "path": "contract-policy-analyst-eval-100.jsonl",
+    "splits": {
+      "eval-100": {
+        "rows": 100
+      }
+    },
+    "selection_policy": "best run per stage"
+  },
+  "headline_split": "eval-100",
+  "rft_job": {
+    "base_model": "mai-code-2-flash-2026-11-17",
+    "checkpoint": "ckpt-step-16",
+    "status": "succeeded"
+  },
+  "arms": {
+    "baseline-astra": {
+      "agent_version": "15",
+      "model": "gpt-6-astra",
+      "description": "Baseline prompt (agent v15)",
+      "results": {
+        "eval-100": {
+          "unique_cases": 100,
+          "runs": 5,
+          "selection": "best_run",
+          "pass_rate": 0.69
+        }
+      }
+    },
+    "optimized-astra": {
+      "agent_version": "20",
+      "model": "gpt-6-astra",
+      "description": "Foundry Agent Optimizer candidate (agent v20)",
+      "results": {
+        "eval-100": {
+          "unique_cases": 100,
+          "selection": "best_run",
+          "pass_rate": 0.98
+        }
+      }
+    },
+    "mai2-rft": {
+      "model": "MAI Code 2 Flash",
+      "description": "mai-code-2-flash (2026-11-17) fine-tuned with RFT (ckpt-step-16), with evidence supplied and a small output-format fix",
+      "results": {
+        "eval-100": {
+          "unique_cases": 100,
+          "runs": 3,
+          "selection": "best_run",
+          "pass_rate": 0.96
+        }
+      }
+    }
+  },
+  "cost_model": {
+    "source": "runs/matched-astra-vs-mai2/report.json: mean tokens per review, 3 runs × 100 reviews per model, same prompt and items",
+    "method": "Model-token cost per review = (mean input tokens × input price + mean output tokens × output price) / 1M. No cache discount on either model.",
+    "notes": [
+      "Model-token cost only. Retrieval and training are not included.",
+      "Baseline (v15) tokens are not in the matched run: they are the optimized (v20) matched tokens scaled by the baseline ÷ optimized means from the same-harness 5-run validation (input × 0.9701, output × 0.9723).",
+      "Fine-tuned MAI Code 2 Flash hosting cost is negligible at enterprise scale (engineering guidance)."
+    ],
+    "arms": {
+      "baseline-astra": {
+        "model": "gpt-6-astra",
+        "usd_per_mtok_input": 10,
+        "usd_per_mtok_output": 50,
+        "price_source": "Azure Global Standard retail list price for gpt-6-astra",
+        "scaled_from": {
+          "arm": "optimized-astra",
+          "source": "runs/validation-5run-3arm/output-items-{baseline,optimized}.json sample.usage: 5 runs × 100 items per arm, same harness",
+          "same_harness": {
+            "arm": {
+              "input_tokens_mean": 36802.214,
+              "output_tokens_mean": 1112.472
+            },
+            "reference": {
+              "input_tokens_mean": 37937.698,
+              "output_tokens_mean": 1144.146
+            }
+          }
+        }
+      },
+      "optimized-astra": {
+        "model": "gpt-6-astra",
+        "input_tokens_mean": 21932,
+        "output_tokens_mean": 1298,
+        "usd_per_mtok_input": 10,
+        "usd_per_mtok_output": 50,
+        "price_source": "Azure Global Standard retail list price for gpt-6-astra"
+      },
+      "mai2-rft": {
+        "model": "mai-code-2-flash (2026-11-17), fine-tuned",
+        "input_tokens_mean": 20404,
+        "output_tokens_mean": 1386,
+        "usd_per_mtok_input": 0.1,
+        "usd_per_mtok_output": 0.5,
+        "price_source": "Engineering: fine-tuned Code-2-Flash follows base Code-2-Flash pricing"
+      }
+    }
+  },
+  "caveats": [
+    "Each score is the best run of the same 100-item evaluation, judged by the same gpt-6-astra rubric judge at a 0.8 pass threshold.",
+    "The fine-tuned MAI Code 2 Flash runs with evidence supplied: the app looks up the policy evidence and passes it in, which a small model needs. It also uses a small output-format fix.",
+    "Costs are estimates from measured token counts at list prices, not billing records."
+  ]
+}

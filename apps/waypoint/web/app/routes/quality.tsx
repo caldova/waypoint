@@ -16,13 +16,14 @@ import {
   HiOutlineShieldCheck,
 } from "react-icons/hi2";
 import type { MetaFunction } from "react-router";
-import { useOutletContext } from "react-router";
+import { Link, useOutletContext } from "react-router";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { fetchDrilldownConfig, type DrilldownConfig } from "../../lib/waypointConfig";
 import { AppHeader } from "../components/AppHeader";
 import { RequireAuth } from "../components/RequireAuth";
 import { useFormat, type Formatters } from "../i18n/format";
+import { useLocale } from "../i18n/LocaleProvider";
 import { pageMeta } from "../i18n/meta";
 
 export const meta: MetaFunction = ({ location }) => pageMeta(location, "quality");
@@ -69,44 +70,43 @@ interface QualityManifest {
   lineage: {
     agent: string;
     environment: string;
-    dataset: {
-      name: string;
-      version: string;
-      samplesPerRun: number;
-    };
-    evaluator: {
-      name: string;
-      version: string;
-    };
-    baseline: {
-      state: EvidenceState;
-      agentVersion: string;
-      model: string;
-      evaluationId: string;
-      aggregatePassRate: number;
-      runs: number;
-    };
-    optimizer: {
-      state: EvidenceState;
-      jobId: string;
-      status: string;
-      baselineCandidateId: string;
-      baselineScore: number;
-      acceptedCandidateId: string;
-      acceptedScore: number;
-      strategy: string;
-    };
-    rft: {
-      state: EvidenceState;
-      jobId: string;
-      model: string;
-      deployment: string;
-      evaluationId: string;
-      aggregatePassRate: number;
-      estimatedCostReduction: number;
+    eval: { name: string; items: number; selection: string };
+    grader: { name: string; version: string; judge: string; passThreshold: number };
+    stages: LineageStage[];
+    cost: {
+      source: string;
+      method: string;
+      hosting: string;
+      baseline: CostBasis;
+      tuned: CostBasis;
     };
   };
   operations: Operation[];
+}
+
+interface LineageStage {
+  id: "baseline" | "optimizer" | "rft";
+  state: EvidenceState;
+  model: string;
+  identifier: string;
+  passed: number;
+  items: number;
+  /** Runs the best-run score was picked from; absent when not recorded. */
+  runs?: number;
+}
+
+interface CostBasis {
+  model: string;
+  inputTokensMean: number;
+  outputTokensMean: number;
+  usdPerMTokInput: number;
+  usdPerMTokOutput: number;
+  priceSource: string;
+}
+
+/** Model-token cost of 100 reviews: mean tokens × list price per 1M tokens. */
+function costPer100(cost: CostBasis): number {
+  return ((cost.inputTokensMean * cost.usdPerMTokInput + cost.outputTokensMean * cost.usdPerMTokOutput) / 1_000_000) * 100;
 }
 
 interface QualityOutletContext {
@@ -234,13 +234,8 @@ function safeHttpsUrl(value: string): string | null {
   }
 }
 
-function formatPercent(value: number, fmt: Formatters): string {
-  return fmt.percent(value, 1);
-}
-
-// Three decimals, matching the optimizer scores shown elsewhere on the page.
-function formatScore(value: number, fmt: Formatters): string {
-  return fmt.number(value, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+function formatUsd(value: number, fmt: Formatters): string {
+  return fmt.currency(value, "USD", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 function formatDate(value: string, fmt: Formatters, t: TFunction<["quality", "common"]>): string {
@@ -318,6 +313,7 @@ export default function Quality() {
                 foundryUrl={foundryUrl}
               />
               <GovernanceStrip environment={qualityOperations.rftEnvironment} />
+              <StoryLink />
               <OperationsPanel operations={manifest.operations} workflowUrl={workflowUrl} />
               <MetricGrid manifest={manifest} />
               <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
@@ -380,6 +376,23 @@ function Hero({
   );
 }
 
+function StoryLink() {
+  const { t } = useTranslation("qualityStory");
+  const { localize } = useLocale();
+  return (
+    <Link
+      to={localize("/quality/contract-policy-analyst")}
+      className="mt-4 flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm hover:border-blue-300"
+    >
+      <span>
+        <span className="block text-sm font-semibold text-slate-950">{t("link.title")}</span>
+        <span className="mt-1 block text-sm text-slate-600">{t("link.detail")}</span>
+      </span>
+      <HiOutlineArrowTopRightOnSquare className="h-5 w-5 shrink-0 text-blue-600" aria-hidden="true" />
+    </Link>
+  );
+}
+
 function GovernanceStrip({ environment }: { environment: string }) {
   const { t } = useTranslation("quality");
   return (
@@ -406,31 +419,42 @@ function GovernanceStrip({ environment }: { environment: string }) {
 function MetricGrid({ manifest }: { manifest: QualityManifest }) {
   const { t } = useTranslation("quality");
   const fmt = useFormat();
-  const optimizerLift =
-    manifest.lineage.optimizer.acceptedScore - manifest.lineage.optimizer.baselineScore;
+  const { stages, cost } = manifest.lineage;
+  const stage = (id: LineageStage["id"]) => stages.find((s) => s.id === id);
+  const baseline = stage("baseline");
+  const optimized = stage("optimizer");
+  const tuned = stage("rft");
+  const astraCost = costPer100(cost.baseline);
+  const tunedCost = costPer100(cost.tuned);
+  const score = (s: LineageStage) => t("lineage.score", { passed: s.passed, items: s.items });
   return (
     <section className="mt-6 grid gap-4 md:grid-cols-3" aria-label={t("metrics.ariaLabel")}>
       <MetricCard
-        icon={HiOutlineArrowTrendingUp}
-        label={t("metrics.inferenceReduction.label")}
-        value={formatPercent(manifest.lineage.rft.estimatedCostReduction, fmt)}
-        detail={t("metrics.inferenceReduction.detail")}
-      />
-      <MetricCard
-        icon={HiOutlineBeaker}
-        label={t("metrics.rftPassRate.label")}
-        value={formatPercent(manifest.lineage.rft.aggregatePassRate, fmt)}
-        detail={t("metrics.rftPassRate.detail", {
-          samples: manifest.lineage.dataset.samplesPerRun,
-          runs: manifest.lineage.baseline.runs,
+        icon={HiOutlineArrowTrendingDown}
+        label={t("metrics.modelCost.label")}
+        value={formatUsd(tunedCost, fmt)}
+        detail={t("metrics.modelCost.detail", {
+          baseline: formatUsd(astraCost, fmt),
+          model: cost.baseline.model,
+          ratio: fmt.number(astraCost / tunedCost, { maximumSignificantDigits: 1 }),
         })}
       />
-      <MetricCard
-        icon={HiOutlineArrowTrendingDown}
-        label={t("metrics.optimizerLift.label")}
-        value={`+${formatScore(optimizerLift, fmt)}`}
-        detail={`${formatScore(manifest.lineage.optimizer.baselineScore, fmt)} → ${formatScore(manifest.lineage.optimizer.acceptedScore, fmt)}`}
-      />
+      {tuned ? (
+        <MetricCard
+          icon={HiOutlineBeaker}
+          label={t("metrics.tunedScore.label")}
+          value={score(tuned)}
+          detail={t("metrics.tunedScore.detail", { items: tuned.items })}
+        />
+      ) : null}
+      {baseline && optimized ? (
+        <MetricCard
+          icon={HiOutlineArrowTrendingUp}
+          label={t("metrics.optimizerLift.label")}
+          value={t("metrics.optimizerLift.value", { points: optimized.passed - baseline.passed })}
+          detail={t("metrics.optimizerLift.detail", { from: score(baseline), to: score(optimized) })}
+        />
+      ) : null}
     </section>
   );
 }
@@ -460,16 +484,17 @@ function MetricCard({
 
 function LineagePanel({ manifest }: { manifest: QualityManifest }) {
   const { t } = useTranslation("quality");
-  const fmt = useFormat();
   const { lineage } = manifest;
   return (
     <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
       <PanelHeader
         title={t("lineage.title", { agent: lineage.agent })}
         detail={t("lineage.detail", {
-          dataset: lineage.dataset.name,
-          datasetVersion: lineage.dataset.version,
-          evaluatorVersion: lineage.evaluator.version,
+          evalName: lineage.eval.name,
+          items: lineage.eval.items,
+          grader: lineage.grader.name,
+          graderVersion: lineage.grader.version,
+          threshold: lineage.grader.passThreshold,
         })}
       />
       <div className="overflow-x-auto">
@@ -483,32 +508,17 @@ function LineagePanel({ manifest }: { manifest: QualityManifest }) {
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            <LineageRow
-              stage={t("lineage.baseline.stage")}
-              identifier={t("lineage.baseline.identifier", {
-                version: lineage.baseline.agentVersion,
-              })}
-              model={lineage.baseline.model}
-              quality={formatPercent(lineage.baseline.aggregatePassRate, fmt)}
-              detail={t("lineage.baseline.evaluationRuns", { count: lineage.baseline.runs })}
-              state={lineage.baseline.state}
-            />
-            <LineageRow
-              stage={t("lineage.optimizer.stage")}
-              identifier={lineage.optimizer.acceptedCandidateId}
-              model={lineage.optimizer.strategy}
-              quality={formatScore(lineage.optimizer.acceptedScore, fmt)}
-              detail={t("lineage.job", { id: lineage.optimizer.jobId })}
-              state={lineage.optimizer.state}
-            />
-            <LineageRow
-              stage={t("lineage.rft.stage")}
-              identifier={lineage.rft.deployment}
-              model="o4-mini RFT"
-              quality={formatPercent(lineage.rft.aggregatePassRate, fmt)}
-              detail={t("lineage.job", { id: lineage.rft.jobId })}
-              state={lineage.rft.state}
-            />
+            {lineage.stages.map((stage) => (
+              <LineageRow
+                key={stage.id}
+                stage={t(`lineage.${stage.id}.stage`)}
+                identifier={stage.identifier}
+                model={stage.model}
+                quality={t("lineage.score", { passed: stage.passed, items: stage.items })}
+                detail={stage.runs ? t("lineage.bestOf", { count: stage.runs }) : t("lineage.bestRun")}
+                state={stage.state}
+              />
+            ))}
           </tbody>
         </table>
       </div>

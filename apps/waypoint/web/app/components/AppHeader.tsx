@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth, type UserProfile } from "./AuthProvider";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { useLocale } from "../i18n/LocaleProvider";
+import { splitLocalePath } from "../i18n/paths";
 
 interface RootOutletContext {
   env: {
@@ -106,11 +107,15 @@ export function AppHeader() {
               className="hidden items-center gap-1.5 lg:flex"
               aria-label={t("app.primaryNavigation")}
             >
-              {NAV_ITEMS.map((item) => (
-                <AppNavLink key={item.to} to={localize(item.to)} end={item.to === "/"}>
-                  {t(item.labelKey)}
-                </AppNavLink>
-              ))}
+              {NAV_ITEMS.map((item) =>
+                item.to === "/quality" ? (
+                  <QualityMenu key={item.to} pathname={pathname} />
+                ) : (
+                  <AppNavLink key={item.to} to={localize(item.to)} end={item.to === "/"}>
+                    {t(item.labelKey)}
+                  </AppNavLink>
+                ),
+              )}
             </nav>
             {user ? (
               <UserMenu
@@ -147,13 +152,28 @@ export function AppHeader() {
           aria-label={t("app.primaryNavigation")}
         >
           <ul className="mx-auto grid max-w-[1500px] gap-1 sm:grid-cols-2">
-            {NAV_ITEMS.map((item) => (
-              <li key={item.to}>
-                <AppNavLink to={localize(item.to)} end={item.to === "/"} block>
-                  {t(item.labelKey)}
-                </AppNavLink>
-              </li>
-            ))}
+            {NAV_ITEMS.map((item) =>
+              item.to === "/quality" ? (
+                <li key={item.to}>
+                  <AppNavLink to={localize(QUALITY_PATH)} end block>
+                    {t(item.labelKey)}
+                  </AppNavLink>
+                  <ul className="mt-1 pl-4">
+                    <li>
+                      <AppNavLink to={localize(QUALITY_STORY_PATH)} block>
+                        {t("nav.qualityStory")}
+                      </AppNavLink>
+                    </li>
+                  </ul>
+                </li>
+              ) : (
+                <li key={item.to}>
+                  <AppNavLink to={localize(item.to)} end={item.to === "/"} block>
+                    {t(item.labelKey)}
+                  </AppNavLink>
+                </li>
+              ),
+            )}
           </ul>
         </nav>
       </header>
@@ -168,6 +188,101 @@ const NAV_ITEMS = [
   { to: "/agent", labelKey: "nav.agent" },
   { to: "/quality", labelKey: "nav.quality" },
 ] as const;
+
+const QUALITY_PATH = "/quality";
+const QUALITY_STORY_PATH = "/quality/contract-policy-analyst";
+
+const NAV_LINK_CLASS = "rounded-md px-2.5 py-1 text-sm font-medium transition";
+const NAV_ACTIVE_CLASS = "bg-blue-100 text-blue-900 ring-1 ring-blue-200";
+const NAV_IDLE_CLASS = "text-slate-600 hover:bg-slate-100 hover:text-slate-950";
+
+/** Quality nav item as a dropdown: the overview and the Contract Policy Analyst story. Active on every /quality page. */
+function QualityMenu({ pathname }: { pathname: string }) {
+  const { t } = useTranslation();
+  const { localize } = useLocale();
+  const [isOpen, setIsOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const path = splitLocalePath(pathname).path;
+  const isActive = path === QUALITY_PATH || path.startsWith(`${QUALITY_PATH}/`);
+
+  useEffect(() => {
+    setIsOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    function closeOnOutsideClick(event: MouseEvent) {
+      if (!ref.current?.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    }
+
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+        buttonRef.current?.focus();
+      }
+    }
+
+    document.addEventListener("mousedown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("mousedown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [isOpen]);
+
+  const items = [
+    { to: QUALITY_PATH, labelKey: "nav.qualityOverview", end: true },
+    { to: QUALITY_STORY_PATH, labelKey: "nav.qualityStory", end: false },
+  ] as const;
+
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        ref={buttonRef}
+        type="button"
+        onClick={() => setIsOpen((value) => !value)}
+        aria-haspopup="menu"
+        aria-expanded={isOpen}
+        aria-controls="quality-nav-menu"
+        className={`flex items-center gap-1 ${NAV_LINK_CLASS} ${isActive ? NAV_ACTIVE_CLASS : NAV_IDLE_CLASS}`}
+      >
+        {t("nav.quality")}
+        <HiChevronDown className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
+      </button>
+      {isOpen ? (
+        <div
+          id="quality-nav-menu"
+          role="menu"
+          aria-label={t("nav.qualityMenu")}
+          className="absolute right-0 top-full z-50 mt-1 w-64 rounded-md border border-slate-200 bg-white p-1 shadow-lg"
+        >
+          {items.map((item) => (
+            <NavLink
+              key={item.to}
+              to={localize(item.to)}
+              end={item.end}
+              role="menuitem"
+              onClick={() => setIsOpen(false)}
+              className={({ isActive: current }) =>
+                `flex w-full items-center rounded px-2 py-1.5 text-left text-sm font-medium ${
+                  current ? "bg-blue-50 text-blue-900" : "text-slate-700 hover:bg-slate-100"
+                }`
+              }
+            >
+              {t(item.labelKey)}
+            </NavLink>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
 
 function UserMenu({
   user,

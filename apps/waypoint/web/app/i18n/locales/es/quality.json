@@ -42,41 +42,43 @@
   },
   "metrics": {
     "ariaLabel": "Resultados de calidad de referencia",
-    "inferenceReduction": {
-      "label": "Reducción estimada de inferencia",
-      "detail": "Comparación de referencia por solicitud de evidencia"
+    "modelCost": {
+      "label": "Eficiencia de costo · modelo ajustado por 100 revisiones",
+      "detail": "frente a {{baseline}} de {{model}} · cerca de {{ratio}}× más eficiente en costo"
     },
-    "rftPassRate": {
-      "label": "Tasa de aprobación agregada de RFT",
-      "detail": "{{samples}} muestras × {{runs}} ejecuciones"
+    "tunedScore": {
+      "label": "MAI Code 2 Flash ajustado",
+      "detail": "mejor ejecución de la evaluación de {{items}} casos · con la evidencia entregada"
     },
     "optimizerLift": {
-      "label": "Mejora de puntuación del optimizador"
+      "label": "Mejora del optimizador",
+      "value": "+{{points}} puntos",
+      "detail": "{{from}} → {{to}} · mejores ejecuciones"
     }
   },
   "lineage": {
     "title": "Ruta de calidad de {{agent}}",
-    "detail": "Medido con {{dataset}} v{{datasetVersion}} · evaluador v{{evaluatorVersion}}",
+    "detail": "Mejor ejecución de {{evalName}} ({{items}} casos) · evaluador {{grader}} v{{graderVersion}} · umbral {{threshold}}",
     "columns": {
       "stage": "Etapa",
       "lineage": "Linaje",
       "quality": "Calidad",
       "evidence": "Evidencia"
     },
+    "score": "{{passed}}/{{items}}",
     "baseline": {
-      "stage": "Línea base alojada",
-      "identifier": "agente v{{version}}",
-      "evaluationRuns_one": "{{count}} ejecución de evaluación",
-      "evaluationRuns_many": "{{count}} ejecuciones de evaluación",
-      "evaluationRuns_other": "{{count}} ejecuciones de evaluación"
+      "stage": "Base"
     },
     "optimizer": {
       "stage": "Agent Optimizer"
     },
     "rft": {
-      "stage": "Transferencia de costo con RFT"
+      "stage": "RFT en MAI Code 2 Flash"
     },
-    "job": "Trabajo {{id}}"
+    "bestOf_one": "mejor de {{count}} ejecución",
+    "bestOf_other": "mejor de {{count}} ejecuciones",
+    "bestOf_many": "mejor de {{count}} ejecuciones",
+    "bestRun": "mejor ejecución"
   },
   "operations": {
     "title": "De la evidencia de la factura a una versión segura",

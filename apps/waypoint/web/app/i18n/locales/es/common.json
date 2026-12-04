@@ -11,7 +11,10 @@
     "invoices": "Facturas",
     "activity": "Actividad",
     "agent": "Ejecuciones de agentes",
-    "quality": "Calidad"
+    "quality": "Calidad",
+    "qualityOverview": "Resumen",
+    "qualityStory": "Historia de Contract Policy Analyst",
+    "qualityMenu": "Páginas de calidad"
   },
   "userMenu": {
     "devMode": "Modo de desarrollo",
@@ -46,6 +49,10 @@
     "quality": {
       "title": "Calidad y optimización - Caldova",
       "description": "Linaje de calidad, preparación y operaciones protegidas de GitHub para los agentes de Caldova"
+    },
+    "qualityStory": {
+      "title": "Historia de Contract Policy Analyst - Caldova",
+      "description": "Prompt base, Agent Optimizer y RFT en MAI Code 2 Flash: calidad y eficiencia de costo de Contract Policy Analyst"
     }
   },
   "error": {
