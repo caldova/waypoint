@@ -31,7 +31,7 @@ const minimal = (results: Record<string, object>): AnalystQualityFile => ({
   },
 });
 
-/** Two frontier tracks, an untuned MAI-2 arm and a regression split. */
+/** Two frontier tracks, an untuned MAI Code 2 Flash arm and a regression split. */
 const twoTrack: AnalystQualityFile = {
   agent: "contract-policy-analyst",
   headline_split: "fresh",
@@ -74,6 +74,7 @@ test("the published file tells the 69 -> 98 -> 96 best-run story with measured c
   assert.equal(Math.round(costRatio(baseline, tuned) ?? 0), 101);
   assert.deepEqual(story.costArms.map((c) => c.arm), ["baseline-astra", "optimized-astra", "mai2-rft"]);
   assert.ok(story.costSource?.includes("matched-astra-vs-mai2/report.json"));
+  assert.equal(story.rftBaseModel, "mai-code-2-flash (2026-11-17)");
 });
 
 test("the fixture mirrors the published numbers and is labelled", () => {

@@ -43,11 +43,11 @@
   "metrics": {
     "ariaLabel": "Resultados de calidad de referencia",
     "modelCost": {
-      "label": "Costo del modelo ajustado por 100 revisiones",
-      "detail": "frente a {{baseline}} de {{model}} · cerca de 1/{{ratio}} del costo del modelo"
+      "label": "Eficiencia de costo · modelo ajustado por 100 revisiones",
+      "detail": "frente a {{baseline}} de {{model}} · cerca de {{ratio}}× más eficiente en costo"
     },
     "tunedScore": {
-      "label": "MAI-2 Flash ajustado",
+      "label": "MAI Code 2 Flash ajustado",
       "detail": "mejor ejecución de la evaluación de {{items}} casos · con la evidencia entregada"
     },
     "optimizerLift": {
@@ -73,7 +73,7 @@
       "stage": "Agent Optimizer"
     },
     "rft": {
-      "stage": "RFT en MAI-2 Flash"
+      "stage": "RFT en MAI Code 2 Flash"
     },
     "bestOf_one": "mejor de {{count}} ejecución",
     "bestOf_other": "mejor de {{count}} ejecuciones",

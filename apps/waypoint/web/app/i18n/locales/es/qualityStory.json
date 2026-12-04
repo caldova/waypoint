@@ -1,5 +1,5 @@
 {
-  "title": "Contract Policy Analyst: calidad y costo",
+  "title": "Contract Policy Analyst: calidad y eficiencia",
   "subtitle": "Mejor ejecución de la misma evaluación de {{cases}} elementos, mismo juez de rúbrica · Etapa Entrenar: se le proporciona al modelo la evidencia de la política",
   "fixtureBanner": "Datos de ejemplo: una copia para el diseño, no el archivo publicado. Ejecute npm run quality:sync para publicar quality.json.",
   "loading": "Cargando evidencia de calidad",
@@ -15,7 +15,7 @@
     "agentVersion": "v{{version}}",
     "finetuned": "ajustado (RFT)",
     "cost": {
-      "title": "Base del costo",
+      "title": "Eficiencia de costo",
       "tokens": "Tokens medios por revisión (entrada / salida)",
       "tokensValue": "{{input}} / {{output}}",
       "price": "Precio de lista por 1M de tokens (entrada / salida)",
@@ -50,7 +50,7 @@
   },
   "link": {
     "title": "Historia de Contract Policy Analyst",
-    "detail": "Base 69 → Agent Optimizer 98 → RFT en MAI-2 Flash 96, con cerca de 1/100 del costo del modelo."
+    "detail": "Base 69 → Agent Optimizer 98 → RFT en MAI Code 2 Flash 96, cerca de 100× más eficiente en costo."
   },
   "track": {
     "label": "Modelo frontera para los peldaños Construir y Optimizar"
@@ -65,7 +65,7 @@
     "score": "{{passed}}/{{cases}}"
   },
   "stage": {
-    "aria": "Contract Policy Analyst: avance de calidad y costo",
+    "aria": "Contract Policy Analyst: avance de calidad y eficiencia",
     "bestValue": "Mejor valor",
     "build": {
       "title": "Construir",
@@ -94,19 +94,19 @@
     "tokensScaled": "~{{input}} de entrada · {{output}} de salida por revisión"
   },
   "cost": {
-    "heading": "Costo mensual del modelo con {{volume}} revisiones",
+    "heading": "Eficiencia · costo mensual del modelo con {{volume}} revisiones",
     "baseline": "Línea base",
     "frontier": "Modelo de frontera",
-    "lower": "{{ratio}}× menos costo",
+    "lower": "{{ratio}}× más eficiente",
     "celebrate": "{{amount}} al mes. Celebrar"
   },
   "payoff": {
     "savingsValue": "~{{pct}} %",
-    "savings": "menos costo que el optimizado",
+    "savings": "más eficiente que el agente optimizado",
     "points": "puntos frente a la línea base",
     "how": "Cómo se calcula",
     "line": "{{from}} → {{to}} por 1000 revisiones · {{build}} → {{optimize}} → {{train}} de {{cases}} aprobados",
-    "lineWithBase": "{{from}} → {{to}} por 1000 revisiones · {{baseRatio}}× menos que la línea base ({{base}}) · {{build}} → {{optimize}} → {{train}} de {{cases}} aprobados"
+    "lineWithBase": "{{from}} → {{to}} por 1000 revisiones · {{baseRatio}}× más eficiente que la línea base ({{base}}) · {{build}} → {{optimize}} → {{train}} de {{cases}} aprobados"
   },
   "whatIf": {
     "label": "Y si",
@@ -123,13 +123,13 @@
     "payoff": {
       "method": "Costo por 1000 revisiones = tokens medios por revisión × precio de lista por 1 M de tokens × 1000.",
       "costLine": "{{model}}: {{input}} tokens de entrada / {{output}} de salida a {{inPrice}} / {{outPrice}} por 1 M → {{per1k}} por 1000 revisiones.",
-      "savings": "Menos costo: 1 − {{to}} ÷ {{from}} ≈ {{pct}} % ({{ratio}}× menos).",
+      "savings": "Eficiencia: 1 − {{to}} ÷ {{from}} ≈ {{pct}} % menos costo del modelo ({{ratio}}× más eficiente).",
       "points": "Puntos: {{train}} − {{build}} = +{{points}} frente a la línea base; {{below}} puntos por debajo de los {{optimize}} del agente optimizado.",
       "evidence": "Etapa Entrenar: la aplicación busca la evidencia de la política y se la pasa al modelo.",
       "tokens": "Tokens del agente optimizado y del ajustado medidos en una ejecución emparejada: 3 ejecuciones × 100 revisiones cada una. Se excluye el hospedaje; es insignificante a escala empresarial.",
       "costLineScaled": "Línea base ({{model}}): ~{{input}} tokens de entrada / {{output}} de salida (escalados) a {{inPrice}} / {{outPrice}} por 1 M → {{per1k}} por 1000 revisiones.",
       "baselineTokens": "Los tokens de la línea base están escalados, no medidos en la ejecución emparejada: los tokens emparejados del agente optimizado × línea base ÷ optimizado de la validación de 5 ejecuciones con el mismo arnés (entrada × {{inRatio}}, salida × {{outRatio}}).",
-      "baseSavings": "Frente a la línea base: 1 − {{to}} ÷ {{from}} ≈ {{pct}}% ({{ratio}}× menos)."
+      "baseSavings": "Frente a la línea base: 1 − {{to}} ÷ {{from}} ≈ {{pct}} % menos costo del modelo ({{ratio}}× más eficiente)."
     }
   },
   "nav": {

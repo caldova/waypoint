@@ -400,7 +400,7 @@ function CostBeats({ story, step, volume }: { story: StoryView; step: number; vo
   );
 }
 
-/** The punchline: % lower cost than the optimized agent and points gained over the baseline. */
+/** The punchline: % more efficient than the optimized agent and points gained over the baseline. */
 function PayoffBand({ story, step, open, onToggle }: { story: StoryView; step: number; open: boolean; onToggle: () => void }) {
   const { t } = useTranslation("qualityStory");
   const fmt = useFormat();
