@@ -71,3 +71,6 @@ apps/waypoint/web/node_modules/
 apps/waypoint/web/build/
 apps/waypoint/web/.react-router/
 apps/waypoint/api/.venv/
+
+# Playwright MCP session artifacts
+.playwright-mcp/
