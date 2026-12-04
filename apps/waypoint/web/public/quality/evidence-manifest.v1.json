@@ -78,8 +78,8 @@
       {
         "id": "rft",
         "state": "reference-only",
-        "model": "MAI-2 Flash (RFT, with evidence supplied)",
-        "identifier": "mai-code-2-flash-2026-11-17 · ckpt-step-16",
+        "model": "MAI Code 2 Flash (RFT, with evidence supplied)",
+        "identifier": "mai-code-2-flash (2026-11-17) · ckpt-step-16",
         "passed": 96,
         "items": 100,
         "runs": 3
@@ -88,7 +88,7 @@
     "cost": {
       "source": "modules/agents/contract-policy-analyst/runs/matched-astra-vs-mai2/report.json",
       "method": "Mean input and output tokens per review from a matched run (same prompt, same 100 items, 3 runs per model) times list price per 1M tokens, no cache discount. Model tokens only; retrieval and training excluded.",
-      "hosting": "Fine-tuned MAI-2 Flash hosting cost negligible at enterprise scale (engineering guidance).",
+      "hosting": "Fine-tuned MAI Code 2 Flash hosting cost negligible at enterprise scale (engineering guidance).",
       "buildRung": {
         "model": "gpt-6-astra (v15 baseline prompt)",
         "inputTokensMean": 21276,
@@ -107,7 +107,7 @@
         "priceSource": "Azure Global Standard retail list price"
       },
       "tuned": {
-        "model": "mai-code-2-flash-2026-11-17 (fine-tuned)",
+        "model": "mai-code-2-flash (2026-11-17), fine-tuned",
         "inputTokensMean": 20404,
         "outputTokensMean": 1386,
         "usdPerMTokInput": 0.1,

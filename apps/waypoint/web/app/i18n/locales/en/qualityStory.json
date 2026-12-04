@@ -1,5 +1,5 @@
 {
-  "title": "Contract Policy Analyst: quality and cost",
+  "title": "Contract Policy Analyst: quality and efficiency",
   "subtitle": "Best run of the same {{cases}}-item evaluation, same rubric judge · Train rung: policy evidence supplied to the model",
   "fixtureBanner": "Fixture data: a layout copy, not the published file. Run npm run quality:sync to publish quality.json.",
   "loading": "Loading quality evidence",
@@ -15,7 +15,7 @@
     "agentVersion": "v{{version}}",
     "finetuned": "fine-tuned (RFT)",
     "cost": {
-      "title": "Cost basis",
+      "title": "Cost efficiency",
       "tokens": "Mean tokens per review (input / output)",
       "tokensValue": "{{input}} / {{output}}",
       "price": "List price per 1M tokens (input / output)",
@@ -50,7 +50,7 @@
   },
   "link": {
     "title": "Contract Policy Analyst story",
-    "detail": "Baseline 69 → Agent Optimizer 98 → RFT on MAI-2 Flash 96, at about 1/100th of the model cost."
+    "detail": "Baseline 69 → Agent Optimizer 98 → RFT on MAI Code 2 Flash 96, about 100× more cost-efficient."
   },
   "track": {
     "label": "Frontier model for the Build and Optimize rungs"
@@ -65,7 +65,7 @@
     "score": "{{passed}}/{{cases}}"
   },
   "stage": {
-    "aria": "Contract Policy Analyst: quality climb and cost",
+    "aria": "Contract Policy Analyst: quality climb and efficiency",
     "bestValue": "Best value",
     "build": {
       "title": "Build",
@@ -94,19 +94,19 @@
     "tokensScaled": "~{{input}} in · {{output}} out per review"
   },
   "cost": {
-    "heading": "Model cost a month at {{volume}} reviews",
+    "heading": "Efficiency · model cost a month at {{volume}} reviews",
     "baseline": "Baseline",
     "frontier": "Frontier model",
-    "lower": "{{ratio}}× lower cost",
+    "lower": "{{ratio}}× more efficient",
     "celebrate": "{{amount}} a month. Celebrate"
   },
   "payoff": {
     "savingsValue": "~{{pct}}%",
-    "savings": "lower cost than the optimized agent",
+    "savings": "more efficient than the optimized agent",
     "points": "points vs baseline",
     "how": "How it's calculated",
     "line": "{{from}} → {{to}} per 1K reviews · {{build}} → {{optimize}} → {{train}} of {{cases}} passed",
-    "lineWithBase": "{{from}} → {{to}} per 1K reviews · {{baseRatio}}× lower than the baseline's {{base}} · {{build}} → {{optimize}} → {{train}} of {{cases}} passed"
+    "lineWithBase": "{{from}} → {{to}} per 1K reviews · {{baseRatio}}× more efficient than the baseline ({{base}}) · {{build}} → {{optimize}} → {{train}} of {{cases}} passed"
   },
   "whatIf": {
     "label": "What if",
@@ -123,13 +123,13 @@
     "payoff": {
       "method": "Cost per 1K reviews = mean tokens per review × list price per 1M tokens × 1,000.",
       "costLine": "{{model}}: {{input}} input / {{output}} output tokens at {{inPrice}} / {{outPrice}} per 1M → {{per1k}} per 1K reviews.",
-      "savings": "Lower cost: 1 − {{to}} ÷ {{from}} ≈ {{pct}}% ({{ratio}}× lower).",
+      "savings": "Efficiency: 1 − {{to}} ÷ {{from}} ≈ {{pct}}% lower model cost ({{ratio}}× more efficient).",
       "points": "Points: {{train}} − {{build}} = +{{points}} vs baseline; {{below}} points below the optimized agent's {{optimize}}.",
       "evidence": "Train rung: the app looks up the policy evidence and passes it to the model.",
       "tokens": "Optimized and fine-tuned tokens measured in a matched run: 3 runs × 100 reviews each. Hosting is excluded; it is negligible at enterprise scale.",
       "costLineScaled": "Baseline ({{model}}): ~{{input}} input / {{output}} output tokens (scaled) at {{inPrice}} / {{outPrice}} per 1M → {{per1k}} per 1K reviews.",
       "baselineTokens": "Baseline tokens are scaled, not measured in the matched run: the optimized agent's matched tokens × baseline ÷ optimized from the same-harness 5-run validation (input × {{inRatio}}, output × {{outRatio}}).",
-      "baseSavings": "Vs baseline: 1 − {{to}} ÷ {{from}} ≈ {{pct}}% ({{ratio}}× lower)."
+      "baseSavings": "Vs baseline: 1 − {{to}} ÷ {{from}} ≈ {{pct}}% lower model cost ({{ratio}}× more efficient)."
     }
   },
   "nav": {

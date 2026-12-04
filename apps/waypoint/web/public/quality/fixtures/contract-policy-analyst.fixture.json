@@ -54,8 +54,8 @@
       }
     },
     "mai2-rft": {
-      "model": "MAI-2 Flash",
-      "description": "mai-code-2-flash-2026-11-17 fine-tuned with RFT (ckpt-step-16), with evidence supplied and a small output-format fix",
+      "model": "MAI Code 2 Flash",
+      "description": "mai-code-2-flash (2026-11-17) fine-tuned with RFT (ckpt-step-16), with evidence supplied and a small output-format fix",
       "results": {
         "eval-100": {
           "unique_cases": 100,
@@ -72,7 +72,7 @@
     "notes": [
       "Model-token cost only. Retrieval and training are not included.",
       "Baseline (v15) tokens are not in the matched run: they are the optimized (v20) matched tokens scaled by the baseline ÷ optimized means from the same-harness 5-run validation (input × 0.9701, output × 0.9723).",
-      "Fine-tuned MAI-2 Flash hosting cost is negligible at enterprise scale (engineering guidance)."
+      "Fine-tuned MAI Code 2 Flash hosting cost is negligible at enterprise scale (engineering guidance)."
     ],
     "arms": {
       "baseline-astra": {
@@ -104,7 +104,7 @@
         "price_source": "Azure Global Standard retail list price for gpt-6-astra"
       },
       "mai2-rft": {
-        "model": "mai-code-2-flash-2026-11-17 (fine-tuned)",
+        "model": "mai-code-2-flash (2026-11-17), fine-tuned",
         "input_tokens_mean": 20404,
         "output_tokens_mean": 1386,
         "usd_per_mtok_input": 0.1,
@@ -116,7 +116,7 @@
   "caveats": [
     "FIXTURE DATA - publish the real quality.json with npm run quality:sync before presenting.",
     "Each score is the best run of the same 100-item evaluation, judged by the same gpt-6-astra rubric judge at a 0.8 pass threshold.",
-    "The fine-tuned MAI-2 Flash runs with evidence supplied: the app looks up the policy evidence and passes it in, which a small model needs. It also uses a small output-format fix.",
+    "The fine-tuned MAI Code 2 Flash runs with evidence supplied: the app looks up the policy evidence and passes it in, which a small model needs. It also uses a small output-format fix.",
     "Costs are estimates from measured token counts at list prices, not billing records."
   ]
 }

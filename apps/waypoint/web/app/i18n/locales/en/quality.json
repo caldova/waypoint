@@ -43,11 +43,11 @@
   "metrics": {
     "ariaLabel": "Reference quality outcomes",
     "modelCost": {
-      "label": "Fine-tuned model cost per 100 reviews",
-      "detail": "vs {{baseline}} for {{model}} · about 1/{{ratio}}th of the model cost"
+      "label": "Cost efficiency · fine-tuned model per 100 reviews",
+      "detail": "vs {{baseline}} for {{model}} · about {{ratio}}× more cost-efficient"
     },
     "tunedScore": {
-      "label": "Fine-tuned MAI-2 Flash",
+      "label": "Fine-tuned MAI Code 2 Flash",
       "detail": "best run of the {{items}}-item eval · with evidence supplied"
     },
     "optimizerLift": {
@@ -73,7 +73,7 @@
       "stage": "Agent Optimizer"
     },
     "rft": {
-      "stage": "RFT on MAI-2 Flash"
+      "stage": "RFT on MAI Code 2 Flash"
     },
     "bestOf_one": "best of {{count}} run",
     "bestOf_other": "best of {{count}} runs",

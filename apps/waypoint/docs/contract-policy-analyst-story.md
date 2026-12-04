@@ -1,6 +1,6 @@
 # Contract Policy Analyst: quality story and talk track
 
-The story page lives at `/quality/contract-policy-analyst` (Spanish:
+The story page ("Contract Policy Analyst: quality and efficiency") lives at `/quality/contract-policy-analyst` (Spanish:
 `/es/quality/contract-policy-analyst`). It is a stage screen built to fit
 1920×1080 (Edge, full screen or not) with no scrollbar. Each step reveals one
 rung (header, pass-rate bar and monthly cost together). Unrevealed rungs keep
@@ -29,7 +29,7 @@ threshold 0.8).
 | --- | --- | --- | --- |
 | Build | gpt-6-astra, v15 prompt | 69/100 (best of 5 runs) | `runs/validation-5run-3arm/summary-baseline.json` |
 | Optimize | gpt-6-astra, v20 after Foundry Agent Optimizer | 98/100 | published headline figure |
-| Train | MAI-2 Flash (`mai-code-2-flash-2026-11-17`), RFT `ckpt-step-16`, with evidence supplied and a small output-format fix | 96/100 (best of 3 runs: 90, 96, 94) | `runs/rft-mai2-r6a-promptrule/eval/judge/ck16-tworow-c*.json` |
+| Train | MAI Code 2 Flash (`mai-code-2-flash (2026-11-17)`), RFT `ckpt-step-16`, with evidence supplied and a small output-format fix | 96/100 (best of 3 runs: 90, 96, 94) | `runs/rft-mai2-r6a-promptrule/eval/judge/ck16-tworow-c*.json` |
 
 Model-token cost per 1K reviews. It comes from mean tokens per review in a
 matched run (`runs/matched-astra-vs-mai2/report.json`: same 100 items, 3 runs
@@ -40,10 +40,11 @@ priced at list prices with no cache discount:
 | --- | --- | --- | --- |
 | gpt-6-astra (v15, baseline) | ~21,276 / 1,262 (scaled, see below) | $10 / $50 (Azure Global Standard retail) | $275.86 |
 | gpt-6-astra (v20) | 21,932 / 1,298 | $10 / $50 (Azure Global Standard retail) | $284.22 |
-| Fine-tuned MAI-2 Flash | 20,404 / 1,386 | $0.10 / $0.50 (engineering: base Code-2-Flash pricing) | $2.73 |
+| Fine-tuned MAI Code 2 Flash (`mai-code-2-flash (2026-11-17)`) | 20,404 / 1,386 | $0.10 / $0.50 (engineering: base Code-2-Flash pricing) | $2.73 |
 
-Against the optimized agent that is about 104× lower, or about 99% lower cost.
-Against the baseline it is about 101× lower, also about 99%. Hosting for the
+Against the optimized agent that is about 104× more efficient (about 99% lower
+model cost). Against the baseline it is about 101× more efficient, also about
+99%. Hosting for the
 fine-tuned model is treated as negligible at enterprise scale (engineering
 guidance). Retrieval and training are not included.
 
@@ -66,7 +67,11 @@ All `runs/` paths are under `modules/agents/contract-policy-analyst/`.
 - Screens stay clean: no red or failed rows, no error panels, no empty panels.
   Caveats live in the evidence beat, in neutral styling.
 - Always say "best run" for a score. Never call it an average.
-- Describe the MAI-2 stage as "with evidence supplied". The app looks up the
+- Say "MAI Code 2 Flash" for the model; use `mai-code-2-flash (2026-11-17)`
+  only where a model ID belongs (details, evidence, "How it's calculated").
+- Frame cost comparisons as efficiency ("~99% more efficient", "104× more
+  efficient"). Dollar figures, tokens and the disclaimer stay as they are.
+- Describe the MAI Code 2 Flash stage as "with evidence supplied". The app looks up the
   policy evidence and passes it in, which a small model needs.
 - Call the cost a model-token cost estimate, not a bill.
 - Do not present the page while the fixture banner is visible.
@@ -102,26 +107,26 @@ $284 a month at 1K reviews.
 > model. The best run now passes 98 of 100. That's a great agent, at about
 > $284 of model cost per thousand reviews.
 
-### 3. Train: RFT on MAI-2 Flash
+### 3. Train: RFT on MAI Code 2 Flash
 
-On screen: the Train rung (MAI-2 Flash · RFT, "Best value"), 96 of 100,
+On screen: the Train rung (MAI Code 2 Flash · RFT, "Best value"), 96 of 100,
 "Fine-tuned, evidence supplied", $2.73 per 1K reviews, "20.4K in · 1.4K out
-per review", $3 a month at 1K reviews, and "104× lower cost".
+per review", $3 a month at 1K reviews, and "104× more efficient".
 
 > Now we move that behavior to a much smaller model, fine-tuned with
 > reinforcement fine-tuning. With the policy evidence supplied, its best run
 > passes 96 of 100, for under $3 per thousand reviews.
 
-### 4. Payoff: cost at your volume
+### 4. Payoff: efficiency at your volume
 
-On screen: the payoff band ("~99% lower cost than the optimized agent", "+27
-points vs baseline", "$284.22 → $2.73 per 1K reviews · 101× lower than the
-baseline's $275.86 · 69 → 98 → 96 of 100 passed") and the what-if slider (20
+On screen: the payoff band ("~99% more efficient than the optimized agent", "+27
+points vs baseline", "$284.22 → $2.73 per 1K reviews · 101× more efficient
+than the baseline ($275.86) · 69 → 98 → 96 of 100 passed") and the what-if slider (20
 log steps from 1K to 2M, starting at 1K). The yearly-savings figure under the
 slider is 12 × (Optimize − Train) monthly cost, so it matches the band's "vs
 the optimized agent" framing.
 
-> About 99% lower cost than the optimized agent, and 27 points above where we
+> About 99% more efficient than the optimized agent, and 27 points above where we
 > started. Drag the slider to your volume: at 100K reviews a month that's
 > $273 instead of $28,422, about $338K a year.
 
@@ -134,7 +139,7 @@ back.
 
 ### 5. Evidence: how we know
 
-On screen: agent versions and best-run scores; the cost basis (tokens,
+On screen: agent versions and best-run scores; cost efficiency (tokens,
 prices, per-1K cost) with its source; and the caveats.
 
 > Every number traces back to a run: the same 100 items, the same judge, and

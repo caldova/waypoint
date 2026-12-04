@@ -118,13 +118,13 @@ export interface AnalystQualityFile {
 
 /**
  * The pipeline runs the Build and Optimize rungs on two frontier models ("tracks"); the Train rung is always the
- * RFT-tuned MAI-2. `?track=` picks which frontier pair the ladder reads; the evidence tables show every arm.
+ * RFT-tuned MAI Code 2 Flash. `?track=` picks which frontier pair the ladder reads; the evidence tables show every arm.
  */
 export const TRACKS = ["astra62", "astra"] as const;
 export type TrackId = (typeof TRACKS)[number];
 export const DEFAULT_TRACK: TrackId = "astra62";
 export const RFT_ARM = "mai2-rft";
-/** The untuned MAI-2 arm, shown beside the Train rung so the RFT gain is visible. */
+/** The untuned MAI Code 2 Flash arm, shown beside the Train rung so the RFT gain is visible. */
 export const BEFORE_RFT_ARM = "mai2-base";
 /** Column order for the evidence tables; arms the file doesn't report are skipped. */
 export const ARM_ORDER = [
@@ -329,6 +329,13 @@ export function resolveCostArm(costModel: CostModel | undefined, arm: string): R
 }
 
 /** USD for one review: (input tokens × input price + output tokens × output price) / 1M; null if any input is missing. */
+/** Display form of a dated model ID: `mai-code-2-flash-2026-11-17` → `mai-code-2-flash (2026-11-17)`. */
+export function modelIdLabel(id: string | null | undefined): string | null {
+  if (!id) return null;
+  const m = /^(.*)-(\d{4}-\d{2}-\d{2})$/.exec(id);
+  return m ? `${m[1]} (${m[2]})` : id;
+}
+
 export function costPerReview(cost: Partial<CostArm>): number | null {
   const inTok = num(cost.input_tokens_mean);
   const outTok = num(cost.output_tokens_mean);
@@ -416,7 +423,7 @@ export function buildStory(
     passThreshold: num(file.grader?.pass_threshold),
     benchmarkRows: num(file.benchmark?.splits?.[split]?.rows),
     rftTrainRows: num(file.rft_job?.train_rows),
-    rftBaseModel: file.rft_job?.base_model ?? null,
+    rftBaseModel: modelIdLabel(file.rft_job?.base_model),
     rftCheckpoint: file.rft_job?.checkpoint ?? null,
     costArms,
     costSource: costModel?.source ?? null,
@@ -432,7 +439,7 @@ export function rungById(story: StoryView, id: RungId): RungView {
   return found;
 }
 
-/** How many times cheaper `to` is than `from` per review (e.g. 100 → "1/100th"); null if either is unmeasured. */
+/** How many times cheaper `to` is than `from` per review (e.g. 104 → "104× more efficient"); null if either is unmeasured. */
 export function costRatio(from: ArmView, to: ArmView): number | null {
   if (from.costPerReview === null || to.costPerReview === null || to.costPerReview <= 0) return null;
   return from.costPerReview / to.costPerReview;
