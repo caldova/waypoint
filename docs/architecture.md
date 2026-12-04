@@ -64,8 +64,9 @@ lifecycle: up to 25 unique invoices, four concurrent starts, active-run reuse,
 ordered results, and independent failures.
 
 Agent quality operations are intentionally separate from the application write
-path. The authenticated `/quality` page explains a five-step loop — run,
-inspect, measure, improve, and release with approval — backed by `castia eval` and `castia optimize`. Use `contract-policy-expert` for
+path. The loop — run, inspect, measure, improve, and release with approval — is
+backed by `castia eval` and `castia optimize`; the authenticated `/quality` page
+presents its outcome as the Contract Policy Analyst story. Use `contract-policy-expert` for
 FoundryIQ-only answer-quality optimization and `contract-agent` for workflow and
 writeback correctness. Cloud credentials, evidence, and approvals stay outside
 the browser.

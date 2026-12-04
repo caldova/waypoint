@@ -78,6 +78,6 @@ real orchestrator-to-recorder run. See
 [docs/deployment.md](../../docs/deployment.md).
 
 Agent quality operations remain outside the governed write path. The `/quality`
-page explains the run, inspect, measure, improve, and approved-release loop;
-`castia eval` and `castia optimize` own cloud credentials,
+page presents the Contract Policy Analyst story (baseline, Agent Optimizer,
+RFT); `castia eval` and `castia optimize` own cloud credentials,
 sanitized artifacts, and protected approvals.
