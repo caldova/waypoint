@@ -44,7 +44,7 @@
       "description": "Decisiones sobre facturas de Caldova y contexto de los agentes"
     },
     "quality": {
-      "title": "Historia de contract-policy-expert - Caldova",
+      "title": "Calidad - Caldova",
       "description": "Prompt base, Agent Optimizer y RFT en MAI Code 2 Flash: calidad y eficiencia de costo de contract-policy-expert"
     }
   },

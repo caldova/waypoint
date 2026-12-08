@@ -44,7 +44,7 @@
       "description": "Caldova invoice decisions and agent context"
     },
     "quality": {
-      "title": "contract-policy-expert story - Caldova",
+      "title": "Quality - Caldova",
       "description": "Baseline prompt, Agent Optimizer and RFT on MAI Code 2 Flash: quality and cost efficiency for contract-policy-expert"
     }
   },
