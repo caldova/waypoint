@@ -19,6 +19,7 @@ import { per1k, volumeFromParam } from "../../lib/qualityStage";
 import { AppHeader } from "../components/AppHeader";
 import { RequireAuth } from "../components/RequireAuth";
 import { Stage, StepDots, useStepReveal } from "../components/quality-story/Stage";
+import { useStepSound } from "../components/quality-story/useStepSound";
 import { useFormat, type Formatters } from "../i18n/format";
 import { pageMeta } from "../i18n/meta";
 
@@ -64,6 +65,7 @@ async function loadFile(signal: AbortSignal): Promise<QualityFile> {
  * payoff step adds the payoff band and the what-if slider. The evidence tables open in a lightbox from the payoff step.
  * `?step=build|optimize|train|payoff` (or `0..3`; the old `evidence` lands on payoff) lands on a step, `?volume=` seeds the slider and `?detail=`
  * opens a rung's card or "How it's calculated". →/PageDown/Space or a click on the stage advances, ←/PageUp goes back.
+ * Each forward step plays a kazoo and clicking the fine-tuned cost cheers; `?sound=0` mutes both.
  */
 export default function QualityStory() {
   const { t } = useTranslation("qualityStory");
@@ -72,6 +74,7 @@ export default function QualityStory() {
   const [error, setError] = useState<string | null>(null);
   const [evidenceOpen, setEvidenceOpen] = useState(false);
   const { step, go, next, section, toggle, close } = useStepReveal(evidenceOpen);
+  useStepSound(step, params.get("sound") !== "0");
   const requestedTrack = parseTrack(params.get("track"));
   const requestedSplit = params.get("split");
   const story = useMemo(
