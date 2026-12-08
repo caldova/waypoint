@@ -1,4 +1,21 @@
-// Confetti for the cheapest monthly cost figure, ported from the Alaska agent-improvements page (canvas only, no sound).
+// Confetti and cheers for the cheapest monthly cost figure, ported from the Alaska agent-improvements page.
+import { playSound, preloadSound, stopSound } from "../../../lib/demoAudio";
+
+const CHEERS_SRC = "/sounds/audience-cheers.mp3";
+
+/** Fetches and decodes once; a user gesture unlocks playback without an audible warmup. */
+export function preloadCheers() {
+  preloadSound(CHEERS_SRC);
+}
+
+export function playCheers() {
+  playSound(CHEERS_SRC);
+}
+
+export function stopCheers() {
+  stopSound(CHEERS_SRC);
+}
+
 const COLORS = ["#1e3a8a", "#2563eb", "#0ea5e9", "#14b8a6", "#f59e0b", "#d97706", "#10b981"];
 const DURATION_MS = 2200;
 

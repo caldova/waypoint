@@ -31,7 +31,7 @@ import {
   type Section,
 } from "../../../lib/qualityStage";
 import { useFormat, type Formatters } from "../../i18n/format";
-import { confettiBurst } from "./confetti";
+import { confettiBurst, playCheers, preloadCheers, stopCheers } from "./confetti";
 
 /** `px` at 1080 tall, scaled by the page's `--u` so the stage fits shorter viewports. */
 const fit = (px: number) => `calc(${px} * var(--u, 1px))`;
@@ -330,11 +330,18 @@ const FIGURE_H = fit(64);
 /**
  * Each rung's model cost for a month at the what-if volume, revealed with its rung. Bars share one scale so they never
  * change length between steps. A rung without cost inputs shows no figure or bar, never a zero.
- * Clicking the cheapest figure throws confetti.
+ * Clicking the cheapest figure (the fine-tuned rung) throws confetti and cheers (`?sound=0` keeps the confetti, mutes the cheers).
  */
 function CostBeats({ story, step, volume }: { story: StoryView; step: number; volume: number }) {
   const { t } = useTranslation("qualityStory");
   const fmt = useFormat();
+  const [params] = useSearchParams();
+  const sound = params.get("sound") !== "0";
+  useEffect(() => {
+    if (!sound) return;
+    preloadCheers();
+    return stopCheers;
+  }, [sound]);
   const costs = story.rungs.map((r) => r.costPerReview).filter((c): c is number => c !== null);
   const maxCost = Math.max(...costs);
   const cheapest = Math.min(...costs);
@@ -343,6 +350,7 @@ function CostBeats({ story, step, volume }: { story: StoryView; step: number; vo
   const celebrate = (e: ReactMouseEvent<HTMLButtonElement>) => {
     const box = e.currentTarget.getBoundingClientRect();
     confettiBurst(box.left + box.width / 2, box.top + box.height / 2);
+    if (sound) playCheers();
   };
   return (
     <div className={anyShown ? "" : "invisible"} aria-hidden={!anyShown}>
