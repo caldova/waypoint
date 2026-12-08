@@ -44,7 +44,7 @@
       "description": "Caldova 發票決策與 agent 判斷依據"
     },
     "quality": {
-      "title": "contract-policy-expert 故事 - Caldova",
+      "title": "品質 - Caldova",
       "description": "基準 Prompt、Agent Optimizer 與以 RFT 微調的 MAI Code 2 Flash：contract-policy-expert 的品質與成本效率"
     }
   },
