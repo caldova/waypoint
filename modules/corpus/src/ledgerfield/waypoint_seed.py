@@ -38,7 +38,13 @@ SCENARIO_DESCRIPTIONS = {
     "wps-unmatched-invoice": "Invoice lines missing PO, batch, or operational authorization.",
     "wps-duplicate-submission": "Duplicate invoice submissions across supplier channels.",
     "wps-storage-condition": "Storage surcharges requiring approved temperature-control evidence.",
+    "wps-contract-rate-change": (
+        "Per-unit invoices checked against the contracted rate in force on each delivery date."
+    ),
 }
+
+CONTRACT_TERMS_RELATIVE_PATH = Path("contracts") / "contract-terms.json"
+DEFAULT_CONTRACT_EFFECTIVE_DATE = "2026-01-01"
 
 POLICY_INVOICE_RECONCILIATION = "policy-invoice-reconciliation-policy"
 POLICY_DISPUTE_RECOVERY = "policy-invoice-dispute-and-recovery-procedure"
@@ -128,7 +134,9 @@ def build_waypoint_seed(root: Path | None = None) -> dict[str, Any]:
         invoice = _invoice(decision, suppliers, generated_at, index)
         finding = _finding(decision, contract_ids_by_supplier)
         invoice_evidence = _evidence(decision, finding["id"], invoice["id"])
-        invoice_lines = [_decision_line(decision, invoice["id"]), _supporting_line(decision, invoice["id"])]
+        invoice_lines = [_decision_line(decision, invoice["id"])]
+        if not decision.get("single_line"):
+            invoice_lines.append(_supporting_line(decision, invoice["id"]))
 
         invoice["lines"] = invoice_lines
         invoice["findings"] = [finding]
@@ -287,37 +295,48 @@ def waypoint_seed_counts(payload: dict[str, Any]) -> dict[str, int]:
 
 
 def _supplier(supplier: dict[str, Any]) -> dict[str, Any]:
+    metadata: dict[str, Any] = {
+        "region": supplier["region"],
+        "specialty": supplier["specialty"],
+        "contract_model": supplier["contract_model"],
+        "invoice_categories": supplier["invoice_categories"],
+        "reconciliation_focus": supplier["reconciliation_focus"],
+        "risk_examples": supplier["risk_examples"],
+    }
+    # Optional identity a supplier is known by outside the corpus (e.g. the ERP vendor id).
+    for key in ("display_id", "legal_name"):
+        if supplier.get(key):
+            metadata[key] = supplier[key]
     return {
         "id": supplier["id"],
         "name": supplier["name"],
         "status": "active",
         "category": supplier["supplier_type"],
-        "metadata": {
-            "region": supplier["region"],
-            "specialty": supplier["specialty"],
-            "contract_model": supplier["contract_model"],
-            "invoice_categories": supplier["invoice_categories"],
-            "reconciliation_focus": supplier["reconciliation_focus"],
-            "risk_examples": supplier["risk_examples"],
-        },
+        "metadata": metadata,
     }
 
 
 def _contract_documents(data_root: Path) -> list[dict[str, Any]]:
+    terms_path = data_root / CONTRACT_TERMS_RELATIVE_PATH
+    terms = read_json(terms_path)["documents"] if terms_path.exists() else {}
     documents = []
     for path in sorted((data_root / "contracts" / "source-markdown").glob("*.md")):
         supplier_id = path.name[:7]
+        document_terms = terms.get(path.stem, {})
         documents.append(
             {
                 "id": f"contract-{path.stem}",
                 "supplier_id": supplier_id,
                 "title": _markdown_title(path),
                 "document_type": "contract",
-                "effective_date": "2026-01-01",
+                "effective_date": document_terms.get(
+                    "effective_date", DEFAULT_CONTRACT_EFFECTIVE_DATE
+                ),
                 "uri": _uri(path, data_root),
                 "metadata": {
                     "source_format": "markdown",
                     "generated_docx_uri": f"data/contracts/docx/{path.with_suffix('.docx').name}",
+                    **document_terms.get("metadata", {}),
                 },
             }
         )
@@ -379,7 +398,13 @@ def _invoice(
     generated_at: str,
     index: int,
 ) -> dict[str, Any]:
-    invoice_date = date(2026, 8, 3) + timedelta(days=index * 3)
+    # Decisions may pin real invoice facts; otherwise dates are synthesized from the row index.
+    overrides = decision.get("invoice", {})
+    if overrides.get("invoice_date"):
+        invoice_date = date.fromisoformat(overrides["invoice_date"])
+    else:
+        invoice_date = date(2026, 8, 3) + timedelta(days=index * 3)
+    due_date = overrides.get("due_date") or (invoice_date + timedelta(days=45)).isoformat()
     supplier = next(item for item in suppliers if item["id"] == decision["supplier_id"])
     invoice_id = decision["invoice_id"]
     artifact_name = f"{decision['supplier_id']}-{invoice_id.lower()}"
@@ -389,8 +414,9 @@ def _invoice(
         "scenario_id": decision["scenario_id"],
         "invoice_number": invoice_id,
         "invoice_date": invoice_date.isoformat(),
-        "due_date": (invoice_date + timedelta(days=45)).isoformat(),
-        "status": "approved" if decision["status"] == "approved" else "open",
+        "due_date": due_date,
+        "status": overrides.get("status")
+        or ("approved" if decision["status"] == "approved" else "open"),
         "currency": "USD",
         "total_amount": _decimal_string(decision["invoice_amount"]),
         "html_uri": f"data/waypoint/invoices/html/{artifact_name}.html",
@@ -400,6 +426,7 @@ def _invoice(
             "generated_at": generated_at,
             "artifact_uri_status": "synthesized",
             "source_decision_uri": f"data/waypoint/invoice-decisions.json#/{invoice_id}",
+            **overrides.get("metadata", {}),
         },
     }
 
@@ -449,8 +476,10 @@ def _finding(
     contract_ids_by_supplier: dict[str, list[str]],
 ) -> dict[str, Any]:
     invoice_id = decision["invoice_id"]
-    contract_document_ids = contract_ids_by_supplier.get(decision["supplier_id"], [])
-    policy_ids = POLICY_IDS_BY_INVOICE.get(invoice_id, [])
+    contract_document_ids = decision.get("contract_document_ids") or contract_ids_by_supplier.get(
+        decision["supplier_id"], []
+    )
+    policy_ids = decision.get("policy_ids") or POLICY_IDS_BY_INVOICE.get(invoice_id, [])
     return {
         "id": f"finding-{invoice_id.lower()}",
         "invoice_id": invoice_id,
@@ -464,7 +493,8 @@ def _finding(
         "contract_document_ids": contract_document_ids,
         "policy_ids": policy_ids,
         "metadata": {
-            "basis_summary": BASIS_SUMMARIES_BY_INVOICE[invoice_id],
+            "basis_summary": decision.get("basis_summary")
+            or BASIS_SUMMARIES_BY_INVOICE[invoice_id],
             "display_category": decision["category"],
             "source_labels": decision["sources"],
             "source_decision_uri": f"data/waypoint/invoice-decisions.json#/{invoice_id}",

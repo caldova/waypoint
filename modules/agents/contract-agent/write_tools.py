@@ -34,7 +34,7 @@ from tools import _as_list, _float, _str_list, _WaypointClient, is_waypoint_conf
 
 # Closed vocabularies mirrored from the Waypoint API cases schemas.
 DECISIONS = {"approve", "recover", "escalate", "review"}
-DRAFT_TYPES = {"supplier_dispute", "escalation_packet", "approval_summary"}
+DRAFT_TYPES = {"supplier_dispute", "escalation_packet", "approval_summary", "finance_review"}
 CLASSIFICATIONS = {"standard", "confidential", "ip_sensitive", "restricted"}
 
 # Deterministic policy-check vocabularies (mirror the assurance workflow).
@@ -42,7 +42,7 @@ _ESCALATE_FINDING_STATUSES = {"escalate", "escalated", "disputed"}
 _CLEAN_FINDING_STATUSES = {"approved", "approve", "matched", "clean"}
 _ACTIONABLE_SEVERITIES = {"high", "critical"}
 
-_INVOICE_REF_RE = re.compile(r"inv-\d{4}-\d{3,}", re.IGNORECASE)
+_INVOICE_REF_RE = re.compile(r"inv-[a-z0-9]+-\d{3,}", re.IGNORECASE)
 
 _RESULT_SHAPE = """{
   "invoice_id": "INV-2026-08034",
@@ -56,7 +56,7 @@ _RESULT_SHAPE = """{
   "classification": "standard|confidential|ip_sensitive|restricted",
   "evidence_ids": ["optional evidence ref ids"],
   "proposed_next_actions": ["optional action labels"],
-  "draft": {"draft_type": "supplier_dispute|escalation_packet|approval_summary",
+  "draft": {"draft_type": "supplier_dispute|escalation_packet|approval_summary|finance_review",
             "title": "draft title", "body": "draft body"}
 }"""
 

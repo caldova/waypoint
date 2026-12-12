@@ -115,6 +115,7 @@
     "approved_quality_work": "Trabajo de calidad aprobado",
     "approved_surge_work": "Trabajo de demanda pico aprobado",
     "batch_reconciliation": "Conciliación de lotes",
+    "contract_rate": "Tarifa contractual",
     "duplicate_invoice": "Factura duplicada",
     "duplicate_qa_charge": "Cargo de QA duplicado",
     "ip_sensitive_tooling": "Herramental sensible a PI",
@@ -133,6 +134,7 @@
   "scenario": {
     "api-handling": "Manejo de API (principio activo)",
     "approved-surge": "Demanda pico aprobada",
+    "contract-rate-change": "Cambio de tarifa contractual",
     "duplicate-submission": "Envío duplicado",
     "ip-sensitive-work": "Trabajo sensible a PI",
     "matched-production": "Producción conciliada",
@@ -162,7 +164,8 @@
   "draftType": {
     "supplier_dispute": "Disputa con el proveedor",
     "approval_summary": "Resumen de aprobación",
-    "escalation_packet": "Paquete de escalamiento"
+    "escalation_packet": "Paquete de escalamiento",
+    "finance_review": "Finanzas (Cuentas por pagar)"
   },
   "classification": {
     "standard": "estándar",

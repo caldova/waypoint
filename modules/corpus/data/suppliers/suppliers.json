@@ -163,5 +163,18 @@
     "invoice_categories": ["site addition packet", "variation submission", "regulatory response", "document translation"],
     "reconciliation_focus": ["milestone approval", "submission evidence", "country scope", "contracted translation rate"],
     "risk_examples": ["variation submission billed for unapproved country", "translation charged above contracted rate", "response milestone billed before authority acknowledgement"]
+  },
+  {
+    "id": "sup-016",
+    "name": "Annterra Pharma Ltd",
+    "display_id": "SUP-0417",
+    "legal_name": "Annterra Pharma Ltd",
+    "supplier_type": "contract_manufacturer",
+    "region": "North America",
+    "specialty": "finished-dose tablet manufacturing and bottle packaging",
+    "contract_model": "unit_price",
+    "invoice_categories": ["finished-dose bottles"],
+    "reconciliation_focus": ["contracted unit price by delivery date", "monthly volume cap", "purchase order match"],
+    "risk_examples": ["invoice billed at the pre-amendment unit price after a contracted rate change"]
   }
 ]

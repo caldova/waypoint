@@ -261,7 +261,10 @@
     "openPdf": "開啟發票 PDF",
     "noSend": "Caldova 只會記錄此案件，不會從此面板寄送電子郵件或送出核准。",
     "reviewerNotes": "審查者備註（{{count}}）",
-    "actionSeparator": "、"
+    "actionSeparator": "、",
+    "financeTitle": "給財務部（應付帳款）的草稿",
+    "financeNote": "Waypoint 只會記錄這份草稿，絕不會自動寄出。須由專人審閱並核准後，才會交給財務部。",
+    "copyFinance": "複製財務草稿"
   },
   "notRun": {
     "activeTitle": "Agent 正在處理此發票",
@@ -272,6 +275,42 @@
     "starting": "正在啟動稽核…",
     "run": "執行稽核…",
     "hint": "可能需要數分鐘，執行前會先請您確認。"
+  },
+  "rateCheck": {
+    "title": "費率核對",
+    "contractedRate": "合約費率",
+    "billedRate": "請款費率",
+    "overbilled": "溢收金額",
+    "overbilledSince": "{{date}} 起溢收",
+    "perUnit": "每{{unit}}",
+    "perUnitFrom": "每{{unit}}，自 {{date}} 起",
+    "perUnitLatest": "每{{unit}}，最新發票 {{invoice}}",
+    "invoicesAndUnits_other": "{{count}} 張發票 · {{quantity}} {{units}}",
+    "basis": "合約費率依據：{{contract}}。",
+    "units": {
+      "unit": "單位",
+      "bottle": "瓶"
+    },
+    "unitsPlural": {
+      "unit": "單位",
+      "bottle": "瓶"
+    },
+    "chart": {
+      "caption": "{{supplier}} 發票與合約費率比較",
+      "range": "{{currency}}／每{{unit}} · {{range}}",
+      "title": "各張發票請款費率與合約費率比較",
+      "descAbove": "{{total}} 張發票中有 {{count}} 張高於合約費率請款。{{annotation}}。",
+      "descWithin": "全部 {{total}} 張發票皆在合約費率內請款。",
+      "effective": "新費率自 {{date}} 生效",
+      "contract": "合約 {{rate}}",
+      "stillBilled": "仍以 {{rate}} 請款",
+      "billedAbove": "高於合約請款",
+      "annotation": "{{difference}} × {{quantity}} {{units}} = {{total}}",
+      "annotationTotal": "溢收合計 = {{total}}",
+      "legendContract": "合約費率",
+      "legendWithin": "發票在合約內",
+      "legendAbove": "發票高於合約"
+    }
   },
   "record": {
     "lines": "發票明細",

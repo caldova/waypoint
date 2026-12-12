@@ -115,6 +115,7 @@
     "approved_quality_work": "已核准品質作業",
     "approved_surge_work": "已核准增產作業",
     "batch_reconciliation": "批次紀錄對帳",
+    "contract_rate": "合約費率",
     "duplicate_invoice": "重複發票",
     "duplicate_qa_charge": "重複品保（QA）費用",
     "ip_sensitive_tooling": "涉及 IP 的治具設定",
@@ -133,6 +134,7 @@
   "scenario": {
     "api-handling": "原料藥（API）處理",
     "approved-surge": "已核准增產",
+    "contract-rate-change": "合約費率變更",
     "duplicate-submission": "重複提交",
     "ip-sensitive-work": "涉及 IP 的作業",
     "matched-production": "生產（比對相符）",
@@ -162,7 +164,8 @@
   "draftType": {
     "supplier_dispute": "供應商爭議函",
     "approval_summary": "核准摘要",
-    "escalation_packet": "呈報資料包"
+    "escalation_packet": "呈報資料包",
+    "finance_review": "財務部（應付帳款）"
   },
   "classification": {
     "standard": "一般",

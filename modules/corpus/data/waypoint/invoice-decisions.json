@@ -386,6 +386,295 @@
         "sku": "QA-HOLD",
         "purchase_order": "PO-NFF-8690"
       }
+    },
+    {
+      "invoice_id": "INV-ANN-2606",
+      "supplier_id": "sup-016",
+      "scenario_id": "wps-contract-rate-change",
+      "status": "approved",
+      "category": "Matched production",
+      "severity": "low",
+      "overpayment_amount": 0,
+      "invoice_amount": 150150,
+      "summary": "Billed $3.85 per bottle for 39,000 bottles, matching the MSA Schedule A rate in force before 1 Oct 2026.",
+      "sources": [
+        "PO",
+        "Annterra MSA"
+      ],
+      "line": {
+        "description": "Tralvexa 20 mg film-coated tablets, 30-count HDPE bottle",
+        "quantity": 39000,
+        "unit_price": 3.85,
+        "sku": "TRX-20-30",
+        "purchase_order": "PO-CAL-24-1183"
+      },
+      "invoice": {
+        "invoice_date": "2026-06-30",
+        "status": "paid",
+        "metadata": {
+          "payment_status": "Paid",
+          "payment_terms": "Net 45",
+          "delivery_period": "2026-06",
+          "supplier_display_id": "SUP-0417"
+        }
+      },
+      "single_line": true,
+      "basis_summary": "Annterra MSA Schedule A ($3.85 per bottle before 1 Oct 2026) + invoice reconciliation policy satisfied.",
+      "contract_document_ids": [
+        "contract-sup-016-annterra-pharma-master-supply-agreement"
+      ],
+      "policy_ids": [
+        "policy-invoice-reconciliation-policy"
+      ]
+    },
+    {
+      "invoice_id": "INV-ANN-2607",
+      "supplier_id": "sup-016",
+      "scenario_id": "wps-contract-rate-change",
+      "status": "approved",
+      "category": "Matched production",
+      "severity": "low",
+      "overpayment_amount": 0,
+      "invoice_amount": 157850,
+      "summary": "Billed $3.85 per bottle for 41,000 bottles, matching the MSA Schedule A rate in force before 1 Oct 2026.",
+      "sources": [
+        "PO",
+        "Annterra MSA"
+      ],
+      "line": {
+        "description": "Tralvexa 20 mg film-coated tablets, 30-count HDPE bottle",
+        "quantity": 41000,
+        "unit_price": 3.85,
+        "sku": "TRX-20-30",
+        "purchase_order": "PO-CAL-24-1183"
+      },
+      "invoice": {
+        "invoice_date": "2026-07-31",
+        "status": "paid",
+        "metadata": {
+          "payment_status": "Paid",
+          "payment_terms": "Net 45",
+          "delivery_period": "2026-07",
+          "supplier_display_id": "SUP-0417"
+        }
+      },
+      "single_line": true,
+      "basis_summary": "Annterra MSA Schedule A ($3.85 per bottle before 1 Oct 2026) + invoice reconciliation policy satisfied.",
+      "contract_document_ids": [
+        "contract-sup-016-annterra-pharma-master-supply-agreement"
+      ],
+      "policy_ids": [
+        "policy-invoice-reconciliation-policy"
+      ]
+    },
+    {
+      "invoice_id": "INV-ANN-2608",
+      "supplier_id": "sup-016",
+      "scenario_id": "wps-contract-rate-change",
+      "status": "approved",
+      "category": "Matched production",
+      "severity": "low",
+      "overpayment_amount": 0,
+      "invoice_amount": 154000,
+      "summary": "Billed $3.85 per bottle for 40,000 bottles, matching the MSA Schedule A rate in force before 1 Oct 2026.",
+      "sources": [
+        "PO",
+        "Annterra MSA"
+      ],
+      "line": {
+        "description": "Tralvexa 20 mg film-coated tablets, 30-count HDPE bottle",
+        "quantity": 40000,
+        "unit_price": 3.85,
+        "sku": "TRX-20-30",
+        "purchase_order": "PO-CAL-24-1183"
+      },
+      "invoice": {
+        "invoice_date": "2026-08-31",
+        "status": "paid",
+        "metadata": {
+          "payment_status": "Paid",
+          "payment_terms": "Net 45",
+          "delivery_period": "2026-08",
+          "supplier_display_id": "SUP-0417"
+        }
+      },
+      "single_line": true,
+      "basis_summary": "Annterra MSA Schedule A ($3.85 per bottle before 1 Oct 2026) + invoice reconciliation policy satisfied.",
+      "contract_document_ids": [
+        "contract-sup-016-annterra-pharma-master-supply-agreement"
+      ],
+      "policy_ids": [
+        "policy-invoice-reconciliation-policy"
+      ]
+    },
+    {
+      "invoice_id": "INV-ANN-2609",
+      "supplier_id": "sup-016",
+      "scenario_id": "wps-contract-rate-change",
+      "status": "approved",
+      "category": "Matched production",
+      "severity": "low",
+      "overpayment_amount": 0,
+      "invoice_amount": 165550,
+      "summary": "Billed $3.85 per bottle for 43,000 bottles, matching the MSA Schedule A rate in force before 1 Oct 2026.",
+      "sources": [
+        "PO",
+        "Annterra MSA"
+      ],
+      "line": {
+        "description": "Tralvexa 20 mg film-coated tablets, 30-count HDPE bottle",
+        "quantity": 43000,
+        "unit_price": 3.85,
+        "sku": "TRX-20-30",
+        "purchase_order": "PO-CAL-24-1183"
+      },
+      "invoice": {
+        "invoice_date": "2026-09-30",
+        "status": "paid",
+        "metadata": {
+          "payment_status": "Paid",
+          "payment_terms": "Net 45",
+          "delivery_period": "2026-09",
+          "supplier_display_id": "SUP-0417"
+        }
+      },
+      "single_line": true,
+      "basis_summary": "Annterra MSA Schedule A ($3.85 per bottle before 1 Oct 2026) + invoice reconciliation policy satisfied.",
+      "contract_document_ids": [
+        "contract-sup-016-annterra-pharma-master-supply-agreement"
+      ],
+      "policy_ids": [
+        "policy-invoice-reconciliation-policy"
+      ]
+    },
+    {
+      "invoice_id": "INV-ANN-2610",
+      "supplier_id": "sup-016",
+      "scenario_id": "wps-contract-rate-change",
+      "status": "recover",
+      "category": "Contract rate",
+      "severity": "high",
+      "overpayment_amount": 18000,
+      "invoice_amount": 154000,
+      "summary": "Billed $3.85 per bottle for 40,000 bottles after MSA Amendment 2 set $3.40 from 1 Oct 2026: $18,000.00 overbilled; the invoice is already paid, so recover the overbilled amount as a credit (MSA cl. 5.4).",
+      "sources": [
+        "PO",
+        "MSA Amendment 2",
+        "Annterra MSA"
+      ],
+      "line": {
+        "description": "Tralvexa 20 mg film-coated tablets, 30-count HDPE bottle",
+        "quantity": 40000,
+        "unit_price": 3.85,
+        "sku": "TRX-20-30",
+        "purchase_order": "PO-CAL-24-1183"
+      },
+      "invoice": {
+        "invoice_date": "2026-10-31",
+        "status": "paid",
+        "metadata": {
+          "payment_status": "Paid",
+          "payment_terms": "Net 45",
+          "delivery_period": "2026-10",
+          "supplier_display_id": "SUP-0417"
+        }
+      },
+      "single_line": true,
+      "basis_summary": "MSA Amendment 2 ($3.40 per bottle from 1 Oct 2026) + MSA cl. 5.4 credit terms + reconciliation and dispute policies.",
+      "contract_document_ids": [
+        "contract-sup-016-annterra-pharma-master-supply-agreement",
+        "contract-sup-016-annterra-pharma-msa-amendment-2"
+      ],
+      "policy_ids": [
+        "policy-invoice-reconciliation-policy",
+        "policy-invoice-dispute-and-recovery-procedure"
+      ]
+    },
+    {
+      "invoice_id": "INV-ANN-2611",
+      "supplier_id": "sup-016",
+      "scenario_id": "wps-contract-rate-change",
+      "status": "recover",
+      "category": "Contract rate",
+      "severity": "high",
+      "overpayment_amount": 18900,
+      "invoice_amount": 161700,
+      "summary": "Billed $3.85 per bottle for 42,000 bottles after MSA Amendment 2 set $3.40 from 1 Oct 2026: $18,900.00 overbilled; the invoice is already approved for payment, so recover the overbilled amount as a credit (MSA cl. 5.4).",
+      "sources": [
+        "PO",
+        "MSA Amendment 2",
+        "Annterra MSA"
+      ],
+      "line": {
+        "description": "Tralvexa 20 mg film-coated tablets, 30-count HDPE bottle",
+        "quantity": 42000,
+        "unit_price": 3.85,
+        "sku": "TRX-20-30",
+        "purchase_order": "PO-CAL-24-1183"
+      },
+      "invoice": {
+        "invoice_date": "2026-11-30",
+        "status": "approved_for_payment",
+        "metadata": {
+          "payment_status": "Approved for payment",
+          "payment_terms": "Net 45",
+          "delivery_period": "2026-11",
+          "supplier_display_id": "SUP-0417"
+        }
+      },
+      "single_line": true,
+      "basis_summary": "MSA Amendment 2 ($3.40 per bottle from 1 Oct 2026) + MSA cl. 5.4 credit terms + reconciliation and dispute policies.",
+      "contract_document_ids": [
+        "contract-sup-016-annterra-pharma-master-supply-agreement",
+        "contract-sup-016-annterra-pharma-msa-amendment-2"
+      ],
+      "policy_ids": [
+        "policy-invoice-reconciliation-policy",
+        "policy-invoice-dispute-and-recovery-procedure"
+      ]
+    },
+    {
+      "invoice_id": "INV-ANN-2612",
+      "supplier_id": "sup-016",
+      "scenario_id": "wps-contract-rate-change",
+      "status": "review",
+      "category": "Contract rate",
+      "severity": "high",
+      "overpayment_amount": 17100,
+      "invoice_amount": 146300,
+      "summary": "Billed $3.85 per bottle for 38,000 bottles after MSA Amendment 2 set $3.40 from 1 Oct 2026: $17,100.00 overbilled; the invoice is not yet approved, so hold the overbilled amount before payment (MSA cl. 5.4).",
+      "sources": [
+        "PO",
+        "MSA Amendment 2",
+        "Annterra MSA"
+      ],
+      "line": {
+        "description": "Tralvexa 20 mg film-coated tablets, 30-count HDPE bottle",
+        "quantity": 38000,
+        "unit_price": 3.85,
+        "sku": "TRX-20-30",
+        "purchase_order": "PO-CAL-24-1183"
+      },
+      "invoice": {
+        "invoice_date": "2026-12-31",
+        "status": "received",
+        "metadata": {
+          "payment_status": "Received – pending approval",
+          "payment_terms": "Net 45",
+          "delivery_period": "2026-12",
+          "supplier_display_id": "SUP-0417"
+        }
+      },
+      "single_line": true,
+      "basis_summary": "MSA Amendment 2 ($3.40 per bottle from 1 Oct 2026) + MSA cl. 5.4 credit terms + reconciliation and dispute policies.",
+      "contract_document_ids": [
+        "contract-sup-016-annterra-pharma-master-supply-agreement",
+        "contract-sup-016-annterra-pharma-msa-amendment-2"
+      ],
+      "policy_ids": [
+        "policy-invoice-reconciliation-policy",
+        "policy-invoice-dispute-and-recovery-procedure"
+      ]
     }
   ]
 }

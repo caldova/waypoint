@@ -22,6 +22,7 @@ import {
 import { integrationForLane } from "../../lib/integrations";
 import { authFetch } from "../../lib/msalAuth";
 import { AppHeader } from "../components/AppHeader";
+import { RateCheckPanel, type RateCheck } from "../components/RateCheckPanel";
 import { useAuth } from "../components/AuthProvider";
 import { RequireAuth } from "../components/RequireAuth";
 import { useModalDialog } from "../hooks/useModalDialog";
@@ -2751,6 +2752,28 @@ function DecisionDrawer({
     setSelectedCaseId(null);
   }, [decision.invoice_id]);
 
+  const [rateCheck, setRateCheck] = useState<RateCheck | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    setRateCheck(null);
+    void (async () => {
+      try {
+        const response = await tracedFetch(
+          "fetchInvoiceRateCheck",
+          `/api/invoices/${encodeURIComponent(decision.invoice_id)}/rate-check`,
+        );
+        if (response.ok && !cancelled) {
+          setRateCheck((await response.json()) as RateCheck);
+        }
+      } catch {
+        // The rate check is supplementary; the drawer works without it.
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [decision.invoice_id]);
+
   const finding = decision.has_agent_decision ? detail?.findings[0] : undefined;
   const contractIds = finding?.contract_document_ids ?? decision.contract_document_ids;
   const policyIds = finding?.policy_ids ?? decision.policy_ids;
@@ -3060,6 +3083,8 @@ function DecisionDrawer({
               onViewActivity={onViewActivity}
             />
           )}
+
+          {rateCheck ? <RateCheckPanel check={rateCheck} /> : null}
 
           <InvoiceRecordDetails
             decision={decision}
@@ -3763,13 +3788,17 @@ function NextStepSection({
   onOpenDocument: (type: "contract" | "policy", id: string) => void;
 }) {
   const { t } = useTranslation("invoices");
+  const fmt = useFormat();
   const labels = useLabels();
   const key = verdict === "recovery" ? "recover" : verdict;
   const step = Object.prototype.hasOwnProperty.call(NEXT_STEPS, key)
     ? NEXT_STEPS[key as keyof typeof NEXT_STEPS]
     : undefined;
   const escalationDraft = drafts.find((draft) => draft.draft_type === "escalation_packet");
-  const reviewerNotes = drafts.filter((draft) => draft.draft_type !== "supplier_dispute");
+  const financeDraft = drafts.find((draft) => draft.draft_type === "finance_review") ?? null;
+  const reviewerNotes = drafts.filter(
+    (draft) => draft.draft_type !== "supplier_dispute" && draft.draft_type !== "finance_review",
+  );
   const proposed = recommendation?.proposed_next_actions ?? [];
   const contract = basisDocuments.find((document) => document.type === "contract");
 
@@ -3831,6 +3860,25 @@ function NextStepSection({
       <p className="mt-3 text-xs text-slate-600">
         {t("nextStep.noSend")}
       </p>
+      {financeDraft ? (
+        <div className="mt-4 border-t border-slate-200 pt-4" data-testid="finance-draft">
+          <p className="text-sm font-semibold text-slate-950">{t("nextStep.financeTitle")}</p>
+          <p className="mt-0.5 text-sm font-medium text-slate-900">{financeDraft.title}</p>
+          <blockquote className="mt-2 whitespace-pre-wrap rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-800">
+            {financeDraft.body}
+          </blockquote>
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+            <CopyButton text={financeDraft.body} label={t("nextStep.copyFinance")} />
+            <p className="text-xs text-slate-600">
+              {t("supplier.draftedBy", {
+                author: financeDraft.created_by,
+                date: formatRunDateTime(fmt, financeDraft.created_at),
+              })}
+            </p>
+          </div>
+          <p className="mt-2 text-xs text-slate-600">{t("nextStep.financeNote")}</p>
+        </div>
+      ) : null}
       {reviewerNotes.length > 0 ? (
         <details className="group mt-3 border-t border-slate-200 pt-3">
           <summary className="flex cursor-pointer list-none items-center gap-1.5 text-sm font-semibold text-slate-800">
