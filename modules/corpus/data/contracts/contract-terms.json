@@ -1,0 +1,51 @@
+{
+  "description": "Structured terms for contract source markdown, keyed by file stem. Documents not listed default to effective_date 2026-01-01 and no extra metadata.",
+  "documents": {
+    "sup-016-annterra-pharma-master-supply-agreement": {
+      "effective_date": "2024-07-01",
+      "metadata": {
+        "contract_number": "CAL-MSA-ANN-2024-07",
+        "contract_status": "In force",
+        "sku": "TRX-20-30",
+        "product": "Tralvexa 20 mg film-coated tablets, 30-count HDPE bottle",
+        "volume_cap_per_month": 46000,
+        "payment_terms": "Net 45",
+        "rate_terms": {
+          "sku": "TRX-20-30",
+          "unit": "bottle",
+          "currency": "USD",
+          "base_rate": "3.85"
+        }
+      }
+    },
+    "sup-016-annterra-pharma-msa-amendment-2": {
+      "effective_date": "2026-10-01",
+      "metadata": {
+        "contract_number": "Amendment No. 2 to CAL-MSA-ANN-2024-07",
+        "contract_status": "In force",
+        "signed_date": "2026-09-18",
+        "sku": "TRX-20-30",
+        "product": "Tralvexa 20 mg film-coated tablets, 30-count HDPE bottle",
+        "volume_cap_per_month": 46000,
+        "rate_terms": {
+          "sku": "TRX-20-30",
+          "unit": "bottle",
+          "currency": "USD",
+          "base_rate": "3.85",
+          "new_rate": "3.40",
+          "effective_date": "2026-10-01"
+        }
+      }
+    },
+    "sup-016-annterra-pharma-allerveo-supply-agreement": {
+      "effective_date": "2026-12-07",
+      "metadata": {
+        "contract_number": "CAL-MSA-ANN-2026-12",
+        "contract_status": "Executed – first invoice pending",
+        "sku": "ALV-250-30",
+        "product": "Allerveo 250 mg film-coated tablets, 30-count HDPE bottle",
+        "committed_capacity_per_month": 50000
+      }
+    }
+  }
+}

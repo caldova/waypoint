@@ -91,8 +91,15 @@ uv run ledgerfield generate-waypoint-seed
 
 The command writes `data/waypoint/waypoint-seed.json` from `data/waypoint/invoice-decisions.json` plus the canonical supplier, contract, policy, and scenario sources. The payload contains Waypoint's expected top-level arrays: `suppliers`, `contract_documents`, `policies`, `scenarios`, `invoices`, `findings`, and `evidence`. Each invoice also includes nested `lines`, `findings`, and `evidence`.
 
-The current seed includes 18 invoices for the complete Waypoint invoice work
-queue. Before assurance runs, the UI presents them as unreviewed and withholds
+The current seed includes 25 invoices for the complete Waypoint invoice work
+queue: 18 manufacturing scenario invoices plus Annterra Pharma Ltd's (SUP-0417)
+seven monthly Tralvexa invoices, three of which are billed above the MSA
+Amendment 2 rate ($54,000 overbilled since 1 Oct 2026). A decision can pin real
+invoice facts with optional keys: `invoice` (`invoice_date`, `due_date`,
+`status`, `metadata`), `single_line`, `basis_summary`, `contract_document_ids`,
+and `policy_ids`. Structured contract terms (effective date, contract number,
+`rate_terms`) live in `data/contracts/contract-terms.json`, keyed by contract
+file stem; Waypoint's rate check reads `rate_terms`. Before assurance runs, the UI presents them as unreviewed and withholds
 scenario outcomes from decision and recovery metrics. HTML/PDF fields use stable
 synthesized artifact URIs under `data/waypoint/invoices/html/` and
 `data/waypoint/invoices/pdf/`; Waypoint can store those URIs as references or map
@@ -114,7 +121,7 @@ The payload does not yet carry a top-level `schema_version`; consumers should pi
 
 ### Reproducibility
 
-Seed generation is deterministic: invoice dates derive from a fixed base date plus index, there is no RNG, and the `generated_at` timestamp comes from the committed `generated_at` in `data/waypoint/invoice-decisions.json`. To keep this stable, `generate-waypoint-seed` refuses to fall back to wall-clock time by default. Override or relax this with:
+Seed generation is deterministic: invoice dates derive from a fixed base date plus index (unless a decision pins `invoice.invoice_date`), there is no RNG, and the `generated_at` timestamp comes from the committed `generated_at` in `data/waypoint/invoice-decisions.json`. To keep this stable, `generate-waypoint-seed` refuses to fall back to wall-clock time by default. Override or relax this with:
 
 - `LEDGERFIELD_SEED_GENERATED_AT` — pin the timestamp explicitly (used for reproducible CI runs).
 - `LEDGERFIELD_SEED_ALLOW_WALLCLOCK=1` — opt into non-deterministic wall-clock time (warns).

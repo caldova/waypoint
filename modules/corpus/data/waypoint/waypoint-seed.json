@@ -420,6 +420,30 @@
           "response milestone billed before authority acknowledgement"
         ]
       }
+    },
+    {
+      "id": "sup-016",
+      "name": "Annterra Pharma Ltd",
+      "status": "active",
+      "category": "contract_manufacturer",
+      "metadata": {
+        "region": "North America",
+        "specialty": "finished-dose tablet manufacturing and bottle packaging",
+        "contract_model": "unit_price",
+        "invoice_categories": [
+          "finished-dose bottles"
+        ],
+        "reconciliation_focus": [
+          "contracted unit price by delivery date",
+          "monthly volume cap",
+          "purchase order match"
+        ],
+        "risk_examples": [
+          "invoice billed at the pre-amendment unit price after a contracted rate change"
+        ],
+        "display_id": "SUP-0417",
+        "legal_name": "Annterra Pharma Ltd"
+      }
     }
   ],
   "contract_documents": [
@@ -602,6 +626,73 @@
         "source_format": "markdown",
         "generated_docx_uri": "data/contracts/docx/sup-015-signal-ridge-regulatory-services-agreement.docx"
       }
+    },
+    {
+      "id": "contract-sup-016-annterra-pharma-allerveo-supply-agreement",
+      "supplier_id": "sup-016",
+      "title": "Allerveo Manufacturing and Supply Agreement",
+      "document_type": "contract",
+      "effective_date": "2026-12-07",
+      "uri": "data/contracts/source-markdown/sup-016-annterra-pharma-allerveo-supply-agreement.md",
+      "metadata": {
+        "source_format": "markdown",
+        "generated_docx_uri": "data/contracts/docx/sup-016-annterra-pharma-allerveo-supply-agreement.docx",
+        "contract_number": "CAL-MSA-ANN-2026-12",
+        "contract_status": "Executed \u2013 first invoice pending",
+        "sku": "ALV-250-30",
+        "product": "Allerveo 250 mg film-coated tablets, 30-count HDPE bottle",
+        "committed_capacity_per_month": 50000
+      }
+    },
+    {
+      "id": "contract-sup-016-annterra-pharma-master-supply-agreement",
+      "supplier_id": "sup-016",
+      "title": "Annterra Master Supply Agreement",
+      "document_type": "contract",
+      "effective_date": "2024-07-01",
+      "uri": "data/contracts/source-markdown/sup-016-annterra-pharma-master-supply-agreement.md",
+      "metadata": {
+        "source_format": "markdown",
+        "generated_docx_uri": "data/contracts/docx/sup-016-annterra-pharma-master-supply-agreement.docx",
+        "contract_number": "CAL-MSA-ANN-2024-07",
+        "contract_status": "In force",
+        "sku": "TRX-20-30",
+        "product": "Tralvexa 20 mg film-coated tablets, 30-count HDPE bottle",
+        "volume_cap_per_month": 46000,
+        "payment_terms": "Net 45",
+        "rate_terms": {
+          "sku": "TRX-20-30",
+          "unit": "bottle",
+          "currency": "USD",
+          "base_rate": "3.85"
+        }
+      }
+    },
+    {
+      "id": "contract-sup-016-annterra-pharma-msa-amendment-2",
+      "supplier_id": "sup-016",
+      "title": "MSA Amendment 2",
+      "document_type": "contract",
+      "effective_date": "2026-10-01",
+      "uri": "data/contracts/source-markdown/sup-016-annterra-pharma-msa-amendment-2.md",
+      "metadata": {
+        "source_format": "markdown",
+        "generated_docx_uri": "data/contracts/docx/sup-016-annterra-pharma-msa-amendment-2.docx",
+        "contract_number": "Amendment No. 2 to CAL-MSA-ANN-2024-07",
+        "contract_status": "In force",
+        "signed_date": "2026-09-18",
+        "sku": "TRX-20-30",
+        "product": "Tralvexa 20 mg film-coated tablets, 30-count HDPE bottle",
+        "volume_cap_per_month": 46000,
+        "rate_terms": {
+          "sku": "TRX-20-30",
+          "unit": "bottle",
+          "currency": "USD",
+          "base_rate": "3.85",
+          "new_rate": "3.40",
+          "effective_date": "2026-10-01"
+        }
+      }
     }
   ],
   "policies": [
@@ -659,6 +750,17 @@
       "source_uri": "data/waypoint/invoice-decisions.json#/wps-approved-surge",
       "metadata": {
         "decision_count": 1,
+        "source": "ledgerfield"
+      }
+    },
+    {
+      "id": "wps-contract-rate-change",
+      "name": "Contract Rate Change",
+      "description": "Per-unit invoices checked against the contracted rate in force on each delivery date.",
+      "generated_at": "2026-06-16T00:00:00Z",
+      "source_uri": "data/waypoint/invoice-decisions.json#/wps-contract-rate-change",
+      "metadata": {
+        "decision_count": 7,
         "source": "ledgerfield"
       }
     },
@@ -2555,6 +2657,767 @@
           }
         }
       ]
+    },
+    {
+      "id": "INV-ANN-2606",
+      "supplier_id": "sup-016",
+      "scenario_id": "wps-contract-rate-change",
+      "invoice_number": "INV-ANN-2606",
+      "invoice_date": "2026-06-30",
+      "due_date": "2026-08-14",
+      "status": "paid",
+      "currency": "USD",
+      "total_amount": "150150.00",
+      "html_uri": "data/waypoint/invoices/html/sup-016-inv-ann-2606.html",
+      "pdf_uri": "data/waypoint/invoices/pdf/sup-016-inv-ann-2606.pdf",
+      "metadata": {
+        "supplier_name": "Annterra Pharma Ltd",
+        "generated_at": "2026-06-16T00:00:00Z",
+        "artifact_uri_status": "synthesized",
+        "source_decision_uri": "data/waypoint/invoice-decisions.json#/INV-ANN-2606",
+        "payment_status": "Paid",
+        "payment_terms": "Net 45",
+        "delivery_period": "2026-06",
+        "supplier_display_id": "SUP-0417"
+      },
+      "lines": [
+        {
+          "id": "INV-ANN-2606-L1",
+          "invoice_id": "INV-ANN-2606",
+          "description": "Tralvexa 20 mg film-coated tablets, 30-count HDPE bottle",
+          "quantity": "39000.00",
+          "unit_price": "3.85",
+          "amount": "150150.00",
+          "sku": "TRX-20-30",
+          "purchase_order": "PO-CAL-24-1183",
+          "metadata": {
+            "line_role": "decision_line",
+            "category": "Matched production",
+            "source_status": "approved"
+          }
+        }
+      ],
+      "findings": [
+        {
+          "id": "finding-inv-ann-2606",
+          "invoice_id": "INV-ANN-2606",
+          "scenario_id": "wps-contract-rate-change",
+          "category": "matched_production",
+          "severity": "low",
+          "status": "approved",
+          "summary": "Billed $3.85 per bottle for 39,000 bottles, matching the MSA Schedule A rate in force before 1 Oct 2026.",
+          "overpayment_amount": "0.00",
+          "evidence_ids": [
+            "ev-inv-ann-2606-01",
+            "ev-inv-ann-2606-02"
+          ],
+          "contract_document_ids": [
+            "contract-sup-016-annterra-pharma-master-supply-agreement"
+          ],
+          "policy_ids": [
+            "policy-invoice-reconciliation-policy"
+          ],
+          "metadata": {
+            "basis_summary": "Annterra MSA Schedule A ($3.85 per bottle before 1 Oct 2026) + invoice reconciliation policy satisfied.",
+            "display_category": "Matched production",
+            "source_labels": [
+              "PO",
+              "Annterra MSA"
+            ],
+            "source_decision_uri": "data/waypoint/invoice-decisions.json#/INV-ANN-2606"
+          }
+        }
+      ],
+      "evidence": [
+        {
+          "id": "ev-inv-ann-2606-01",
+          "title": "PO evidence for INV-ANN-2606",
+          "evidence_type": "purchase_order",
+          "invoice_id": "INV-ANN-2606",
+          "finding_id": "finding-inv-ann-2606",
+          "uri": "ledgerfield://operational-evidence/INV-ANN-2606/po",
+          "excerpt": "PO supports review of: Billed $3.85 per bottle for 39,000 bottles, matching the MSA Schedule A rate in force before 1 Oct 2026.",
+          "metadata": {
+            "source_label": "PO",
+            "supplier_id": "sup-016",
+            "scenario_id": "wps-contract-rate-change"
+          }
+        },
+        {
+          "id": "ev-inv-ann-2606-02",
+          "title": "Annterra MSA evidence for INV-ANN-2606",
+          "evidence_type": "contract",
+          "invoice_id": "INV-ANN-2606",
+          "finding_id": "finding-inv-ann-2606",
+          "uri": "data/contracts/source-markdown/sup-016-*",
+          "excerpt": "Annterra MSA supports review of: Billed $3.85 per bottle for 39,000 bottles, matching the MSA Schedule A rate in force before 1 Oct 2026.",
+          "metadata": {
+            "source_label": "Annterra MSA",
+            "supplier_id": "sup-016",
+            "scenario_id": "wps-contract-rate-change"
+          }
+        }
+      ]
+    },
+    {
+      "id": "INV-ANN-2607",
+      "supplier_id": "sup-016",
+      "scenario_id": "wps-contract-rate-change",
+      "invoice_number": "INV-ANN-2607",
+      "invoice_date": "2026-07-31",
+      "due_date": "2026-09-14",
+      "status": "paid",
+      "currency": "USD",
+      "total_amount": "157850.00",
+      "html_uri": "data/waypoint/invoices/html/sup-016-inv-ann-2607.html",
+      "pdf_uri": "data/waypoint/invoices/pdf/sup-016-inv-ann-2607.pdf",
+      "metadata": {
+        "supplier_name": "Annterra Pharma Ltd",
+        "generated_at": "2026-06-16T00:00:00Z",
+        "artifact_uri_status": "synthesized",
+        "source_decision_uri": "data/waypoint/invoice-decisions.json#/INV-ANN-2607",
+        "payment_status": "Paid",
+        "payment_terms": "Net 45",
+        "delivery_period": "2026-07",
+        "supplier_display_id": "SUP-0417"
+      },
+      "lines": [
+        {
+          "id": "INV-ANN-2607-L1",
+          "invoice_id": "INV-ANN-2607",
+          "description": "Tralvexa 20 mg film-coated tablets, 30-count HDPE bottle",
+          "quantity": "41000.00",
+          "unit_price": "3.85",
+          "amount": "157850.00",
+          "sku": "TRX-20-30",
+          "purchase_order": "PO-CAL-24-1183",
+          "metadata": {
+            "line_role": "decision_line",
+            "category": "Matched production",
+            "source_status": "approved"
+          }
+        }
+      ],
+      "findings": [
+        {
+          "id": "finding-inv-ann-2607",
+          "invoice_id": "INV-ANN-2607",
+          "scenario_id": "wps-contract-rate-change",
+          "category": "matched_production",
+          "severity": "low",
+          "status": "approved",
+          "summary": "Billed $3.85 per bottle for 41,000 bottles, matching the MSA Schedule A rate in force before 1 Oct 2026.",
+          "overpayment_amount": "0.00",
+          "evidence_ids": [
+            "ev-inv-ann-2607-01",
+            "ev-inv-ann-2607-02"
+          ],
+          "contract_document_ids": [
+            "contract-sup-016-annterra-pharma-master-supply-agreement"
+          ],
+          "policy_ids": [
+            "policy-invoice-reconciliation-policy"
+          ],
+          "metadata": {
+            "basis_summary": "Annterra MSA Schedule A ($3.85 per bottle before 1 Oct 2026) + invoice reconciliation policy satisfied.",
+            "display_category": "Matched production",
+            "source_labels": [
+              "PO",
+              "Annterra MSA"
+            ],
+            "source_decision_uri": "data/waypoint/invoice-decisions.json#/INV-ANN-2607"
+          }
+        }
+      ],
+      "evidence": [
+        {
+          "id": "ev-inv-ann-2607-01",
+          "title": "PO evidence for INV-ANN-2607",
+          "evidence_type": "purchase_order",
+          "invoice_id": "INV-ANN-2607",
+          "finding_id": "finding-inv-ann-2607",
+          "uri": "ledgerfield://operational-evidence/INV-ANN-2607/po",
+          "excerpt": "PO supports review of: Billed $3.85 per bottle for 41,000 bottles, matching the MSA Schedule A rate in force before 1 Oct 2026.",
+          "metadata": {
+            "source_label": "PO",
+            "supplier_id": "sup-016",
+            "scenario_id": "wps-contract-rate-change"
+          }
+        },
+        {
+          "id": "ev-inv-ann-2607-02",
+          "title": "Annterra MSA evidence for INV-ANN-2607",
+          "evidence_type": "contract",
+          "invoice_id": "INV-ANN-2607",
+          "finding_id": "finding-inv-ann-2607",
+          "uri": "data/contracts/source-markdown/sup-016-*",
+          "excerpt": "Annterra MSA supports review of: Billed $3.85 per bottle for 41,000 bottles, matching the MSA Schedule A rate in force before 1 Oct 2026.",
+          "metadata": {
+            "source_label": "Annterra MSA",
+            "supplier_id": "sup-016",
+            "scenario_id": "wps-contract-rate-change"
+          }
+        }
+      ]
+    },
+    {
+      "id": "INV-ANN-2608",
+      "supplier_id": "sup-016",
+      "scenario_id": "wps-contract-rate-change",
+      "invoice_number": "INV-ANN-2608",
+      "invoice_date": "2026-08-31",
+      "due_date": "2026-10-15",
+      "status": "paid",
+      "currency": "USD",
+      "total_amount": "154000.00",
+      "html_uri": "data/waypoint/invoices/html/sup-016-inv-ann-2608.html",
+      "pdf_uri": "data/waypoint/invoices/pdf/sup-016-inv-ann-2608.pdf",
+      "metadata": {
+        "supplier_name": "Annterra Pharma Ltd",
+        "generated_at": "2026-06-16T00:00:00Z",
+        "artifact_uri_status": "synthesized",
+        "source_decision_uri": "data/waypoint/invoice-decisions.json#/INV-ANN-2608",
+        "payment_status": "Paid",
+        "payment_terms": "Net 45",
+        "delivery_period": "2026-08",
+        "supplier_display_id": "SUP-0417"
+      },
+      "lines": [
+        {
+          "id": "INV-ANN-2608-L1",
+          "invoice_id": "INV-ANN-2608",
+          "description": "Tralvexa 20 mg film-coated tablets, 30-count HDPE bottle",
+          "quantity": "40000.00",
+          "unit_price": "3.85",
+          "amount": "154000.00",
+          "sku": "TRX-20-30",
+          "purchase_order": "PO-CAL-24-1183",
+          "metadata": {
+            "line_role": "decision_line",
+            "category": "Matched production",
+            "source_status": "approved"
+          }
+        }
+      ],
+      "findings": [
+        {
+          "id": "finding-inv-ann-2608",
+          "invoice_id": "INV-ANN-2608",
+          "scenario_id": "wps-contract-rate-change",
+          "category": "matched_production",
+          "severity": "low",
+          "status": "approved",
+          "summary": "Billed $3.85 per bottle for 40,000 bottles, matching the MSA Schedule A rate in force before 1 Oct 2026.",
+          "overpayment_amount": "0.00",
+          "evidence_ids": [
+            "ev-inv-ann-2608-01",
+            "ev-inv-ann-2608-02"
+          ],
+          "contract_document_ids": [
+            "contract-sup-016-annterra-pharma-master-supply-agreement"
+          ],
+          "policy_ids": [
+            "policy-invoice-reconciliation-policy"
+          ],
+          "metadata": {
+            "basis_summary": "Annterra MSA Schedule A ($3.85 per bottle before 1 Oct 2026) + invoice reconciliation policy satisfied.",
+            "display_category": "Matched production",
+            "source_labels": [
+              "PO",
+              "Annterra MSA"
+            ],
+            "source_decision_uri": "data/waypoint/invoice-decisions.json#/INV-ANN-2608"
+          }
+        }
+      ],
+      "evidence": [
+        {
+          "id": "ev-inv-ann-2608-01",
+          "title": "PO evidence for INV-ANN-2608",
+          "evidence_type": "purchase_order",
+          "invoice_id": "INV-ANN-2608",
+          "finding_id": "finding-inv-ann-2608",
+          "uri": "ledgerfield://operational-evidence/INV-ANN-2608/po",
+          "excerpt": "PO supports review of: Billed $3.85 per bottle for 40,000 bottles, matching the MSA Schedule A rate in force before 1 Oct 2026.",
+          "metadata": {
+            "source_label": "PO",
+            "supplier_id": "sup-016",
+            "scenario_id": "wps-contract-rate-change"
+          }
+        },
+        {
+          "id": "ev-inv-ann-2608-02",
+          "title": "Annterra MSA evidence for INV-ANN-2608",
+          "evidence_type": "contract",
+          "invoice_id": "INV-ANN-2608",
+          "finding_id": "finding-inv-ann-2608",
+          "uri": "data/contracts/source-markdown/sup-016-*",
+          "excerpt": "Annterra MSA supports review of: Billed $3.85 per bottle for 40,000 bottles, matching the MSA Schedule A rate in force before 1 Oct 2026.",
+          "metadata": {
+            "source_label": "Annterra MSA",
+            "supplier_id": "sup-016",
+            "scenario_id": "wps-contract-rate-change"
+          }
+        }
+      ]
+    },
+    {
+      "id": "INV-ANN-2609",
+      "supplier_id": "sup-016",
+      "scenario_id": "wps-contract-rate-change",
+      "invoice_number": "INV-ANN-2609",
+      "invoice_date": "2026-09-30",
+      "due_date": "2026-11-14",
+      "status": "paid",
+      "currency": "USD",
+      "total_amount": "165550.00",
+      "html_uri": "data/waypoint/invoices/html/sup-016-inv-ann-2609.html",
+      "pdf_uri": "data/waypoint/invoices/pdf/sup-016-inv-ann-2609.pdf",
+      "metadata": {
+        "supplier_name": "Annterra Pharma Ltd",
+        "generated_at": "2026-06-16T00:00:00Z",
+        "artifact_uri_status": "synthesized",
+        "source_decision_uri": "data/waypoint/invoice-decisions.json#/INV-ANN-2609",
+        "payment_status": "Paid",
+        "payment_terms": "Net 45",
+        "delivery_period": "2026-09",
+        "supplier_display_id": "SUP-0417"
+      },
+      "lines": [
+        {
+          "id": "INV-ANN-2609-L1",
+          "invoice_id": "INV-ANN-2609",
+          "description": "Tralvexa 20 mg film-coated tablets, 30-count HDPE bottle",
+          "quantity": "43000.00",
+          "unit_price": "3.85",
+          "amount": "165550.00",
+          "sku": "TRX-20-30",
+          "purchase_order": "PO-CAL-24-1183",
+          "metadata": {
+            "line_role": "decision_line",
+            "category": "Matched production",
+            "source_status": "approved"
+          }
+        }
+      ],
+      "findings": [
+        {
+          "id": "finding-inv-ann-2609",
+          "invoice_id": "INV-ANN-2609",
+          "scenario_id": "wps-contract-rate-change",
+          "category": "matched_production",
+          "severity": "low",
+          "status": "approved",
+          "summary": "Billed $3.85 per bottle for 43,000 bottles, matching the MSA Schedule A rate in force before 1 Oct 2026.",
+          "overpayment_amount": "0.00",
+          "evidence_ids": [
+            "ev-inv-ann-2609-01",
+            "ev-inv-ann-2609-02"
+          ],
+          "contract_document_ids": [
+            "contract-sup-016-annterra-pharma-master-supply-agreement"
+          ],
+          "policy_ids": [
+            "policy-invoice-reconciliation-policy"
+          ],
+          "metadata": {
+            "basis_summary": "Annterra MSA Schedule A ($3.85 per bottle before 1 Oct 2026) + invoice reconciliation policy satisfied.",
+            "display_category": "Matched production",
+            "source_labels": [
+              "PO",
+              "Annterra MSA"
+            ],
+            "source_decision_uri": "data/waypoint/invoice-decisions.json#/INV-ANN-2609"
+          }
+        }
+      ],
+      "evidence": [
+        {
+          "id": "ev-inv-ann-2609-01",
+          "title": "PO evidence for INV-ANN-2609",
+          "evidence_type": "purchase_order",
+          "invoice_id": "INV-ANN-2609",
+          "finding_id": "finding-inv-ann-2609",
+          "uri": "ledgerfield://operational-evidence/INV-ANN-2609/po",
+          "excerpt": "PO supports review of: Billed $3.85 per bottle for 43,000 bottles, matching the MSA Schedule A rate in force before 1 Oct 2026.",
+          "metadata": {
+            "source_label": "PO",
+            "supplier_id": "sup-016",
+            "scenario_id": "wps-contract-rate-change"
+          }
+        },
+        {
+          "id": "ev-inv-ann-2609-02",
+          "title": "Annterra MSA evidence for INV-ANN-2609",
+          "evidence_type": "contract",
+          "invoice_id": "INV-ANN-2609",
+          "finding_id": "finding-inv-ann-2609",
+          "uri": "data/contracts/source-markdown/sup-016-*",
+          "excerpt": "Annterra MSA supports review of: Billed $3.85 per bottle for 43,000 bottles, matching the MSA Schedule A rate in force before 1 Oct 2026.",
+          "metadata": {
+            "source_label": "Annterra MSA",
+            "supplier_id": "sup-016",
+            "scenario_id": "wps-contract-rate-change"
+          }
+        }
+      ]
+    },
+    {
+      "id": "INV-ANN-2610",
+      "supplier_id": "sup-016",
+      "scenario_id": "wps-contract-rate-change",
+      "invoice_number": "INV-ANN-2610",
+      "invoice_date": "2026-10-31",
+      "due_date": "2026-12-15",
+      "status": "paid",
+      "currency": "USD",
+      "total_amount": "154000.00",
+      "html_uri": "data/waypoint/invoices/html/sup-016-inv-ann-2610.html",
+      "pdf_uri": "data/waypoint/invoices/pdf/sup-016-inv-ann-2610.pdf",
+      "metadata": {
+        "supplier_name": "Annterra Pharma Ltd",
+        "generated_at": "2026-06-16T00:00:00Z",
+        "artifact_uri_status": "synthesized",
+        "source_decision_uri": "data/waypoint/invoice-decisions.json#/INV-ANN-2610",
+        "payment_status": "Paid",
+        "payment_terms": "Net 45",
+        "delivery_period": "2026-10",
+        "supplier_display_id": "SUP-0417"
+      },
+      "lines": [
+        {
+          "id": "INV-ANN-2610-L1",
+          "invoice_id": "INV-ANN-2610",
+          "description": "Tralvexa 20 mg film-coated tablets, 30-count HDPE bottle",
+          "quantity": "40000.00",
+          "unit_price": "3.85",
+          "amount": "154000.00",
+          "sku": "TRX-20-30",
+          "purchase_order": "PO-CAL-24-1183",
+          "metadata": {
+            "line_role": "decision_line",
+            "category": "Contract rate",
+            "source_status": "recover"
+          }
+        }
+      ],
+      "findings": [
+        {
+          "id": "finding-inv-ann-2610",
+          "invoice_id": "INV-ANN-2610",
+          "scenario_id": "wps-contract-rate-change",
+          "category": "contract_rate",
+          "severity": "high",
+          "status": "recover",
+          "summary": "Billed $3.85 per bottle for 40,000 bottles after MSA Amendment 2 set $3.40 from 1 Oct 2026: $18,000.00 overbilled; the invoice is already paid, so recover the overbilled amount as a credit (MSA cl. 5.4).",
+          "overpayment_amount": "18000.00",
+          "evidence_ids": [
+            "ev-inv-ann-2610-01",
+            "ev-inv-ann-2610-02",
+            "ev-inv-ann-2610-03"
+          ],
+          "contract_document_ids": [
+            "contract-sup-016-annterra-pharma-master-supply-agreement",
+            "contract-sup-016-annterra-pharma-msa-amendment-2"
+          ],
+          "policy_ids": [
+            "policy-invoice-reconciliation-policy",
+            "policy-invoice-dispute-and-recovery-procedure"
+          ],
+          "metadata": {
+            "basis_summary": "MSA Amendment 2 ($3.40 per bottle from 1 Oct 2026) + MSA cl. 5.4 credit terms + reconciliation and dispute policies.",
+            "display_category": "Contract rate",
+            "source_labels": [
+              "PO",
+              "MSA Amendment 2",
+              "Annterra MSA"
+            ],
+            "source_decision_uri": "data/waypoint/invoice-decisions.json#/INV-ANN-2610"
+          }
+        }
+      ],
+      "evidence": [
+        {
+          "id": "ev-inv-ann-2610-01",
+          "title": "PO evidence for INV-ANN-2610",
+          "evidence_type": "purchase_order",
+          "invoice_id": "INV-ANN-2610",
+          "finding_id": "finding-inv-ann-2610",
+          "uri": "ledgerfield://operational-evidence/INV-ANN-2610/po",
+          "excerpt": "PO supports review of: Billed $3.85 per bottle for 40,000 bottles after MSA Amendment 2 set $3.40 from 1 Oct 2026: $18,000.00 overbilled; the invoice is already paid, so recover the overbilled amount as a credit (MSA cl. 5.4).",
+          "metadata": {
+            "source_label": "PO",
+            "supplier_id": "sup-016",
+            "scenario_id": "wps-contract-rate-change"
+          }
+        },
+        {
+          "id": "ev-inv-ann-2610-02",
+          "title": "MSA Amendment 2 evidence for INV-ANN-2610",
+          "evidence_type": "contract",
+          "invoice_id": "INV-ANN-2610",
+          "finding_id": "finding-inv-ann-2610",
+          "uri": "data/contracts/source-markdown/sup-016-*",
+          "excerpt": "MSA Amendment 2 supports review of: Billed $3.85 per bottle for 40,000 bottles after MSA Amendment 2 set $3.40 from 1 Oct 2026: $18,000.00 overbilled; the invoice is already paid, so recover the overbilled amount as a credit (MSA cl. 5.4).",
+          "metadata": {
+            "source_label": "MSA Amendment 2",
+            "supplier_id": "sup-016",
+            "scenario_id": "wps-contract-rate-change"
+          }
+        },
+        {
+          "id": "ev-inv-ann-2610-03",
+          "title": "Annterra MSA evidence for INV-ANN-2610",
+          "evidence_type": "contract",
+          "invoice_id": "INV-ANN-2610",
+          "finding_id": "finding-inv-ann-2610",
+          "uri": "data/contracts/source-markdown/sup-016-*",
+          "excerpt": "Annterra MSA supports review of: Billed $3.85 per bottle for 40,000 bottles after MSA Amendment 2 set $3.40 from 1 Oct 2026: $18,000.00 overbilled; the invoice is already paid, so recover the overbilled amount as a credit (MSA cl. 5.4).",
+          "metadata": {
+            "source_label": "Annterra MSA",
+            "supplier_id": "sup-016",
+            "scenario_id": "wps-contract-rate-change"
+          }
+        }
+      ]
+    },
+    {
+      "id": "INV-ANN-2611",
+      "supplier_id": "sup-016",
+      "scenario_id": "wps-contract-rate-change",
+      "invoice_number": "INV-ANN-2611",
+      "invoice_date": "2026-11-30",
+      "due_date": "2027-01-14",
+      "status": "approved_for_payment",
+      "currency": "USD",
+      "total_amount": "161700.00",
+      "html_uri": "data/waypoint/invoices/html/sup-016-inv-ann-2611.html",
+      "pdf_uri": "data/waypoint/invoices/pdf/sup-016-inv-ann-2611.pdf",
+      "metadata": {
+        "supplier_name": "Annterra Pharma Ltd",
+        "generated_at": "2026-06-16T00:00:00Z",
+        "artifact_uri_status": "synthesized",
+        "source_decision_uri": "data/waypoint/invoice-decisions.json#/INV-ANN-2611",
+        "payment_status": "Approved for payment",
+        "payment_terms": "Net 45",
+        "delivery_period": "2026-11",
+        "supplier_display_id": "SUP-0417"
+      },
+      "lines": [
+        {
+          "id": "INV-ANN-2611-L1",
+          "invoice_id": "INV-ANN-2611",
+          "description": "Tralvexa 20 mg film-coated tablets, 30-count HDPE bottle",
+          "quantity": "42000.00",
+          "unit_price": "3.85",
+          "amount": "161700.00",
+          "sku": "TRX-20-30",
+          "purchase_order": "PO-CAL-24-1183",
+          "metadata": {
+            "line_role": "decision_line",
+            "category": "Contract rate",
+            "source_status": "recover"
+          }
+        }
+      ],
+      "findings": [
+        {
+          "id": "finding-inv-ann-2611",
+          "invoice_id": "INV-ANN-2611",
+          "scenario_id": "wps-contract-rate-change",
+          "category": "contract_rate",
+          "severity": "high",
+          "status": "recover",
+          "summary": "Billed $3.85 per bottle for 42,000 bottles after MSA Amendment 2 set $3.40 from 1 Oct 2026: $18,900.00 overbilled; the invoice is already approved for payment, so recover the overbilled amount as a credit (MSA cl. 5.4).",
+          "overpayment_amount": "18900.00",
+          "evidence_ids": [
+            "ev-inv-ann-2611-01",
+            "ev-inv-ann-2611-02",
+            "ev-inv-ann-2611-03"
+          ],
+          "contract_document_ids": [
+            "contract-sup-016-annterra-pharma-master-supply-agreement",
+            "contract-sup-016-annterra-pharma-msa-amendment-2"
+          ],
+          "policy_ids": [
+            "policy-invoice-reconciliation-policy",
+            "policy-invoice-dispute-and-recovery-procedure"
+          ],
+          "metadata": {
+            "basis_summary": "MSA Amendment 2 ($3.40 per bottle from 1 Oct 2026) + MSA cl. 5.4 credit terms + reconciliation and dispute policies.",
+            "display_category": "Contract rate",
+            "source_labels": [
+              "PO",
+              "MSA Amendment 2",
+              "Annterra MSA"
+            ],
+            "source_decision_uri": "data/waypoint/invoice-decisions.json#/INV-ANN-2611"
+          }
+        }
+      ],
+      "evidence": [
+        {
+          "id": "ev-inv-ann-2611-01",
+          "title": "PO evidence for INV-ANN-2611",
+          "evidence_type": "purchase_order",
+          "invoice_id": "INV-ANN-2611",
+          "finding_id": "finding-inv-ann-2611",
+          "uri": "ledgerfield://operational-evidence/INV-ANN-2611/po",
+          "excerpt": "PO supports review of: Billed $3.85 per bottle for 42,000 bottles after MSA Amendment 2 set $3.40 from 1 Oct 2026: $18,900.00 overbilled; the invoice is already approved for payment, so recover the overbilled amount as a credit (MSA cl. 5.4).",
+          "metadata": {
+            "source_label": "PO",
+            "supplier_id": "sup-016",
+            "scenario_id": "wps-contract-rate-change"
+          }
+        },
+        {
+          "id": "ev-inv-ann-2611-02",
+          "title": "MSA Amendment 2 evidence for INV-ANN-2611",
+          "evidence_type": "contract",
+          "invoice_id": "INV-ANN-2611",
+          "finding_id": "finding-inv-ann-2611",
+          "uri": "data/contracts/source-markdown/sup-016-*",
+          "excerpt": "MSA Amendment 2 supports review of: Billed $3.85 per bottle for 42,000 bottles after MSA Amendment 2 set $3.40 from 1 Oct 2026: $18,900.00 overbilled; the invoice is already approved for payment, so recover the overbilled amount as a credit (MSA cl. 5.4).",
+          "metadata": {
+            "source_label": "MSA Amendment 2",
+            "supplier_id": "sup-016",
+            "scenario_id": "wps-contract-rate-change"
+          }
+        },
+        {
+          "id": "ev-inv-ann-2611-03",
+          "title": "Annterra MSA evidence for INV-ANN-2611",
+          "evidence_type": "contract",
+          "invoice_id": "INV-ANN-2611",
+          "finding_id": "finding-inv-ann-2611",
+          "uri": "data/contracts/source-markdown/sup-016-*",
+          "excerpt": "Annterra MSA supports review of: Billed $3.85 per bottle for 42,000 bottles after MSA Amendment 2 set $3.40 from 1 Oct 2026: $18,900.00 overbilled; the invoice is already approved for payment, so recover the overbilled amount as a credit (MSA cl. 5.4).",
+          "metadata": {
+            "source_label": "Annterra MSA",
+            "supplier_id": "sup-016",
+            "scenario_id": "wps-contract-rate-change"
+          }
+        }
+      ]
+    },
+    {
+      "id": "INV-ANN-2612",
+      "supplier_id": "sup-016",
+      "scenario_id": "wps-contract-rate-change",
+      "invoice_number": "INV-ANN-2612",
+      "invoice_date": "2026-12-31",
+      "due_date": "2027-02-14",
+      "status": "received",
+      "currency": "USD",
+      "total_amount": "146300.00",
+      "html_uri": "data/waypoint/invoices/html/sup-016-inv-ann-2612.html",
+      "pdf_uri": "data/waypoint/invoices/pdf/sup-016-inv-ann-2612.pdf",
+      "metadata": {
+        "supplier_name": "Annterra Pharma Ltd",
+        "generated_at": "2026-06-16T00:00:00Z",
+        "artifact_uri_status": "synthesized",
+        "source_decision_uri": "data/waypoint/invoice-decisions.json#/INV-ANN-2612",
+        "payment_status": "Received \u2013 pending approval",
+        "payment_terms": "Net 45",
+        "delivery_period": "2026-12",
+        "supplier_display_id": "SUP-0417"
+      },
+      "lines": [
+        {
+          "id": "INV-ANN-2612-L1",
+          "invoice_id": "INV-ANN-2612",
+          "description": "Tralvexa 20 mg film-coated tablets, 30-count HDPE bottle",
+          "quantity": "38000.00",
+          "unit_price": "3.85",
+          "amount": "146300.00",
+          "sku": "TRX-20-30",
+          "purchase_order": "PO-CAL-24-1183",
+          "metadata": {
+            "line_role": "decision_line",
+            "category": "Contract rate",
+            "source_status": "review"
+          }
+        }
+      ],
+      "findings": [
+        {
+          "id": "finding-inv-ann-2612",
+          "invoice_id": "INV-ANN-2612",
+          "scenario_id": "wps-contract-rate-change",
+          "category": "contract_rate",
+          "severity": "high",
+          "status": "review",
+          "summary": "Billed $3.85 per bottle for 38,000 bottles after MSA Amendment 2 set $3.40 from 1 Oct 2026: $17,100.00 overbilled; the invoice is not yet approved, so hold the overbilled amount before payment (MSA cl. 5.4).",
+          "overpayment_amount": "17100.00",
+          "evidence_ids": [
+            "ev-inv-ann-2612-01",
+            "ev-inv-ann-2612-02",
+            "ev-inv-ann-2612-03"
+          ],
+          "contract_document_ids": [
+            "contract-sup-016-annterra-pharma-master-supply-agreement",
+            "contract-sup-016-annterra-pharma-msa-amendment-2"
+          ],
+          "policy_ids": [
+            "policy-invoice-reconciliation-policy",
+            "policy-invoice-dispute-and-recovery-procedure"
+          ],
+          "metadata": {
+            "basis_summary": "MSA Amendment 2 ($3.40 per bottle from 1 Oct 2026) + MSA cl. 5.4 credit terms + reconciliation and dispute policies.",
+            "display_category": "Contract rate",
+            "source_labels": [
+              "PO",
+              "MSA Amendment 2",
+              "Annterra MSA"
+            ],
+            "source_decision_uri": "data/waypoint/invoice-decisions.json#/INV-ANN-2612"
+          }
+        }
+      ],
+      "evidence": [
+        {
+          "id": "ev-inv-ann-2612-01",
+          "title": "PO evidence for INV-ANN-2612",
+          "evidence_type": "purchase_order",
+          "invoice_id": "INV-ANN-2612",
+          "finding_id": "finding-inv-ann-2612",
+          "uri": "ledgerfield://operational-evidence/INV-ANN-2612/po",
+          "excerpt": "PO supports review of: Billed $3.85 per bottle for 38,000 bottles after MSA Amendment 2 set $3.40 from 1 Oct 2026: $17,100.00 overbilled; the invoice is not yet approved, so hold the overbilled amount before payment (MSA cl. 5.4).",
+          "metadata": {
+            "source_label": "PO",
+            "supplier_id": "sup-016",
+            "scenario_id": "wps-contract-rate-change"
+          }
+        },
+        {
+          "id": "ev-inv-ann-2612-02",
+          "title": "MSA Amendment 2 evidence for INV-ANN-2612",
+          "evidence_type": "contract",
+          "invoice_id": "INV-ANN-2612",
+          "finding_id": "finding-inv-ann-2612",
+          "uri": "data/contracts/source-markdown/sup-016-*",
+          "excerpt": "MSA Amendment 2 supports review of: Billed $3.85 per bottle for 38,000 bottles after MSA Amendment 2 set $3.40 from 1 Oct 2026: $17,100.00 overbilled; the invoice is not yet approved, so hold the overbilled amount before payment (MSA cl. 5.4).",
+          "metadata": {
+            "source_label": "MSA Amendment 2",
+            "supplier_id": "sup-016",
+            "scenario_id": "wps-contract-rate-change"
+          }
+        },
+        {
+          "id": "ev-inv-ann-2612-03",
+          "title": "Annterra MSA evidence for INV-ANN-2612",
+          "evidence_type": "contract",
+          "invoice_id": "INV-ANN-2612",
+          "finding_id": "finding-inv-ann-2612",
+          "uri": "data/contracts/source-markdown/sup-016-*",
+          "excerpt": "Annterra MSA supports review of: Billed $3.85 per bottle for 38,000 bottles after MSA Amendment 2 set $3.40 from 1 Oct 2026: $17,100.00 overbilled; the invoice is not yet approved, so hold the overbilled amount before payment (MSA cl. 5.4).",
+          "metadata": {
+            "source_label": "Annterra MSA",
+            "supplier_id": "sup-016",
+            "scenario_id": "wps-contract-rate-change"
+          }
+        }
+      ]
     }
   ],
   "findings": [
@@ -3064,6 +3927,221 @@
         ],
         "source_decision_uri": "data/waypoint/invoice-decisions.json#/INV-2026-08690"
       }
+    },
+    {
+      "id": "finding-inv-ann-2606",
+      "invoice_id": "INV-ANN-2606",
+      "scenario_id": "wps-contract-rate-change",
+      "category": "matched_production",
+      "severity": "low",
+      "status": "approved",
+      "summary": "Billed $3.85 per bottle for 39,000 bottles, matching the MSA Schedule A rate in force before 1 Oct 2026.",
+      "overpayment_amount": "0.00",
+      "evidence_ids": [
+        "ev-inv-ann-2606-01",
+        "ev-inv-ann-2606-02"
+      ],
+      "contract_document_ids": [
+        "contract-sup-016-annterra-pharma-master-supply-agreement"
+      ],
+      "policy_ids": [
+        "policy-invoice-reconciliation-policy"
+      ],
+      "metadata": {
+        "basis_summary": "Annterra MSA Schedule A ($3.85 per bottle before 1 Oct 2026) + invoice reconciliation policy satisfied.",
+        "display_category": "Matched production",
+        "source_labels": [
+          "PO",
+          "Annterra MSA"
+        ],
+        "source_decision_uri": "data/waypoint/invoice-decisions.json#/INV-ANN-2606"
+      }
+    },
+    {
+      "id": "finding-inv-ann-2607",
+      "invoice_id": "INV-ANN-2607",
+      "scenario_id": "wps-contract-rate-change",
+      "category": "matched_production",
+      "severity": "low",
+      "status": "approved",
+      "summary": "Billed $3.85 per bottle for 41,000 bottles, matching the MSA Schedule A rate in force before 1 Oct 2026.",
+      "overpayment_amount": "0.00",
+      "evidence_ids": [
+        "ev-inv-ann-2607-01",
+        "ev-inv-ann-2607-02"
+      ],
+      "contract_document_ids": [
+        "contract-sup-016-annterra-pharma-master-supply-agreement"
+      ],
+      "policy_ids": [
+        "policy-invoice-reconciliation-policy"
+      ],
+      "metadata": {
+        "basis_summary": "Annterra MSA Schedule A ($3.85 per bottle before 1 Oct 2026) + invoice reconciliation policy satisfied.",
+        "display_category": "Matched production",
+        "source_labels": [
+          "PO",
+          "Annterra MSA"
+        ],
+        "source_decision_uri": "data/waypoint/invoice-decisions.json#/INV-ANN-2607"
+      }
+    },
+    {
+      "id": "finding-inv-ann-2608",
+      "invoice_id": "INV-ANN-2608",
+      "scenario_id": "wps-contract-rate-change",
+      "category": "matched_production",
+      "severity": "low",
+      "status": "approved",
+      "summary": "Billed $3.85 per bottle for 40,000 bottles, matching the MSA Schedule A rate in force before 1 Oct 2026.",
+      "overpayment_amount": "0.00",
+      "evidence_ids": [
+        "ev-inv-ann-2608-01",
+        "ev-inv-ann-2608-02"
+      ],
+      "contract_document_ids": [
+        "contract-sup-016-annterra-pharma-master-supply-agreement"
+      ],
+      "policy_ids": [
+        "policy-invoice-reconciliation-policy"
+      ],
+      "metadata": {
+        "basis_summary": "Annterra MSA Schedule A ($3.85 per bottle before 1 Oct 2026) + invoice reconciliation policy satisfied.",
+        "display_category": "Matched production",
+        "source_labels": [
+          "PO",
+          "Annterra MSA"
+        ],
+        "source_decision_uri": "data/waypoint/invoice-decisions.json#/INV-ANN-2608"
+      }
+    },
+    {
+      "id": "finding-inv-ann-2609",
+      "invoice_id": "INV-ANN-2609",
+      "scenario_id": "wps-contract-rate-change",
+      "category": "matched_production",
+      "severity": "low",
+      "status": "approved",
+      "summary": "Billed $3.85 per bottle for 43,000 bottles, matching the MSA Schedule A rate in force before 1 Oct 2026.",
+      "overpayment_amount": "0.00",
+      "evidence_ids": [
+        "ev-inv-ann-2609-01",
+        "ev-inv-ann-2609-02"
+      ],
+      "contract_document_ids": [
+        "contract-sup-016-annterra-pharma-master-supply-agreement"
+      ],
+      "policy_ids": [
+        "policy-invoice-reconciliation-policy"
+      ],
+      "metadata": {
+        "basis_summary": "Annterra MSA Schedule A ($3.85 per bottle before 1 Oct 2026) + invoice reconciliation policy satisfied.",
+        "display_category": "Matched production",
+        "source_labels": [
+          "PO",
+          "Annterra MSA"
+        ],
+        "source_decision_uri": "data/waypoint/invoice-decisions.json#/INV-ANN-2609"
+      }
+    },
+    {
+      "id": "finding-inv-ann-2610",
+      "invoice_id": "INV-ANN-2610",
+      "scenario_id": "wps-contract-rate-change",
+      "category": "contract_rate",
+      "severity": "high",
+      "status": "recover",
+      "summary": "Billed $3.85 per bottle for 40,000 bottles after MSA Amendment 2 set $3.40 from 1 Oct 2026: $18,000.00 overbilled; the invoice is already paid, so recover the overbilled amount as a credit (MSA cl. 5.4).",
+      "overpayment_amount": "18000.00",
+      "evidence_ids": [
+        "ev-inv-ann-2610-01",
+        "ev-inv-ann-2610-02",
+        "ev-inv-ann-2610-03"
+      ],
+      "contract_document_ids": [
+        "contract-sup-016-annterra-pharma-master-supply-agreement",
+        "contract-sup-016-annterra-pharma-msa-amendment-2"
+      ],
+      "policy_ids": [
+        "policy-invoice-reconciliation-policy",
+        "policy-invoice-dispute-and-recovery-procedure"
+      ],
+      "metadata": {
+        "basis_summary": "MSA Amendment 2 ($3.40 per bottle from 1 Oct 2026) + MSA cl. 5.4 credit terms + reconciliation and dispute policies.",
+        "display_category": "Contract rate",
+        "source_labels": [
+          "PO",
+          "MSA Amendment 2",
+          "Annterra MSA"
+        ],
+        "source_decision_uri": "data/waypoint/invoice-decisions.json#/INV-ANN-2610"
+      }
+    },
+    {
+      "id": "finding-inv-ann-2611",
+      "invoice_id": "INV-ANN-2611",
+      "scenario_id": "wps-contract-rate-change",
+      "category": "contract_rate",
+      "severity": "high",
+      "status": "recover",
+      "summary": "Billed $3.85 per bottle for 42,000 bottles after MSA Amendment 2 set $3.40 from 1 Oct 2026: $18,900.00 overbilled; the invoice is already approved for payment, so recover the overbilled amount as a credit (MSA cl. 5.4).",
+      "overpayment_amount": "18900.00",
+      "evidence_ids": [
+        "ev-inv-ann-2611-01",
+        "ev-inv-ann-2611-02",
+        "ev-inv-ann-2611-03"
+      ],
+      "contract_document_ids": [
+        "contract-sup-016-annterra-pharma-master-supply-agreement",
+        "contract-sup-016-annterra-pharma-msa-amendment-2"
+      ],
+      "policy_ids": [
+        "policy-invoice-reconciliation-policy",
+        "policy-invoice-dispute-and-recovery-procedure"
+      ],
+      "metadata": {
+        "basis_summary": "MSA Amendment 2 ($3.40 per bottle from 1 Oct 2026) + MSA cl. 5.4 credit terms + reconciliation and dispute policies.",
+        "display_category": "Contract rate",
+        "source_labels": [
+          "PO",
+          "MSA Amendment 2",
+          "Annterra MSA"
+        ],
+        "source_decision_uri": "data/waypoint/invoice-decisions.json#/INV-ANN-2611"
+      }
+    },
+    {
+      "id": "finding-inv-ann-2612",
+      "invoice_id": "INV-ANN-2612",
+      "scenario_id": "wps-contract-rate-change",
+      "category": "contract_rate",
+      "severity": "high",
+      "status": "review",
+      "summary": "Billed $3.85 per bottle for 38,000 bottles after MSA Amendment 2 set $3.40 from 1 Oct 2026: $17,100.00 overbilled; the invoice is not yet approved, so hold the overbilled amount before payment (MSA cl. 5.4).",
+      "overpayment_amount": "17100.00",
+      "evidence_ids": [
+        "ev-inv-ann-2612-01",
+        "ev-inv-ann-2612-02",
+        "ev-inv-ann-2612-03"
+      ],
+      "contract_document_ids": [
+        "contract-sup-016-annterra-pharma-master-supply-agreement",
+        "contract-sup-016-annterra-pharma-msa-amendment-2"
+      ],
+      "policy_ids": [
+        "policy-invoice-reconciliation-policy",
+        "policy-invoice-dispute-and-recovery-procedure"
+      ],
+      "metadata": {
+        "basis_summary": "MSA Amendment 2 ($3.40 per bottle from 1 Oct 2026) + MSA cl. 5.4 credit terms + reconciliation and dispute policies.",
+        "display_category": "Contract rate",
+        "source_labels": [
+          "PO",
+          "MSA Amendment 2",
+          "Annterra MSA"
+        ],
+        "source_decision_uri": "data/waypoint/invoice-decisions.json#/INV-ANN-2612"
+      }
     }
   ],
   "evidence": [
@@ -3401,6 +4479,244 @@
         "source_label": "QA hold log",
         "supplier_id": "sup-002",
         "scenario_id": "wps-quality-release"
+      }
+    },
+    {
+      "id": "ev-inv-ann-2606-01",
+      "title": "PO evidence for INV-ANN-2606",
+      "evidence_type": "purchase_order",
+      "invoice_id": "INV-ANN-2606",
+      "finding_id": "finding-inv-ann-2606",
+      "uri": "ledgerfield://operational-evidence/INV-ANN-2606/po",
+      "excerpt": "PO supports review of: Billed $3.85 per bottle for 39,000 bottles, matching the MSA Schedule A rate in force before 1 Oct 2026.",
+      "metadata": {
+        "source_label": "PO",
+        "supplier_id": "sup-016",
+        "scenario_id": "wps-contract-rate-change"
+      }
+    },
+    {
+      "id": "ev-inv-ann-2606-02",
+      "title": "Annterra MSA evidence for INV-ANN-2606",
+      "evidence_type": "contract",
+      "invoice_id": "INV-ANN-2606",
+      "finding_id": "finding-inv-ann-2606",
+      "uri": "data/contracts/source-markdown/sup-016-*",
+      "excerpt": "Annterra MSA supports review of: Billed $3.85 per bottle for 39,000 bottles, matching the MSA Schedule A rate in force before 1 Oct 2026.",
+      "metadata": {
+        "source_label": "Annterra MSA",
+        "supplier_id": "sup-016",
+        "scenario_id": "wps-contract-rate-change"
+      }
+    },
+    {
+      "id": "ev-inv-ann-2607-01",
+      "title": "PO evidence for INV-ANN-2607",
+      "evidence_type": "purchase_order",
+      "invoice_id": "INV-ANN-2607",
+      "finding_id": "finding-inv-ann-2607",
+      "uri": "ledgerfield://operational-evidence/INV-ANN-2607/po",
+      "excerpt": "PO supports review of: Billed $3.85 per bottle for 41,000 bottles, matching the MSA Schedule A rate in force before 1 Oct 2026.",
+      "metadata": {
+        "source_label": "PO",
+        "supplier_id": "sup-016",
+        "scenario_id": "wps-contract-rate-change"
+      }
+    },
+    {
+      "id": "ev-inv-ann-2607-02",
+      "title": "Annterra MSA evidence for INV-ANN-2607",
+      "evidence_type": "contract",
+      "invoice_id": "INV-ANN-2607",
+      "finding_id": "finding-inv-ann-2607",
+      "uri": "data/contracts/source-markdown/sup-016-*",
+      "excerpt": "Annterra MSA supports review of: Billed $3.85 per bottle for 41,000 bottles, matching the MSA Schedule A rate in force before 1 Oct 2026.",
+      "metadata": {
+        "source_label": "Annterra MSA",
+        "supplier_id": "sup-016",
+        "scenario_id": "wps-contract-rate-change"
+      }
+    },
+    {
+      "id": "ev-inv-ann-2608-01",
+      "title": "PO evidence for INV-ANN-2608",
+      "evidence_type": "purchase_order",
+      "invoice_id": "INV-ANN-2608",
+      "finding_id": "finding-inv-ann-2608",
+      "uri": "ledgerfield://operational-evidence/INV-ANN-2608/po",
+      "excerpt": "PO supports review of: Billed $3.85 per bottle for 40,000 bottles, matching the MSA Schedule A rate in force before 1 Oct 2026.",
+      "metadata": {
+        "source_label": "PO",
+        "supplier_id": "sup-016",
+        "scenario_id": "wps-contract-rate-change"
+      }
+    },
+    {
+      "id": "ev-inv-ann-2608-02",
+      "title": "Annterra MSA evidence for INV-ANN-2608",
+      "evidence_type": "contract",
+      "invoice_id": "INV-ANN-2608",
+      "finding_id": "finding-inv-ann-2608",
+      "uri": "data/contracts/source-markdown/sup-016-*",
+      "excerpt": "Annterra MSA supports review of: Billed $3.85 per bottle for 40,000 bottles, matching the MSA Schedule A rate in force before 1 Oct 2026.",
+      "metadata": {
+        "source_label": "Annterra MSA",
+        "supplier_id": "sup-016",
+        "scenario_id": "wps-contract-rate-change"
+      }
+    },
+    {
+      "id": "ev-inv-ann-2609-01",
+      "title": "PO evidence for INV-ANN-2609",
+      "evidence_type": "purchase_order",
+      "invoice_id": "INV-ANN-2609",
+      "finding_id": "finding-inv-ann-2609",
+      "uri": "ledgerfield://operational-evidence/INV-ANN-2609/po",
+      "excerpt": "PO supports review of: Billed $3.85 per bottle for 43,000 bottles, matching the MSA Schedule A rate in force before 1 Oct 2026.",
+      "metadata": {
+        "source_label": "PO",
+        "supplier_id": "sup-016",
+        "scenario_id": "wps-contract-rate-change"
+      }
+    },
+    {
+      "id": "ev-inv-ann-2609-02",
+      "title": "Annterra MSA evidence for INV-ANN-2609",
+      "evidence_type": "contract",
+      "invoice_id": "INV-ANN-2609",
+      "finding_id": "finding-inv-ann-2609",
+      "uri": "data/contracts/source-markdown/sup-016-*",
+      "excerpt": "Annterra MSA supports review of: Billed $3.85 per bottle for 43,000 bottles, matching the MSA Schedule A rate in force before 1 Oct 2026.",
+      "metadata": {
+        "source_label": "Annterra MSA",
+        "supplier_id": "sup-016",
+        "scenario_id": "wps-contract-rate-change"
+      }
+    },
+    {
+      "id": "ev-inv-ann-2610-01",
+      "title": "PO evidence for INV-ANN-2610",
+      "evidence_type": "purchase_order",
+      "invoice_id": "INV-ANN-2610",
+      "finding_id": "finding-inv-ann-2610",
+      "uri": "ledgerfield://operational-evidence/INV-ANN-2610/po",
+      "excerpt": "PO supports review of: Billed $3.85 per bottle for 40,000 bottles after MSA Amendment 2 set $3.40 from 1 Oct 2026: $18,000.00 overbilled; the invoice is already paid, so recover the overbilled amount as a credit (MSA cl. 5.4).",
+      "metadata": {
+        "source_label": "PO",
+        "supplier_id": "sup-016",
+        "scenario_id": "wps-contract-rate-change"
+      }
+    },
+    {
+      "id": "ev-inv-ann-2610-02",
+      "title": "MSA Amendment 2 evidence for INV-ANN-2610",
+      "evidence_type": "contract",
+      "invoice_id": "INV-ANN-2610",
+      "finding_id": "finding-inv-ann-2610",
+      "uri": "data/contracts/source-markdown/sup-016-*",
+      "excerpt": "MSA Amendment 2 supports review of: Billed $3.85 per bottle for 40,000 bottles after MSA Amendment 2 set $3.40 from 1 Oct 2026: $18,000.00 overbilled; the invoice is already paid, so recover the overbilled amount as a credit (MSA cl. 5.4).",
+      "metadata": {
+        "source_label": "MSA Amendment 2",
+        "supplier_id": "sup-016",
+        "scenario_id": "wps-contract-rate-change"
+      }
+    },
+    {
+      "id": "ev-inv-ann-2610-03",
+      "title": "Annterra MSA evidence for INV-ANN-2610",
+      "evidence_type": "contract",
+      "invoice_id": "INV-ANN-2610",
+      "finding_id": "finding-inv-ann-2610",
+      "uri": "data/contracts/source-markdown/sup-016-*",
+      "excerpt": "Annterra MSA supports review of: Billed $3.85 per bottle for 40,000 bottles after MSA Amendment 2 set $3.40 from 1 Oct 2026: $18,000.00 overbilled; the invoice is already paid, so recover the overbilled amount as a credit (MSA cl. 5.4).",
+      "metadata": {
+        "source_label": "Annterra MSA",
+        "supplier_id": "sup-016",
+        "scenario_id": "wps-contract-rate-change"
+      }
+    },
+    {
+      "id": "ev-inv-ann-2611-01",
+      "title": "PO evidence for INV-ANN-2611",
+      "evidence_type": "purchase_order",
+      "invoice_id": "INV-ANN-2611",
+      "finding_id": "finding-inv-ann-2611",
+      "uri": "ledgerfield://operational-evidence/INV-ANN-2611/po",
+      "excerpt": "PO supports review of: Billed $3.85 per bottle for 42,000 bottles after MSA Amendment 2 set $3.40 from 1 Oct 2026: $18,900.00 overbilled; the invoice is already approved for payment, so recover the overbilled amount as a credit (MSA cl. 5.4).",
+      "metadata": {
+        "source_label": "PO",
+        "supplier_id": "sup-016",
+        "scenario_id": "wps-contract-rate-change"
+      }
+    },
+    {
+      "id": "ev-inv-ann-2611-02",
+      "title": "MSA Amendment 2 evidence for INV-ANN-2611",
+      "evidence_type": "contract",
+      "invoice_id": "INV-ANN-2611",
+      "finding_id": "finding-inv-ann-2611",
+      "uri": "data/contracts/source-markdown/sup-016-*",
+      "excerpt": "MSA Amendment 2 supports review of: Billed $3.85 per bottle for 42,000 bottles after MSA Amendment 2 set $3.40 from 1 Oct 2026: $18,900.00 overbilled; the invoice is already approved for payment, so recover the overbilled amount as a credit (MSA cl. 5.4).",
+      "metadata": {
+        "source_label": "MSA Amendment 2",
+        "supplier_id": "sup-016",
+        "scenario_id": "wps-contract-rate-change"
+      }
+    },
+    {
+      "id": "ev-inv-ann-2611-03",
+      "title": "Annterra MSA evidence for INV-ANN-2611",
+      "evidence_type": "contract",
+      "invoice_id": "INV-ANN-2611",
+      "finding_id": "finding-inv-ann-2611",
+      "uri": "data/contracts/source-markdown/sup-016-*",
+      "excerpt": "Annterra MSA supports review of: Billed $3.85 per bottle for 42,000 bottles after MSA Amendment 2 set $3.40 from 1 Oct 2026: $18,900.00 overbilled; the invoice is already approved for payment, so recover the overbilled amount as a credit (MSA cl. 5.4).",
+      "metadata": {
+        "source_label": "Annterra MSA",
+        "supplier_id": "sup-016",
+        "scenario_id": "wps-contract-rate-change"
+      }
+    },
+    {
+      "id": "ev-inv-ann-2612-01",
+      "title": "PO evidence for INV-ANN-2612",
+      "evidence_type": "purchase_order",
+      "invoice_id": "INV-ANN-2612",
+      "finding_id": "finding-inv-ann-2612",
+      "uri": "ledgerfield://operational-evidence/INV-ANN-2612/po",
+      "excerpt": "PO supports review of: Billed $3.85 per bottle for 38,000 bottles after MSA Amendment 2 set $3.40 from 1 Oct 2026: $17,100.00 overbilled; the invoice is not yet approved, so hold the overbilled amount before payment (MSA cl. 5.4).",
+      "metadata": {
+        "source_label": "PO",
+        "supplier_id": "sup-016",
+        "scenario_id": "wps-contract-rate-change"
+      }
+    },
+    {
+      "id": "ev-inv-ann-2612-02",
+      "title": "MSA Amendment 2 evidence for INV-ANN-2612",
+      "evidence_type": "contract",
+      "invoice_id": "INV-ANN-2612",
+      "finding_id": "finding-inv-ann-2612",
+      "uri": "data/contracts/source-markdown/sup-016-*",
+      "excerpt": "MSA Amendment 2 supports review of: Billed $3.85 per bottle for 38,000 bottles after MSA Amendment 2 set $3.40 from 1 Oct 2026: $17,100.00 overbilled; the invoice is not yet approved, so hold the overbilled amount before payment (MSA cl. 5.4).",
+      "metadata": {
+        "source_label": "MSA Amendment 2",
+        "supplier_id": "sup-016",
+        "scenario_id": "wps-contract-rate-change"
+      }
+    },
+    {
+      "id": "ev-inv-ann-2612-03",
+      "title": "Annterra MSA evidence for INV-ANN-2612",
+      "evidence_type": "contract",
+      "invoice_id": "INV-ANN-2612",
+      "finding_id": "finding-inv-ann-2612",
+      "uri": "data/contracts/source-markdown/sup-016-*",
+      "excerpt": "Annterra MSA supports review of: Billed $3.85 per bottle for 38,000 bottles after MSA Amendment 2 set $3.40 from 1 Oct 2026: $17,100.00 overbilled; the invoice is not yet approved, so hold the overbilled amount before payment (MSA cl. 5.4).",
+      "metadata": {
+        "source_label": "Annterra MSA",
+        "supplier_id": "sup-016",
+        "scenario_id": "wps-contract-rate-change"
       }
     }
   ]
