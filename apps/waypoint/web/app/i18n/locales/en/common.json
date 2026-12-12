@@ -115,6 +115,7 @@
     "approved_quality_work": "Approved Quality Work",
     "approved_surge_work": "Approved Surge Work",
     "batch_reconciliation": "Batch Reconciliation",
+    "contract_rate": "Contract Rate",
     "duplicate_invoice": "Duplicate Invoice",
     "duplicate_qa_charge": "Duplicate QA Charge",
     "ip_sensitive_tooling": "IP Sensitive Tooling",
@@ -133,6 +134,7 @@
   "scenario": {
     "api-handling": "API Handling",
     "approved-surge": "Approved Surge",
+    "contract-rate-change": "Contract Rate Change",
     "duplicate-submission": "Duplicate Submission",
     "ip-sensitive-work": "IP-Sensitive Work",
     "matched-production": "Matched Production",
@@ -162,7 +164,8 @@
   "draftType": {
     "supplier_dispute": "Supplier Dispute",
     "approval_summary": "Approval Summary",
-    "escalation_packet": "Escalation Packet"
+    "escalation_packet": "Escalation Packet",
+    "finance_review": "Finance (Accounts Payable)"
   },
   "classification": {
     "standard": "standard",

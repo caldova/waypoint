@@ -278,7 +278,10 @@
     "openPdf": "Open invoice PDF",
     "noSend": "Caldova records the case. It doesn't send email or post approvals from this panel.",
     "reviewerNotes": "Reviewer notes ({{count}})",
-    "actionSeparator": ", "
+    "actionSeparator": ", ",
+    "financeTitle": "Draft for Finance (Accounts Payable)",
+    "financeNote": "Waypoint records this draft and never sends it. A person reviews and approves it before it goes to Finance.",
+    "copyFinance": "Copy Finance draft"
   },
   "notRun": {
     "activeTitle": "Agents are working on this invoice",
@@ -289,6 +292,43 @@
     "starting": "Starting assurance…",
     "run": "Run assurance…",
     "hint": "Can take several minutes. You'll confirm first."
+  },
+  "rateCheck": {
+    "title": "Rate check",
+    "contractedRate": "Contracted rate",
+    "billedRate": "Billed rate",
+    "overbilled": "Overbilled",
+    "overbilledSince": "Overbilled since {{date}}",
+    "perUnit": "Per {{unit}}",
+    "perUnitFrom": "Per {{unit}}, from {{date}}",
+    "perUnitLatest": "Per {{unit}}, latest invoice {{invoice}}",
+    "invoicesAndUnits_one": "{{count}} invoice · {{quantity}} {{units}}",
+    "invoicesAndUnits_other": "{{count}} invoices · {{quantity}} {{units}}",
+    "basis": "Contracted rate from {{contract}}.",
+    "units": {
+      "unit": "unit",
+      "bottle": "bottle"
+    },
+    "unitsPlural": {
+      "unit": "units",
+      "bottle": "bottles"
+    },
+    "chart": {
+      "caption": "{{supplier}} invoices vs contracted rate",
+      "range": "{{currency}} per {{unit}} · {{range}}",
+      "title": "Billed rate per invoice against the contracted rate",
+      "descAbove": "{{count}} of {{total}} invoices billed above the contracted rate. {{annotation}}.",
+      "descWithin": "All {{total}} invoices billed within the contracted rate.",
+      "effective": "New rate effective {{date}}",
+      "contract": "Contract {{rate}}",
+      "stillBilled": "Still billed at {{rate}}",
+      "billedAbove": "Billed above contract",
+      "annotation": "{{difference}} × {{quantity}} {{units}} = {{total}}",
+      "annotationTotal": "Overbilled total = {{total}}",
+      "legendContract": "Contracted rate",
+      "legendWithin": "Invoice within contract",
+      "legendAbove": "Invoice above contract"
+    }
   },
   "record": {
     "lines": "Invoice lines",

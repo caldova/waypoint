@@ -295,7 +295,10 @@
     "openPdf": "Abrir el PDF de la factura",
     "noSend": "Caldova registra el caso. No envía correos ni publica aprobaciones desde este panel.",
     "reviewerNotes": "Notas del revisor ({{count}})",
-    "actionSeparator": ", "
+    "actionSeparator": ", ",
+    "financeTitle": "Borrador para Finanzas (Cuentas por pagar)",
+    "financeNote": "Waypoint registra este borrador y nunca lo envía. Una persona lo revisa y lo aprueba antes de que llegue a Finanzas.",
+    "copyFinance": "Copiar borrador para Finanzas"
   },
   "notRun": {
     "activeTitle": "Los agentes están trabajando en esta factura",
@@ -306,6 +309,44 @@
     "starting": "Iniciando el aseguramiento…",
     "run": "Ejecutar aseguramiento…",
     "hint": "Puede tardar varios minutos. Primero tendrás que confirmar."
+  },
+  "rateCheck": {
+    "title": "Verificación de tarifa",
+    "contractedRate": "Tarifa contratada",
+    "billedRate": "Tarifa facturada",
+    "overbilled": "Sobrefacturado",
+    "overbilledSince": "Sobrefacturado desde el {{date}}",
+    "perUnit": "Por {{unit}}",
+    "perUnitFrom": "Por {{unit}}, desde el {{date}}",
+    "perUnitLatest": "Por {{unit}}, última factura {{invoice}}",
+    "invoicesAndUnits_one": "{{count}} factura · {{quantity}} {{units}}",
+    "invoicesAndUnits_many": "{{count}} facturas · {{quantity}} {{units}}",
+    "invoicesAndUnits_other": "{{count}} facturas · {{quantity}} {{units}}",
+    "basis": "Tarifa contratada según {{contract}}.",
+    "units": {
+      "unit": "unidad",
+      "bottle": "frasco"
+    },
+    "unitsPlural": {
+      "unit": "unidades",
+      "bottle": "frascos"
+    },
+    "chart": {
+      "caption": "Facturas de {{supplier}} frente a la tarifa contratada",
+      "range": "{{currency}} por {{unit}} · {{range}}",
+      "title": "Tarifa facturada por factura frente a la tarifa contratada",
+      "descAbove": "{{count}} de {{total}} facturas se cobraron por encima de la tarifa contratada. {{annotation}}.",
+      "descWithin": "Las {{total}} facturas se cobraron dentro de la tarifa contratada.",
+      "effective": "Nueva tarifa vigente desde el {{date}}",
+      "contract": "Contrato {{rate}}",
+      "stillBilled": "Se sigue facturando a {{rate}}",
+      "billedAbove": "Facturado por encima del contrato",
+      "annotation": "{{difference}} × {{quantity}} {{units}} = {{total}}",
+      "annotationTotal": "Total sobrefacturado = {{total}}",
+      "legendContract": "Tarifa contratada",
+      "legendWithin": "Factura dentro del contrato",
+      "legendAbove": "Factura por encima del contrato"
+    }
   },
   "record": {
     "lines": "Partidas de la factura",

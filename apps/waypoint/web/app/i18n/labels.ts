@@ -58,6 +58,7 @@ const CATEGORIES = [
   "approved_quality_work",
   "approved_surge_work",
   "batch_reconciliation",
+  "contract_rate",
   "duplicate_invoice",
   "duplicate_qa_charge",
   "ip_sensitive_tooling",
@@ -79,6 +80,7 @@ type Category = (typeof CATEGORIES)[number];
 const SCENARIOS = [
   "api-handling",
   "approved-surge",
+  "contract-rate-change",
   "duplicate-submission",
   "ip-sensitive-work",
   "matched-production",
@@ -110,7 +112,12 @@ const EVIDENCE_TYPES = [
 ] as const;
 type EvidenceType = (typeof EVIDENCE_TYPES)[number];
 
-const DRAFT_TYPES = ["supplier_dispute", "approval_summary", "escalation_packet"] as const;
+const DRAFT_TYPES = [
+  "supplier_dispute",
+  "approval_summary",
+  "escalation_packet",
+  "finance_review",
+] as const;
 type DraftType = (typeof DRAFT_TYPES)[number];
 
 // Data classification on evidence items.
