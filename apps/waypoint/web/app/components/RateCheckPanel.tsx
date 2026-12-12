@@ -157,7 +157,7 @@ export function RateCheckPanel({ check }: { check: RateCheck }) {
           </div>
         ))}
       </dl>
-      <RateStepChart check={check} summary={summary} unitPlural={unitPlural} effectiveShort={effectiveShort} />
+      <RateStepChart check={check} summary={summary} unit={unit} unitPlural={unitPlural} effectiveShort={effectiveShort} />
       {check.contract_title ? (
         <p className="mt-2 text-xs text-slate-600">
           {t("rateCheck.basis", { contract: check.contract_title })}
@@ -177,11 +177,13 @@ const B = 26;
 function RateStepChart({
   check,
   summary,
+  unit,
   unitPlural,
   effectiveShort,
 }: {
   check: RateCheck;
   summary: RateCheckSummary;
+  unit: string;
   unitPlural: string;
   effectiveShort: string | null;
 }) {
@@ -261,7 +263,7 @@ function RateStepChart({
           {t("rateCheck.chart.caption", { supplier: check.supplier_name ?? "" })}
         </span>
         <span className="shrink-0 text-xs text-slate-600">
-          {t("rateCheck.chart.range", { currency, unit: unitPlural, range })}
+          {t("rateCheck.chart.range", { currency, unit, range })}
         </span>
       </figcaption>
       <svg
