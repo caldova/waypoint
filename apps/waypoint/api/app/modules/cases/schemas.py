@@ -10,7 +10,8 @@ from ..records.schemas import Classification, EvidenceReference, JsonObject
 
 CaseStatus = Literal["open", "investigating", "pending_approval", "authorized", "closed"]
 RecommendationDecision = Literal["approve", "recover", "escalate", "review"]
-DraftType = Literal["supplier_dispute", "escalation_packet", "approval_summary"]
+# finance_review: a note for Finance (Accounts Payable); a person approves it, it is never sent.
+DraftType = Literal["supplier_dispute", "escalation_packet", "approval_summary", "finance_review"]
 ProposedActionStatus = Literal["proposed", "approved", "authorized", "rejected", "cancelled"]
 ApprovalDecision = Literal["approved", "rejected"]
 DecisionAuditEventType = Literal[
