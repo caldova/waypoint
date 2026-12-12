@@ -13,6 +13,7 @@ from uuid import uuid4
 from ...common.onelake import OneLakeClient, ResolvedBytes
 from ...common.repository import WaypointRepository
 from ...common.tracer import trace
+from .rate_check import BilledLine, RateTerms, check_lines, rate_terms_from_metadata
 from .schemas import (
     AuditEvent,
     ContractDocument,
@@ -26,6 +27,7 @@ from .schemas import (
     LedgerfieldSeedImport,
     Policy,
     PolicyDetail,
+    RateCheck,
     ReconciliationFinding,
     Scenario,
     SeedImportResult,
@@ -319,6 +321,86 @@ class WaypointService:
     @trace
     async def get_invoice_detail(self, invoice_id: str) -> InvoiceDetail | None:
         return await self.repository.get_invoice_detail(invoice_id)
+
+    @trace
+    async def get_rate_check(self, invoice_id: str) -> RateCheck | None:
+        """Check the supplier's billed unit rates for this invoice's SKU against the contract.
+
+        Returns ``None`` when the invoice does not exist, and a non-applicable result when the
+        supplier has no contracted unit rate for any SKU on the invoice.
+        """
+
+        invoice = await self.repository.get_invoice_detail(invoice_id)
+        if invoice is None:
+            return None
+        terms = await self._rate_terms_for(invoice)
+        if terms is None:
+            return RateCheck(invoice_id=invoice.id, currency=invoice.currency)
+
+        billed: list[BilledLine] = []
+        product: str | None = None
+        for candidate in await self.repository.list_invoices(supplier_id=invoice.supplier_id):
+            detail = await self.repository.get_invoice_detail(candidate.id)
+            if detail is None or detail.invoice_date is None:
+                continue
+            payment_status = detail.metadata.get("payment_status")
+            for line in detail.lines:
+                if (line.sku or "").strip() != terms.sku:
+                    continue
+                product = product or line.description
+                billed.append(
+                    BilledLine(
+                        invoice_id=detail.id,
+                        invoice_number=detail.invoice_number,
+                        invoice_date=detail.invoice_date,
+                        quantity=line.quantity,
+                        billed_rate=line.unit_price,
+                        payment_status=(str(payment_status) if payment_status else detail.status),
+                    )
+                )
+        rows, summary = check_lines(billed, terms)
+        supplier = invoice.supplier
+        display_id = supplier.metadata.get("display_id") if supplier else None
+        return RateCheck(
+            invoice_id=invoice.id,
+            applicable=True,
+            supplier_id=invoice.supplier_id,
+            supplier_name=supplier.name if supplier else None,
+            supplier_display_id=str(display_id) if display_id else None,
+            sku=terms.sku,
+            product=product,
+            unit=terms.unit,
+            currency=terms.currency,
+            base_rate=terms.base_rate,
+            new_rate=terms.new_rate,
+            effective_date=terms.effective_date,
+            contract_document_id=terms.contract_document_id,
+            contract_title=terms.contract_title,
+            rows=rows,
+            summary=summary,
+        )
+
+    async def _rate_terms_for(self, invoice: InvoiceDetail) -> RateTerms | None:
+        skus = {(line.sku or "").strip() for line in invoice.lines} - {""}
+        candidates: list[RateTerms] = []
+        for document in await self.repository.list_contract_documents():
+            if document.supplier_id != invoice.supplier_id:
+                continue
+            raw = document.metadata.get("rate_terms")
+            if not isinstance(raw, dict):
+                continue
+            terms = rate_terms_from_metadata(
+                raw, contract_document_id=document.id, contract_title=document.title
+            )
+            if terms is not None and terms.sku in skus:
+                candidates.append(terms)
+        if not candidates:
+            return None
+        # The newest rate change (e.g. an amendment) supersedes the base agreement's terms.
+        return max(
+            candidates,
+            key=lambda terms: (terms.effective_date is not None, terms.effective_date),
+        )
 
     @trace
     async def list_findings(self, invoice_id: str | None = None) -> list[ReconciliationFinding]:

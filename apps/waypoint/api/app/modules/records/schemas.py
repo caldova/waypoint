@@ -239,3 +239,57 @@ class SeedImportResult(BaseModel):
     invoice_lines: int
     findings: int
     evidence: int
+
+
+class RateCheckRow(BaseModel):
+    """One invoice line compared with the contracted unit rate in force on its date."""
+
+    invoice_id: str
+    invoice_number: str
+    invoice_date: date
+    quantity: Decimal
+    billed_rate: Decimal
+    contract_rate: Decimal
+    rate_difference: Decimal
+    overbilled_amount: Decimal
+    above_contract: bool
+    contract_total: Decimal
+    billed_total: Decimal
+    payment_status: str | None = None
+
+
+class RateCheckSummary(BaseModel):
+    overbilled_amount: Decimal
+    overbilled_invoice_count: int
+    overbilled_quantity: Decimal
+    uniform_rate_difference: Decimal | None = None
+    current_contract_rate: Decimal
+    current_billed_rate: Decimal
+    latest_invoice_number: str
+    first_invoice_date: date
+    latest_invoice_date: date
+
+
+class RateCheck(BaseModel):
+    """Supplier rate history for the SKU on an invoice, against its contracted rate terms.
+
+    ``applicable`` is false when the invoice's supplier has no contracted unit rate for any SKU
+    on the invoice; the remaining fields are then empty.
+    """
+
+    invoice_id: str
+    applicable: bool = False
+    supplier_id: str | None = None
+    supplier_name: str | None = None
+    supplier_display_id: str | None = None
+    sku: str | None = None
+    product: str | None = None
+    unit: str | None = None
+    currency: str = "USD"
+    base_rate: Decimal | None = None
+    new_rate: Decimal | None = None
+    effective_date: date | None = None
+    contract_document_id: str | None = None
+    contract_title: str | None = None
+    rows: list[RateCheckRow] = Field(default_factory=list)
+    summary: RateCheckSummary | None = None

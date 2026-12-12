@@ -21,6 +21,7 @@ from .schemas import (
     InvoiceDetail,
     LedgerfieldSeedImport,
     PolicyDetail,
+    RateCheck,
     ReconciliationFinding,
     Scenario,
     SeedImportResult,
@@ -92,6 +93,19 @@ async def get_invoice(
         if not invoice:
             raise HTTPException(status_code=404, detail=f"Invoice '{invoice_id}' not found")
         return invoice
+
+
+@router.get("/invoices/{invoice_id}/rate-check", response_model=RateCheck)
+async def get_invoice_rate_check(
+    invoice_id: str,
+    _user: Annotated[UserContext, Depends(require_reader)],
+    service: Annotated[WaypointService, Depends(get_records_service)],
+) -> RateCheck:
+    with trace_span("get_invoice_rate_check_endpoint", attributes={"invoice_id": invoice_id}):
+        result = await service.get_rate_check(invoice_id)
+        if result is None:
+            raise HTTPException(status_code=404, detail=f"Invoice '{invoice_id}' not found")
+        return result
 
 
 @router.get("/invoice-decisions", response_model=list[InvoiceDecision])
