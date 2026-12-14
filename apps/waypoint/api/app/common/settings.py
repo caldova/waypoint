@@ -273,6 +273,24 @@ class Settings(BaseSettings):
         ),
     )
 
+    # Offline demo mode. Replays a bundled, hashed data set (demo/annterra) on the in-memory store
+    # with no Azure or network calls. Default off; startup refuses to enable it next to any cloud
+    # configuration or on a non-loopback bind (see app/modules/demo/guard.py).
+    demo_mode: bool = Field(
+        default=False,
+        description="Run the offline, deterministic demo mode from a bundled data set",
+    )
+    demo_bundle_path: str = Field(
+        default="",
+        description="Path to the demo bundle directory (defaults to <repo>/demo/annterra)",
+    )
+    demo_run_seconds: float = Field(
+        default=16.0,
+        gt=0,
+        le=120,
+        description="Length of a replayed assurance run in demo mode (queued -> running -> done)",
+    )
+
 
 @lru_cache
 def get_settings() -> Settings:

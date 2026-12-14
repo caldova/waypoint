@@ -5,11 +5,12 @@ import hashlib
 import json
 from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import datetime
 from decimal import Decimal
 from typing import Literal
 from uuid import uuid4
 
+from ...common.clock import utc_now
 from ...common.onelake import OneLakeClient, ResolvedBytes
 from ...common.repository import WaypointRepository
 from ...common.tracer import trace
@@ -736,7 +737,7 @@ def _evidence_source_summary(evidence: list[EvidenceReference]) -> str:
 
 
 def _now() -> datetime:
-    return datetime.now(UTC)
+    return utc_now()
 
 
 def _content_hash(payload: dict[str, object]) -> str:

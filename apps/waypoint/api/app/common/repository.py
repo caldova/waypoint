@@ -2,7 +2,7 @@
 
 import asyncio
 from collections.abc import Iterable
-from datetime import UTC, date, datetime
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Any, Protocol, cast
 from uuid import uuid4
@@ -45,6 +45,7 @@ from ..modules.records.schemas import (
     Supplier,
 )
 from ..modules.runs.schemas import AgentRun
+from .clock import utc_now
 
 # FabricIQ typed analytics projection.
 #
@@ -748,7 +749,7 @@ class InMemoryWaypointRepository:
     async def save_audit_event(self, payload: dict[str, Any]) -> None:
         audit_event = AuditEvent(
             id=f"audit-{uuid4().hex}",
-            created_at=datetime.now(UTC),
+            created_at=utc_now(),
             caller=str(payload["caller"]),
             auth_source=str(payload["auth_source"]),
             key_label=payload.get("key_label"),
@@ -1136,7 +1137,7 @@ class PostgresWaypointRepository:
     async def save_audit_event(self, payload: dict[str, Any]) -> None:
         audit_event = AuditEvent(
             id=f"audit-{uuid4().hex}",
-            created_at=datetime.now(UTC),
+            created_at=utc_now(),
             caller=str(payload["caller"]),
             auth_source=str(payload["auth_source"]),
             key_label=payload.get("key_label"),

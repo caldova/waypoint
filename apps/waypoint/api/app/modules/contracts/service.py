@@ -6,6 +6,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
+from ...common.clock import utc_now
 from ...common.repository import WaypointRepository
 from ...common.tracer import trace
 from ..runs.schemas import AgentRun, AgentRunCreate
@@ -313,7 +314,7 @@ class ContractsService:
 
 
 def _now() -> datetime:
-    return datetime.now(UTC)
+    return utc_now()
 
 
 def _utc(value: datetime) -> datetime:
