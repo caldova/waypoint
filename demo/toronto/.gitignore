@@ -1,0 +1,4 @@
+# Demo kit run output (drills, checks, critiques, recordings)
+.check/
+.critique*/
+recordings/
