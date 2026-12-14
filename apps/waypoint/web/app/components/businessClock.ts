@@ -20,12 +20,17 @@ async function fetchOffsetMs(): Promise<number> {
   }
 }
 
-/** Offset for the current route, enabled by the root loader's `env.localBundle`. */
-export function useBusinessClock(): number {
+/** True when the root loader runs the offline local bundle (`env.localBundle`). */
+export function useLocalBundle(): boolean {
   const context = useOutletContext<
     { env?: { localBundle?: boolean } } | undefined
   >();
-  return useBusinessClockOffset(Boolean(context?.env?.localBundle));
+  return Boolean(context?.env?.localBundle);
+}
+
+/** Offset for the current route, enabled by the root loader's `env.localBundle`. */
+export function useBusinessClock(): number {
+  return useBusinessClockOffset(useLocalBundle());
 }
 
 /** Offset (ms) to add to `Date.now()`; always 0 unless `enabled`. */

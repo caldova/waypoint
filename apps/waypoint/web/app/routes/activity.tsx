@@ -21,7 +21,7 @@ import {
 import { AppHeader } from "../components/AppHeader";
 import { useAuth } from "../components/AuthProvider";
 import { RequireAuth } from "../components/RequireAuth";
-import { useBusinessClock } from "../components/businessClock";
+import { useBusinessClock, useLocalBundle } from "../components/businessClock";
 import { useFormat, type Formatters } from "../i18n/format";
 import { useLabels } from "../i18n/labels";
 import { pageMeta } from "../i18n/meta";
@@ -201,6 +201,7 @@ export default function Activity() {
   const [drilldownConfig, setDrilldownConfig] = useState<DrilldownConfig | null>(null);
   // A ticking clock so elapsed timers on active runs stay live between polls.
   const clockOffset = useBusinessClock();
+  const localBundle = useLocalBundle();
   const [nowTick, setNowTick] = useState(() => Date.now());
 
   const fetchRuns = useCallback(
@@ -357,7 +358,9 @@ export default function Activity() {
             <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">
               {reused
                 ? t("focus.reused", { invoice: focusInvoice })
-                : t("focus.accepted", { invoice: focusInvoice })}
+                : t(localBundle ? "focus.acceptedLocal" : "focus.accepted", {
+                    invoice: focusInvoice,
+                  })}
             </div>
           ) : null}
 
@@ -416,24 +419,26 @@ export default function Activity() {
             )}
           </Section>
 
-          {/* Pending */}
-          <Section title={t("buckets.pending")} count={pending.length} accent="amber">
-            {pending.length === 0 ? (
-              <EmptyRow loading={loading} message={t("empty.noPending")} />
-            ) : (
-              <div className="grid gap-2">
-                {pending.map((run) => (
-                  <RunCard
-                    key={run.id}
-                    run={run}
-                    now={nowTick}
-                    highlight={run.id === focusedRunId || runMatchesInvoice(run, focusInvoice)}
-                    drilldownConfig={drilldownConfig}
-                  />
-                ))}
-              </div>
-            )}
-          </Section>
+          {/* Pending (the offline local bundle hides it while empty) */}
+          {localBundle && pending.length === 0 ? null : (
+            <Section title={t("buckets.pending")} count={pending.length} accent="amber">
+              {pending.length === 0 ? (
+                <EmptyRow loading={loading} message={t("empty.noPending")} />
+              ) : (
+                <div className="grid gap-2">
+                  {pending.map((run) => (
+                    <RunCard
+                      key={run.id}
+                      run={run}
+                      now={nowTick}
+                      highlight={run.id === focusedRunId || runMatchesInvoice(run, focusInvoice)}
+                      drilldownConfig={drilldownConfig}
+                    />
+                  ))}
+                </div>
+              )}
+            </Section>
+          )}
 
           {/* Recently completed (collapsed by default) */}
           {done.length > 0 ? (

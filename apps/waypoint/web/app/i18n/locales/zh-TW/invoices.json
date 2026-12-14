@@ -270,10 +270,12 @@
     "activeTitle": "Agent 正在處理此發票",
     "activeBody": "執行記錄決策後，案件就會顯示在這裡。您可以在「活動」中追蹤每個專家 agent 的進度。",
     "title": "尚無決策",
+    "bodyLocal": "執行稽核會將此發票送交專家 agent。它們會依據各自的來源進行核對，接著 Caldova 會記錄一項決策：核准、審查、追回或呈報。",
     "body": "執行稽核會將此發票送入雲端 agent pipeline。四個專家 agent 會依據各自的來源進行核對，接著 Caldova 會記錄一項決策：核准、審查、追回或呈報。",
     "whatYouGet": "您將取得判定結果與金額、所依據的條款、依來源分類的證據、需要通知供應商時可用的段落，以及您的下一步。",
     "starting": "正在啟動稽核…",
     "run": "執行稽核…",
+    "hintLocal": "執行前會先請您確認。",
     "hint": "可能需要數分鐘，執行前會先請您確認。"
   },
   "rateCheck": {
@@ -353,7 +355,9 @@
   },
   "runConfirm": {
     "title": "要對發票 {{number}} 執行稽核嗎？",
+    "pipelineLocal": "這會為 {{supplier}} 啟動專家 agent。它們會蒐集證據，接著記錄決策。您可以在「活動」中追蹤進度。",
     "pipeline": "這會為 {{supplier}} 啟動雲端 agent pipeline。四個專家 agent 會蒐集證據，接著記錄決策。過程可能需要數分鐘，您可以在「活動」中追蹤進度。",
+    "reuseLocal": "如果此發票已有進行中的執行，Caldova 會沿用該執行，不會另外啟動。",
     "reuse": "如果此發票已有進行中的執行，Caldova 會沿用該執行，不會另外啟動。每次新的執行都會使用 Hosted agent 容量，並可能產生使用費用。",
     "runNumber": "這將是第 {{number}} 次執行。先前的執行會保留在執行紀錄中。",
     "start": "開始稽核執行"

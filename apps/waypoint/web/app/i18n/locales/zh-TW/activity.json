@@ -8,6 +8,7 @@
   },
   "focus": {
     "reused": "已沿用發票 {{invoice}} 進行中的稽核執行，未另外啟動重複的 Foundry 執行。",
+    "acceptedLocal": "已受理發票 {{invoice}} 的稽核。執行完成前，此頁面會持續重新整理。",
     "accepted": "已受理發票 {{invoice}} 的稽核。託管執行完成前，此頁面會持續重新整理。"
   },
   "buckets": {

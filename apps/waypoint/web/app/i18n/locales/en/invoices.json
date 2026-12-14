@@ -287,10 +287,12 @@
     "activeTitle": "Agents are working on this invoice",
     "activeBody": "The case appears here once the run records a decision. Follow each expert's progress in Activity.",
     "title": "No decision yet",
+    "bodyLocal": "Running assurance sends this invoice to the expert agents. They check it against their sources, then Caldova records one decision: approve, review, recover or escalate.",
     "body": "Running assurance sends this invoice to the cloud agent pipeline. Four experts check it against their sources, then Caldova records one decision: approve, review, recover or escalate.",
     "whatYouGet": "You'll get the verdict and amount, the clauses it rests on, evidence by source, a paragraph for the supplier when there's something to send, and your next step.",
     "starting": "Starting assurance…",
     "run": "Run assurance…",
+    "hintLocal": "You'll confirm first.",
     "hint": "Can take several minutes. You'll confirm first."
   },
   "rateCheck": {
@@ -375,7 +377,9 @@
   },
   "runConfirm": {
     "title": "Run assurance for {{number}}?",
+    "pipelineLocal": "This starts the expert agents for {{supplier}}. They gather evidence, then a decision is recorded. You'll follow it in Activity.",
     "pipeline": "This starts the cloud agent pipeline for {{supplier}}. Four experts gather evidence, then a decision is recorded. It can take several minutes, and you'll follow it in Activity.",
+    "reuseLocal": "If a run is already active for this invoice, Caldova reuses it instead of starting another.",
     "reuse": "If a run is already active for this invoice, Caldova reuses it instead of starting another. Each new run uses hosted agent capacity and may incur usage cost.",
     "runNumber": "This will be run {{number}}. Earlier runs stay in the run history.",
     "start": "Start assurance run"

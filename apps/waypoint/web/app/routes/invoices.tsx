@@ -36,6 +36,7 @@ import {
   type SourceDocumentContent,
   type SourceDocumentsValue,
 } from "../components/SourceDocuments";
+import { useLocalBundle } from "../components/businessClock";
 import { useModalDialog } from "../hooks/useModalDialog";
 import { useFormat, type Formatters } from "../i18n/format";
 import { normalizeDecision, useLabels, type Labels } from "../i18n/labels";
@@ -3535,6 +3536,7 @@ function EvidenceSection({
 }) {
   const { t } = useTranslation("invoices");
   const labels = useLabels();
+  const localBundle = useLocalBundle();
   const byPlane = new Map<PlaneKey, FanoutLane[]>();
   const other = new Map<string, FanoutLane[]>();
   for (const lane of fanout) {
@@ -3560,7 +3562,7 @@ function EvidenceSection({
       }
     >
       <div className="divide-y divide-slate-200 border-t border-slate-200">
-        {IQ_PLANES.map((plane) => {
+        {IQ_PLANES.filter((plane) => !localBundle || byPlane.has(plane.key)).map((plane) => {
           const lanes = byPlane.get(plane.key) ?? [];
           const items = lanes.flatMap((lane) => lane.evidence ?? []);
           const summary = lanes.map((lane) => lane.summary).filter(Boolean).join(" ");
@@ -3972,6 +3974,7 @@ function NotRunCase({
 }) {
   const { t } = useTranslation("invoices");
   const labels = useLabels();
+  const localBundle = useLocalBundle();
   if (activeRun) {
     return (
       <section aria-labelledby="case-verdict" className="border-b border-slate-200 px-5 py-6">
@@ -3997,7 +4000,7 @@ function NotRunCase({
         {t("notRun.title")}
       </h3>
       <p className="mt-2 max-w-[65ch] text-sm leading-6 text-slate-700">
-        {t("notRun.body")}
+        {t(localBundle ? "notRun.bodyLocal" : "notRun.body")}
       </p>
       <ul className="mt-4 divide-y divide-slate-200 border-y border-slate-200">
         {IQ_PLANES.map((plane) => (
@@ -4023,7 +4026,7 @@ function NotRunCase({
           />
           {triggering ? t("notRun.starting") : t("notRun.run")}
         </button>
-        <p className="text-xs text-slate-600">{t("notRun.hint")}</p>
+        <p className="text-xs text-slate-600">{t(localBundle ? "notRun.hintLocal" : "notRun.hint")}</p>
       </div>
     </section>
   );
@@ -4154,6 +4157,7 @@ function RunAssuranceConfirmation({
   const dialogRef = useRef<HTMLDivElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const { t } = useTranslation("invoices");
+  const localBundle = useLocalBundle();
   useModalDialog(dialogRef, { onClose, initialFocusRef: cancelRef, canClose: !triggering });
 
   return (
@@ -4176,10 +4180,12 @@ function RunAssuranceConfirmation({
           </h2>
           <div id="run-assurance-guidance" className="mt-2 space-y-2 text-sm leading-6 text-slate-700">
             <p>
-              {t("runConfirm.pipeline", { supplier: decision.supplier_name })}
+              {t(localBundle ? "runConfirm.pipelineLocal" : "runConfirm.pipeline", {
+                supplier: decision.supplier_name,
+              })}
             </p>
             <p>
-              {t("runConfirm.reuse")}
+              {t(localBundle ? "runConfirm.reuseLocal" : "runConfirm.reuse")}
             </p>
             {runCount > 0 ? (
               <p>

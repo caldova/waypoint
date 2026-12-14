@@ -8,6 +8,7 @@
   },
   "focus": {
     "reused": "Reused the active assurance run for invoice {{invoice}}; no duplicate Foundry run was started.",
+    "acceptedLocal": "Assurance was accepted for invoice {{invoice}}. This page refreshes while the run completes.",
     "accepted": "Assurance was accepted for invoice {{invoice}}. This page refreshes while the hosted run completes."
   },
   "buckets": {
