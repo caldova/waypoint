@@ -386,38 +386,40 @@ export default function Activity() {
             </div>
           ) : null}
 
-          {/* Active */}
-          <Section title={t("buckets.active")} count={active.length} accent="blue">
-            {active.length === 0 ? (
-              <EmptyRow loading={loading} message={t("empty.noActive")}>
-                <p className="mt-1">
-                  {done.length > 0 ? (
-                    <Trans
-                      t={t}
-                      i18nKey="empty.startOrReview"
-                      count={done.length}
-                      components={{ invoiceLink, button: reviewCompletedButton }}
+          {/* Active (the offline local bundle hides it while empty and a run is still pending) */}
+          {localBundle && active.length === 0 && pending.length > 0 ? null : (
+            <Section title={t("buckets.active")} count={active.length} accent="blue">
+              {active.length === 0 ? (
+                <EmptyRow loading={loading} message={t("empty.noActive")}>
+                  <p className="mt-1">
+                    {done.length > 0 ? (
+                      <Trans
+                        t={t}
+                        i18nKey="empty.startOrReview"
+                        count={done.length}
+                        components={{ invoiceLink, button: reviewCompletedButton }}
+                      />
+                    ) : (
+                      <Trans t={t} i18nKey="empty.startFromQueue" components={{ invoiceLink }} />
+                    )}
+                  </p>
+                </EmptyRow>
+              ) : (
+                <div className="grid gap-2">
+                  {active.map((run) => (
+                    <RunCard
+                      key={run.id}
+                      run={run}
+                      now={nowTick}
+                      live
+                      highlight={run.id === focusedRunId || runMatchesInvoice(run, focusInvoice)}
+                      drilldownConfig={drilldownConfig}
                     />
-                  ) : (
-                    <Trans t={t} i18nKey="empty.startFromQueue" components={{ invoiceLink }} />
-                  )}
-                </p>
-              </EmptyRow>
-            ) : (
-              <div className="grid gap-2">
-                {active.map((run) => (
-                  <RunCard
-                    key={run.id}
-                    run={run}
-                    now={nowTick}
-                    live
-                    highlight={run.id === focusedRunId || runMatchesInvoice(run, focusInvoice)}
-                    drilldownConfig={drilldownConfig}
-                  />
-                ))}
-              </div>
-            )}
-          </Section>
+                  ))}
+                </div>
+              )}
+            </Section>
+          )}
 
           {/* Pending (the offline local bundle hides it while empty) */}
           {localBundle && pending.length === 0 ? null : (
