@@ -1,0 +1,3704 @@
+[
+	{
+		"method": "POST",
+		"path": "/graphql",
+		"graphql": {
+			"operation": "GitHubCopilotAppInboxSearch",
+			"variables": {
+				"query": "sort:created-desc is:issue is:open (repo:caldova/waypoint)"
+			}
+		},
+		"status": 200,
+		"body": {
+			"data": {
+				"search": {
+					"issueCount": 6,
+					"pageInfo": {
+						"hasNextPage": false,
+						"endCursor": null
+					},
+					"nodes": [
+						{
+							"__typename": "Issue",
+							"id": "I_toronto_14",
+							"databaseId": 9100014,
+							"isReadByViewer": true,
+							"number": 14,
+							"title": "Rebuild the screen in our design style",
+							"state": "OPEN",
+							"stateReason": null,
+							"status": null,
+							"createdAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 30
+							},
+							"updatedAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 40
+							},
+							"url": "https://github.com/caldova/waypoint/issues/14",
+							"repository": {
+								"nameWithOwner": "caldova/waypoint"
+							},
+							"author": {
+								"__typename": "User",
+								"login": "jess-caldova",
+								"avatarUrl": ""
+							},
+							"assignees": {
+								"nodes": []
+							},
+							"labels": {
+								"nodes": [
+									{
+										"id": "LA_toronto_design",
+										"name": "design",
+										"color": "d876e3"
+									},
+									{
+										"id": "LA_toronto_waypoint",
+										"name": "waypoint",
+										"color": "e99695"
+									}
+								]
+							}
+						},
+						{
+							"__typename": "Issue",
+							"id": "I_toronto_13",
+							"databaseId": 9100013,
+							"isReadByViewer": true,
+							"number": 13,
+							"title": "\"Share with Finance\" becomes a case",
+							"state": "OPEN",
+							"stateReason": null,
+							"status": null,
+							"createdAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 29
+							},
+							"updatedAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 39
+							},
+							"url": "https://github.com/caldova/waypoint/issues/13",
+							"repository": {
+								"nameWithOwner": "caldova/waypoint"
+							},
+							"author": {
+								"__typename": "User",
+								"login": "jess-caldova",
+								"avatarUrl": ""
+							},
+							"assignees": {
+								"nodes": []
+							},
+							"labels": {
+								"nodes": [
+									{
+										"id": "LA_toronto_workflow",
+										"name": "workflow",
+										"color": "c5def5"
+									}
+								]
+							}
+						},
+						{
+							"__typename": "Issue",
+							"id": "I_toronto_12",
+							"databaseId": 9100012,
+							"isReadByViewer": true,
+							"number": 12,
+							"title": "Caldova sign-in",
+							"state": "OPEN",
+							"stateReason": null,
+							"status": null,
+							"createdAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 28
+							},
+							"updatedAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 38
+							},
+							"url": "https://github.com/caldova/waypoint/issues/12",
+							"repository": {
+								"nameWithOwner": "caldova/waypoint"
+							},
+							"author": {
+								"__typename": "User",
+								"login": "jess-caldova",
+								"avatarUrl": ""
+							},
+							"assignees": {
+								"nodes": []
+							},
+							"labels": {
+								"nodes": [
+									{
+										"id": "LA_toronto_security",
+										"name": "security",
+										"color": "b60205"
+									}
+								]
+							}
+						},
+						{
+							"__typename": "Issue",
+							"id": "I_toronto_11",
+							"databaseId": 9100011,
+							"isReadByViewer": true,
+							"number": 11,
+							"title": "Contracts as records",
+							"state": "OPEN",
+							"stateReason": null,
+							"status": null,
+							"createdAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 27
+							},
+							"updatedAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 37
+							},
+							"url": "https://github.com/caldova/waypoint/issues/11",
+							"repository": {
+								"nameWithOwner": "caldova/waypoint"
+							},
+							"author": {
+								"__typename": "User",
+								"login": "jess-caldova",
+								"avatarUrl": ""
+							},
+							"assignees": {
+								"nodes": []
+							},
+							"labels": {
+								"nodes": [
+									{
+										"id": "LA_toronto_data",
+										"name": "data",
+										"color": "0e8a16"
+									}
+								]
+							}
+						},
+						{
+							"__typename": "Issue",
+							"id": "I_toronto_10",
+							"databaseId": 9100010,
+							"isReadByViewer": true,
+							"number": 10,
+							"title": "Port the rate check to the API, with tests",
+							"state": "OPEN",
+							"stateReason": null,
+							"status": null,
+							"createdAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 26
+							},
+							"updatedAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 36
+							},
+							"url": "https://github.com/caldova/waypoint/issues/10",
+							"repository": {
+								"nameWithOwner": "caldova/waypoint"
+							},
+							"author": {
+								"__typename": "User",
+								"login": "jess-caldova",
+								"avatarUrl": ""
+							},
+							"assignees": {
+								"nodes": []
+							},
+							"labels": {
+								"nodes": [
+									{
+										"id": "LA_toronto_api",
+										"name": "api",
+										"color": "1d76db"
+									}
+								]
+							}
+						},
+						{
+							"__typename": "Issue",
+							"id": "I_toronto_9",
+							"databaseId": 9100009,
+							"isReadByViewer": true,
+							"number": 9,
+							"title": "Move invoices to the system of record",
+							"state": "OPEN",
+							"stateReason": null,
+							"status": null,
+							"createdAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 25
+							},
+							"updatedAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 35
+							},
+							"url": "https://github.com/caldova/waypoint/issues/9",
+							"repository": {
+								"nameWithOwner": "caldova/waypoint"
+							},
+							"author": {
+								"__typename": "User",
+								"login": "jess-caldova",
+								"avatarUrl": ""
+							},
+							"assignees": {
+								"nodes": []
+							},
+							"labels": {
+								"nodes": [
+									{
+										"id": "LA_toronto_data",
+										"name": "data",
+										"color": "0e8a16"
+									}
+								]
+							}
+						}
+					]
+				}
+			}
+		},
+		"note": "Beat 4: the six workstream issues (#9-#14) Jess filed a week ago"
+	},
+	{
+		"method": "POST",
+		"path": "/graphql",
+		"graphql": {
+			"operation": "GitHubCopilotAppInboxSearch",
+			"variables": {
+				"query": "sort:updated-desc state:open assignee:@me is:issue (repo:caldova/waypoint)"
+			}
+		},
+		"status": 200,
+		"body": {
+			"data": {
+				"search": {
+					"issueCount": 6,
+					"pageInfo": {
+						"hasNextPage": false,
+						"endCursor": null
+					},
+					"nodes": [
+						{
+							"__typename": "Issue",
+							"id": "I_toronto_14",
+							"databaseId": 9100014,
+							"isReadByViewer": true,
+							"number": 14,
+							"title": "Rebuild the screen in our design style",
+							"state": "OPEN",
+							"stateReason": null,
+							"status": null,
+							"createdAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 30
+							},
+							"updatedAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 40
+							},
+							"url": "https://github.com/caldova/waypoint/issues/14",
+							"repository": {
+								"nameWithOwner": "caldova/waypoint"
+							},
+							"author": {
+								"__typename": "User",
+								"login": "jess-caldova",
+								"avatarUrl": ""
+							},
+							"assignees": {
+								"nodes": []
+							},
+							"labels": {
+								"nodes": [
+									{
+										"id": "LA_toronto_design",
+										"name": "design",
+										"color": "d876e3"
+									},
+									{
+										"id": "LA_toronto_waypoint",
+										"name": "waypoint",
+										"color": "e99695"
+									}
+								]
+							}
+						},
+						{
+							"__typename": "Issue",
+							"id": "I_toronto_13",
+							"databaseId": 9100013,
+							"isReadByViewer": true,
+							"number": 13,
+							"title": "\"Share with Finance\" becomes a case",
+							"state": "OPEN",
+							"stateReason": null,
+							"status": null,
+							"createdAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 29
+							},
+							"updatedAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 39
+							},
+							"url": "https://github.com/caldova/waypoint/issues/13",
+							"repository": {
+								"nameWithOwner": "caldova/waypoint"
+							},
+							"author": {
+								"__typename": "User",
+								"login": "jess-caldova",
+								"avatarUrl": ""
+							},
+							"assignees": {
+								"nodes": []
+							},
+							"labels": {
+								"nodes": [
+									{
+										"id": "LA_toronto_workflow",
+										"name": "workflow",
+										"color": "c5def5"
+									}
+								]
+							}
+						},
+						{
+							"__typename": "Issue",
+							"id": "I_toronto_12",
+							"databaseId": 9100012,
+							"isReadByViewer": true,
+							"number": 12,
+							"title": "Caldova sign-in",
+							"state": "OPEN",
+							"stateReason": null,
+							"status": null,
+							"createdAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 28
+							},
+							"updatedAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 38
+							},
+							"url": "https://github.com/caldova/waypoint/issues/12",
+							"repository": {
+								"nameWithOwner": "caldova/waypoint"
+							},
+							"author": {
+								"__typename": "User",
+								"login": "jess-caldova",
+								"avatarUrl": ""
+							},
+							"assignees": {
+								"nodes": []
+							},
+							"labels": {
+								"nodes": [
+									{
+										"id": "LA_toronto_security",
+										"name": "security",
+										"color": "b60205"
+									}
+								]
+							}
+						},
+						{
+							"__typename": "Issue",
+							"id": "I_toronto_11",
+							"databaseId": 9100011,
+							"isReadByViewer": true,
+							"number": 11,
+							"title": "Contracts as records",
+							"state": "OPEN",
+							"stateReason": null,
+							"status": null,
+							"createdAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 27
+							},
+							"updatedAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 37
+							},
+							"url": "https://github.com/caldova/waypoint/issues/11",
+							"repository": {
+								"nameWithOwner": "caldova/waypoint"
+							},
+							"author": {
+								"__typename": "User",
+								"login": "jess-caldova",
+								"avatarUrl": ""
+							},
+							"assignees": {
+								"nodes": []
+							},
+							"labels": {
+								"nodes": [
+									{
+										"id": "LA_toronto_data",
+										"name": "data",
+										"color": "0e8a16"
+									}
+								]
+							}
+						},
+						{
+							"__typename": "Issue",
+							"id": "I_toronto_10",
+							"databaseId": 9100010,
+							"isReadByViewer": true,
+							"number": 10,
+							"title": "Port the rate check to the API, with tests",
+							"state": "OPEN",
+							"stateReason": null,
+							"status": null,
+							"createdAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 26
+							},
+							"updatedAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 36
+							},
+							"url": "https://github.com/caldova/waypoint/issues/10",
+							"repository": {
+								"nameWithOwner": "caldova/waypoint"
+							},
+							"author": {
+								"__typename": "User",
+								"login": "jess-caldova",
+								"avatarUrl": ""
+							},
+							"assignees": {
+								"nodes": []
+							},
+							"labels": {
+								"nodes": [
+									{
+										"id": "LA_toronto_api",
+										"name": "api",
+										"color": "1d76db"
+									}
+								]
+							}
+						},
+						{
+							"__typename": "Issue",
+							"id": "I_toronto_9",
+							"databaseId": 9100009,
+							"isReadByViewer": true,
+							"number": 9,
+							"title": "Move invoices to the system of record",
+							"state": "OPEN",
+							"stateReason": null,
+							"status": null,
+							"createdAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 25
+							},
+							"updatedAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 35
+							},
+							"url": "https://github.com/caldova/waypoint/issues/9",
+							"repository": {
+								"nameWithOwner": "caldova/waypoint"
+							},
+							"author": {
+								"__typename": "User",
+								"login": "jess-caldova",
+								"avatarUrl": ""
+							},
+							"assignees": {
+								"nodes": []
+							},
+							"labels": {
+								"nodes": [
+									{
+										"id": "LA_toronto_data",
+										"name": "data",
+										"color": "0e8a16"
+									}
+								]
+							}
+						}
+					]
+				}
+			}
+		},
+		"note": "Beat 4: the six workstream issues (#9-#14) Jess filed a week ago"
+	},
+	{
+		"method": "POST",
+		"path": "/graphql",
+		"graphql": {
+			"operation": "GitHubCopilotAppInboxSearch",
+			"variables": {
+				"query": "sort:updated-desc state:open is:issue (repo:caldova/waypoint)"
+			}
+		},
+		"status": 200,
+		"body": {
+			"data": {
+				"search": {
+					"issueCount": 6,
+					"pageInfo": {
+						"hasNextPage": false,
+						"endCursor": null
+					},
+					"nodes": [
+						{
+							"__typename": "Issue",
+							"id": "I_toronto_14",
+							"databaseId": 9100014,
+							"isReadByViewer": true,
+							"number": 14,
+							"title": "Rebuild the screen in our design style",
+							"state": "OPEN",
+							"stateReason": null,
+							"status": null,
+							"createdAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 30
+							},
+							"updatedAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 40
+							},
+							"url": "https://github.com/caldova/waypoint/issues/14",
+							"repository": {
+								"nameWithOwner": "caldova/waypoint"
+							},
+							"author": {
+								"__typename": "User",
+								"login": "jess-caldova",
+								"avatarUrl": ""
+							},
+							"assignees": {
+								"nodes": []
+							},
+							"labels": {
+								"nodes": [
+									{
+										"id": "LA_toronto_design",
+										"name": "design",
+										"color": "d876e3"
+									},
+									{
+										"id": "LA_toronto_waypoint",
+										"name": "waypoint",
+										"color": "e99695"
+									}
+								]
+							}
+						},
+						{
+							"__typename": "Issue",
+							"id": "I_toronto_13",
+							"databaseId": 9100013,
+							"isReadByViewer": true,
+							"number": 13,
+							"title": "\"Share with Finance\" becomes a case",
+							"state": "OPEN",
+							"stateReason": null,
+							"status": null,
+							"createdAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 29
+							},
+							"updatedAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 39
+							},
+							"url": "https://github.com/caldova/waypoint/issues/13",
+							"repository": {
+								"nameWithOwner": "caldova/waypoint"
+							},
+							"author": {
+								"__typename": "User",
+								"login": "jess-caldova",
+								"avatarUrl": ""
+							},
+							"assignees": {
+								"nodes": []
+							},
+							"labels": {
+								"nodes": [
+									{
+										"id": "LA_toronto_workflow",
+										"name": "workflow",
+										"color": "c5def5"
+									}
+								]
+							}
+						},
+						{
+							"__typename": "Issue",
+							"id": "I_toronto_12",
+							"databaseId": 9100012,
+							"isReadByViewer": true,
+							"number": 12,
+							"title": "Caldova sign-in",
+							"state": "OPEN",
+							"stateReason": null,
+							"status": null,
+							"createdAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 28
+							},
+							"updatedAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 38
+							},
+							"url": "https://github.com/caldova/waypoint/issues/12",
+							"repository": {
+								"nameWithOwner": "caldova/waypoint"
+							},
+							"author": {
+								"__typename": "User",
+								"login": "jess-caldova",
+								"avatarUrl": ""
+							},
+							"assignees": {
+								"nodes": []
+							},
+							"labels": {
+								"nodes": [
+									{
+										"id": "LA_toronto_security",
+										"name": "security",
+										"color": "b60205"
+									}
+								]
+							}
+						},
+						{
+							"__typename": "Issue",
+							"id": "I_toronto_11",
+							"databaseId": 9100011,
+							"isReadByViewer": true,
+							"number": 11,
+							"title": "Contracts as records",
+							"state": "OPEN",
+							"stateReason": null,
+							"status": null,
+							"createdAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 27
+							},
+							"updatedAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 37
+							},
+							"url": "https://github.com/caldova/waypoint/issues/11",
+							"repository": {
+								"nameWithOwner": "caldova/waypoint"
+							},
+							"author": {
+								"__typename": "User",
+								"login": "jess-caldova",
+								"avatarUrl": ""
+							},
+							"assignees": {
+								"nodes": []
+							},
+							"labels": {
+								"nodes": [
+									{
+										"id": "LA_toronto_data",
+										"name": "data",
+										"color": "0e8a16"
+									}
+								]
+							}
+						},
+						{
+							"__typename": "Issue",
+							"id": "I_toronto_10",
+							"databaseId": 9100010,
+							"isReadByViewer": true,
+							"number": 10,
+							"title": "Port the rate check to the API, with tests",
+							"state": "OPEN",
+							"stateReason": null,
+							"status": null,
+							"createdAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 26
+							},
+							"updatedAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 36
+							},
+							"url": "https://github.com/caldova/waypoint/issues/10",
+							"repository": {
+								"nameWithOwner": "caldova/waypoint"
+							},
+							"author": {
+								"__typename": "User",
+								"login": "jess-caldova",
+								"avatarUrl": ""
+							},
+							"assignees": {
+								"nodes": []
+							},
+							"labels": {
+								"nodes": [
+									{
+										"id": "LA_toronto_api",
+										"name": "api",
+										"color": "1d76db"
+									}
+								]
+							}
+						},
+						{
+							"__typename": "Issue",
+							"id": "I_toronto_9",
+							"databaseId": 9100009,
+							"isReadByViewer": true,
+							"number": 9,
+							"title": "Move invoices to the system of record",
+							"state": "OPEN",
+							"stateReason": null,
+							"status": null,
+							"createdAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 25
+							},
+							"updatedAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 35
+							},
+							"url": "https://github.com/caldova/waypoint/issues/9",
+							"repository": {
+								"nameWithOwner": "caldova/waypoint"
+							},
+							"author": {
+								"__typename": "User",
+								"login": "jess-caldova",
+								"avatarUrl": ""
+							},
+							"assignees": {
+								"nodes": []
+							},
+							"labels": {
+								"nodes": [
+									{
+										"id": "LA_toronto_data",
+										"name": "data",
+										"color": "0e8a16"
+									}
+								]
+							}
+						}
+					]
+				}
+			}
+		},
+		"note": "Beat 4: the six workstream issues (#9-#14) Jess filed a week ago"
+	},
+	{
+		"method": "POST",
+		"path": "/graphql",
+		"graphql": {
+			"operation": "GitHubCopilotAppInboxSearch",
+			"variables": {
+				"query": "sort:updated-desc state:open author:@me is:issue (repo:caldova/waypoint)"
+			}
+		},
+		"status": 200,
+		"body": {
+			"data": {
+				"search": {
+					"issueCount": 6,
+					"pageInfo": {
+						"hasNextPage": false,
+						"endCursor": null
+					},
+					"nodes": [
+						{
+							"__typename": "Issue",
+							"id": "I_toronto_14",
+							"databaseId": 9100014,
+							"isReadByViewer": true,
+							"number": 14,
+							"title": "Rebuild the screen in our design style",
+							"state": "OPEN",
+							"stateReason": null,
+							"status": null,
+							"createdAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 30
+							},
+							"updatedAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 40
+							},
+							"url": "https://github.com/caldova/waypoint/issues/14",
+							"repository": {
+								"nameWithOwner": "caldova/waypoint"
+							},
+							"author": {
+								"__typename": "User",
+								"login": "jess-caldova",
+								"avatarUrl": ""
+							},
+							"assignees": {
+								"nodes": []
+							},
+							"labels": {
+								"nodes": [
+									{
+										"id": "LA_toronto_design",
+										"name": "design",
+										"color": "d876e3"
+									},
+									{
+										"id": "LA_toronto_waypoint",
+										"name": "waypoint",
+										"color": "e99695"
+									}
+								]
+							}
+						},
+						{
+							"__typename": "Issue",
+							"id": "I_toronto_13",
+							"databaseId": 9100013,
+							"isReadByViewer": true,
+							"number": 13,
+							"title": "\"Share with Finance\" becomes a case",
+							"state": "OPEN",
+							"stateReason": null,
+							"status": null,
+							"createdAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 29
+							},
+							"updatedAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 39
+							},
+							"url": "https://github.com/caldova/waypoint/issues/13",
+							"repository": {
+								"nameWithOwner": "caldova/waypoint"
+							},
+							"author": {
+								"__typename": "User",
+								"login": "jess-caldova",
+								"avatarUrl": ""
+							},
+							"assignees": {
+								"nodes": []
+							},
+							"labels": {
+								"nodes": [
+									{
+										"id": "LA_toronto_workflow",
+										"name": "workflow",
+										"color": "c5def5"
+									}
+								]
+							}
+						},
+						{
+							"__typename": "Issue",
+							"id": "I_toronto_12",
+							"databaseId": 9100012,
+							"isReadByViewer": true,
+							"number": 12,
+							"title": "Caldova sign-in",
+							"state": "OPEN",
+							"stateReason": null,
+							"status": null,
+							"createdAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 28
+							},
+							"updatedAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 38
+							},
+							"url": "https://github.com/caldova/waypoint/issues/12",
+							"repository": {
+								"nameWithOwner": "caldova/waypoint"
+							},
+							"author": {
+								"__typename": "User",
+								"login": "jess-caldova",
+								"avatarUrl": ""
+							},
+							"assignees": {
+								"nodes": []
+							},
+							"labels": {
+								"nodes": [
+									{
+										"id": "LA_toronto_security",
+										"name": "security",
+										"color": "b60205"
+									}
+								]
+							}
+						},
+						{
+							"__typename": "Issue",
+							"id": "I_toronto_11",
+							"databaseId": 9100011,
+							"isReadByViewer": true,
+							"number": 11,
+							"title": "Contracts as records",
+							"state": "OPEN",
+							"stateReason": null,
+							"status": null,
+							"createdAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 27
+							},
+							"updatedAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 37
+							},
+							"url": "https://github.com/caldova/waypoint/issues/11",
+							"repository": {
+								"nameWithOwner": "caldova/waypoint"
+							},
+							"author": {
+								"__typename": "User",
+								"login": "jess-caldova",
+								"avatarUrl": ""
+							},
+							"assignees": {
+								"nodes": []
+							},
+							"labels": {
+								"nodes": [
+									{
+										"id": "LA_toronto_data",
+										"name": "data",
+										"color": "0e8a16"
+									}
+								]
+							}
+						},
+						{
+							"__typename": "Issue",
+							"id": "I_toronto_10",
+							"databaseId": 9100010,
+							"isReadByViewer": true,
+							"number": 10,
+							"title": "Port the rate check to the API, with tests",
+							"state": "OPEN",
+							"stateReason": null,
+							"status": null,
+							"createdAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 26
+							},
+							"updatedAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 36
+							},
+							"url": "https://github.com/caldova/waypoint/issues/10",
+							"repository": {
+								"nameWithOwner": "caldova/waypoint"
+							},
+							"author": {
+								"__typename": "User",
+								"login": "jess-caldova",
+								"avatarUrl": ""
+							},
+							"assignees": {
+								"nodes": []
+							},
+							"labels": {
+								"nodes": [
+									{
+										"id": "LA_toronto_api",
+										"name": "api",
+										"color": "1d76db"
+									}
+								]
+							}
+						},
+						{
+							"__typename": "Issue",
+							"id": "I_toronto_9",
+							"databaseId": 9100009,
+							"isReadByViewer": true,
+							"number": 9,
+							"title": "Move invoices to the system of record",
+							"state": "OPEN",
+							"stateReason": null,
+							"status": null,
+							"createdAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 25
+							},
+							"updatedAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 35
+							},
+							"url": "https://github.com/caldova/waypoint/issues/9",
+							"repository": {
+								"nameWithOwner": "caldova/waypoint"
+							},
+							"author": {
+								"__typename": "User",
+								"login": "jess-caldova",
+								"avatarUrl": ""
+							},
+							"assignees": {
+								"nodes": []
+							},
+							"labels": {
+								"nodes": [
+									{
+										"id": "LA_toronto_data",
+										"name": "data",
+										"color": "0e8a16"
+									}
+								]
+							}
+						}
+					]
+				}
+			}
+		},
+		"note": "Beat 4: the six workstream issues (#9-#14) Jess filed a week ago"
+	},
+	{
+		"method": "POST",
+		"path": "/graphql",
+		"graphql": {
+			"operation": "GitHubCopilotAppInboxSearch",
+			"variables": {
+				"query": "sort:updated-desc state:open involves:@me is:issue (repo:caldova/waypoint)"
+			}
+		},
+		"status": 200,
+		"body": {
+			"data": {
+				"search": {
+					"issueCount": 6,
+					"pageInfo": {
+						"hasNextPage": false,
+						"endCursor": null
+					},
+					"nodes": [
+						{
+							"__typename": "Issue",
+							"id": "I_toronto_14",
+							"databaseId": 9100014,
+							"isReadByViewer": true,
+							"number": 14,
+							"title": "Rebuild the screen in our design style",
+							"state": "OPEN",
+							"stateReason": null,
+							"status": null,
+							"createdAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 30
+							},
+							"updatedAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 40
+							},
+							"url": "https://github.com/caldova/waypoint/issues/14",
+							"repository": {
+								"nameWithOwner": "caldova/waypoint"
+							},
+							"author": {
+								"__typename": "User",
+								"login": "jess-caldova",
+								"avatarUrl": ""
+							},
+							"assignees": {
+								"nodes": []
+							},
+							"labels": {
+								"nodes": [
+									{
+										"id": "LA_toronto_design",
+										"name": "design",
+										"color": "d876e3"
+									},
+									{
+										"id": "LA_toronto_waypoint",
+										"name": "waypoint",
+										"color": "e99695"
+									}
+								]
+							}
+						},
+						{
+							"__typename": "Issue",
+							"id": "I_toronto_13",
+							"databaseId": 9100013,
+							"isReadByViewer": true,
+							"number": 13,
+							"title": "\"Share with Finance\" becomes a case",
+							"state": "OPEN",
+							"stateReason": null,
+							"status": null,
+							"createdAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 29
+							},
+							"updatedAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 39
+							},
+							"url": "https://github.com/caldova/waypoint/issues/13",
+							"repository": {
+								"nameWithOwner": "caldova/waypoint"
+							},
+							"author": {
+								"__typename": "User",
+								"login": "jess-caldova",
+								"avatarUrl": ""
+							},
+							"assignees": {
+								"nodes": []
+							},
+							"labels": {
+								"nodes": [
+									{
+										"id": "LA_toronto_workflow",
+										"name": "workflow",
+										"color": "c5def5"
+									}
+								]
+							}
+						},
+						{
+							"__typename": "Issue",
+							"id": "I_toronto_12",
+							"databaseId": 9100012,
+							"isReadByViewer": true,
+							"number": 12,
+							"title": "Caldova sign-in",
+							"state": "OPEN",
+							"stateReason": null,
+							"status": null,
+							"createdAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 28
+							},
+							"updatedAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 38
+							},
+							"url": "https://github.com/caldova/waypoint/issues/12",
+							"repository": {
+								"nameWithOwner": "caldova/waypoint"
+							},
+							"author": {
+								"__typename": "User",
+								"login": "jess-caldova",
+								"avatarUrl": ""
+							},
+							"assignees": {
+								"nodes": []
+							},
+							"labels": {
+								"nodes": [
+									{
+										"id": "LA_toronto_security",
+										"name": "security",
+										"color": "b60205"
+									}
+								]
+							}
+						},
+						{
+							"__typename": "Issue",
+							"id": "I_toronto_11",
+							"databaseId": 9100011,
+							"isReadByViewer": true,
+							"number": 11,
+							"title": "Contracts as records",
+							"state": "OPEN",
+							"stateReason": null,
+							"status": null,
+							"createdAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 27
+							},
+							"updatedAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 37
+							},
+							"url": "https://github.com/caldova/waypoint/issues/11",
+							"repository": {
+								"nameWithOwner": "caldova/waypoint"
+							},
+							"author": {
+								"__typename": "User",
+								"login": "jess-caldova",
+								"avatarUrl": ""
+							},
+							"assignees": {
+								"nodes": []
+							},
+							"labels": {
+								"nodes": [
+									{
+										"id": "LA_toronto_data",
+										"name": "data",
+										"color": "0e8a16"
+									}
+								]
+							}
+						},
+						{
+							"__typename": "Issue",
+							"id": "I_toronto_10",
+							"databaseId": 9100010,
+							"isReadByViewer": true,
+							"number": 10,
+							"title": "Port the rate check to the API, with tests",
+							"state": "OPEN",
+							"stateReason": null,
+							"status": null,
+							"createdAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 26
+							},
+							"updatedAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 36
+							},
+							"url": "https://github.com/caldova/waypoint/issues/10",
+							"repository": {
+								"nameWithOwner": "caldova/waypoint"
+							},
+							"author": {
+								"__typename": "User",
+								"login": "jess-caldova",
+								"avatarUrl": ""
+							},
+							"assignees": {
+								"nodes": []
+							},
+							"labels": {
+								"nodes": [
+									{
+										"id": "LA_toronto_api",
+										"name": "api",
+										"color": "1d76db"
+									}
+								]
+							}
+						},
+						{
+							"__typename": "Issue",
+							"id": "I_toronto_9",
+							"databaseId": 9100009,
+							"isReadByViewer": true,
+							"number": 9,
+							"title": "Move invoices to the system of record",
+							"state": "OPEN",
+							"stateReason": null,
+							"status": null,
+							"createdAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 25
+							},
+							"updatedAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 35
+							},
+							"url": "https://github.com/caldova/waypoint/issues/9",
+							"repository": {
+								"nameWithOwner": "caldova/waypoint"
+							},
+							"author": {
+								"__typename": "User",
+								"login": "jess-caldova",
+								"avatarUrl": ""
+							},
+							"assignees": {
+								"nodes": []
+							},
+							"labels": {
+								"nodes": [
+									{
+										"id": "LA_toronto_data",
+										"name": "data",
+										"color": "0e8a16"
+									}
+								]
+							}
+						}
+					]
+				}
+			}
+		},
+		"note": "Beat 4: the six workstream issues (#9-#14) Jess filed a week ago"
+	},
+	{
+		"method": "POST",
+		"path": "/graphql",
+		"graphql": {
+			"operation": "GitHubCopilotAppInboxSearch",
+			"variables": {
+				"query": "sort:updated-desc state:open (user-review-requested:@me OR assignee:@me OR author:@me) is:issue (repo:caldova/waypoint)"
+			}
+		},
+		"status": 200,
+		"body": {
+			"data": {
+				"search": {
+					"issueCount": 6,
+					"pageInfo": {
+						"hasNextPage": false,
+						"endCursor": null
+					},
+					"nodes": [
+						{
+							"__typename": "Issue",
+							"id": "I_toronto_14",
+							"databaseId": 9100014,
+							"isReadByViewer": true,
+							"number": 14,
+							"title": "Rebuild the screen in our design style",
+							"state": "OPEN",
+							"stateReason": null,
+							"status": null,
+							"createdAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 30
+							},
+							"updatedAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 40
+							},
+							"url": "https://github.com/caldova/waypoint/issues/14",
+							"repository": {
+								"nameWithOwner": "caldova/waypoint"
+							},
+							"author": {
+								"__typename": "User",
+								"login": "jess-caldova",
+								"avatarUrl": ""
+							},
+							"assignees": {
+								"nodes": []
+							},
+							"labels": {
+								"nodes": [
+									{
+										"id": "LA_toronto_design",
+										"name": "design",
+										"color": "d876e3"
+									},
+									{
+										"id": "LA_toronto_waypoint",
+										"name": "waypoint",
+										"color": "e99695"
+									}
+								]
+							}
+						},
+						{
+							"__typename": "Issue",
+							"id": "I_toronto_13",
+							"databaseId": 9100013,
+							"isReadByViewer": true,
+							"number": 13,
+							"title": "\"Share with Finance\" becomes a case",
+							"state": "OPEN",
+							"stateReason": null,
+							"status": null,
+							"createdAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 29
+							},
+							"updatedAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 39
+							},
+							"url": "https://github.com/caldova/waypoint/issues/13",
+							"repository": {
+								"nameWithOwner": "caldova/waypoint"
+							},
+							"author": {
+								"__typename": "User",
+								"login": "jess-caldova",
+								"avatarUrl": ""
+							},
+							"assignees": {
+								"nodes": []
+							},
+							"labels": {
+								"nodes": [
+									{
+										"id": "LA_toronto_workflow",
+										"name": "workflow",
+										"color": "c5def5"
+									}
+								]
+							}
+						},
+						{
+							"__typename": "Issue",
+							"id": "I_toronto_12",
+							"databaseId": 9100012,
+							"isReadByViewer": true,
+							"number": 12,
+							"title": "Caldova sign-in",
+							"state": "OPEN",
+							"stateReason": null,
+							"status": null,
+							"createdAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 28
+							},
+							"updatedAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 38
+							},
+							"url": "https://github.com/caldova/waypoint/issues/12",
+							"repository": {
+								"nameWithOwner": "caldova/waypoint"
+							},
+							"author": {
+								"__typename": "User",
+								"login": "jess-caldova",
+								"avatarUrl": ""
+							},
+							"assignees": {
+								"nodes": []
+							},
+							"labels": {
+								"nodes": [
+									{
+										"id": "LA_toronto_security",
+										"name": "security",
+										"color": "b60205"
+									}
+								]
+							}
+						},
+						{
+							"__typename": "Issue",
+							"id": "I_toronto_11",
+							"databaseId": 9100011,
+							"isReadByViewer": true,
+							"number": 11,
+							"title": "Contracts as records",
+							"state": "OPEN",
+							"stateReason": null,
+							"status": null,
+							"createdAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 27
+							},
+							"updatedAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 37
+							},
+							"url": "https://github.com/caldova/waypoint/issues/11",
+							"repository": {
+								"nameWithOwner": "caldova/waypoint"
+							},
+							"author": {
+								"__typename": "User",
+								"login": "jess-caldova",
+								"avatarUrl": ""
+							},
+							"assignees": {
+								"nodes": []
+							},
+							"labels": {
+								"nodes": [
+									{
+										"id": "LA_toronto_data",
+										"name": "data",
+										"color": "0e8a16"
+									}
+								]
+							}
+						},
+						{
+							"__typename": "Issue",
+							"id": "I_toronto_10",
+							"databaseId": 9100010,
+							"isReadByViewer": true,
+							"number": 10,
+							"title": "Port the rate check to the API, with tests",
+							"state": "OPEN",
+							"stateReason": null,
+							"status": null,
+							"createdAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 26
+							},
+							"updatedAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 36
+							},
+							"url": "https://github.com/caldova/waypoint/issues/10",
+							"repository": {
+								"nameWithOwner": "caldova/waypoint"
+							},
+							"author": {
+								"__typename": "User",
+								"login": "jess-caldova",
+								"avatarUrl": ""
+							},
+							"assignees": {
+								"nodes": []
+							},
+							"labels": {
+								"nodes": [
+									{
+										"id": "LA_toronto_api",
+										"name": "api",
+										"color": "1d76db"
+									}
+								]
+							}
+						},
+						{
+							"__typename": "Issue",
+							"id": "I_toronto_9",
+							"databaseId": 9100009,
+							"isReadByViewer": true,
+							"number": 9,
+							"title": "Move invoices to the system of record",
+							"state": "OPEN",
+							"stateReason": null,
+							"status": null,
+							"createdAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 25
+							},
+							"updatedAt": {
+								"$days": -7,
+								"$hour": 10,
+								"$minute": 35
+							},
+							"url": "https://github.com/caldova/waypoint/issues/9",
+							"repository": {
+								"nameWithOwner": "caldova/waypoint"
+							},
+							"author": {
+								"__typename": "User",
+								"login": "jess-caldova",
+								"avatarUrl": ""
+							},
+							"assignees": {
+								"nodes": []
+							},
+							"labels": {
+								"nodes": [
+									{
+										"id": "LA_toronto_data",
+										"name": "data",
+										"color": "0e8a16"
+									}
+								]
+							}
+						}
+					]
+				}
+			}
+		},
+		"note": "Beat 4: the six workstream issues (#9-#14) Jess filed a week ago"
+	},
+	{
+		"method": "PUT",
+		"path": "/repos/caldova/waypoint/pulls/:number/merge",
+		"status": 200,
+		"body": {
+			"sha": "9f3c2a1b7d4e5f60718293a4b5c6d7e8f9012345",
+			"merged": true,
+			"message": "Pull Request successfully merged"
+		},
+		"note": "Merge button: fake GitHub merge, no network"
+	},
+	{
+		"method": "GET",
+		"path": "/cmc_internal/api/agents/repos/caldova/waypoint/automations/v2",
+		"status": 200,
+		"body": {
+			"automations": [
+				{
+					"id": "auto_toronto_deps",
+					"name": "Weekly dependency check",
+					"description": "Every Monday, check Waypoint dependencies for updates and security advisories, and open one PR with safe upgrades.",
+					"repository": {
+						"id": 1100200300,
+						"owner": "caldova",
+						"name": "waypoint"
+					},
+					"owner_type": "user",
+					"disabled": false,
+					"prompt": "Check Waypoint's dependencies for available updates and security advisories. Group safe minor and patch upgrades into one pull request with a short summary of what changed. List anything that needs a major upgrade in the PR description instead of changing it.",
+					"triggers": {
+						"interval": {
+							"types": [
+								"weekly"
+							],
+							"day_of_week": 1,
+							"hour_utc": 13,
+							"minute_utc": 0
+						}
+					},
+					"created_at": {
+						"$days": -12,
+						"$hour": 14,
+						"$minute": 0
+					},
+					"updated_at": {
+						"$days": -12,
+						"$hour": 14,
+						"$minute": 0
+					},
+					"created_by": {
+						"id": 91000001
+					},
+					"tag_ids": [],
+					"unavailable_tag_ids": [],
+					"tag_membership_version": "1"
+				},
+				{
+					"id": "auto_toronto_triage",
+					"name": "Triage new issues",
+					"description": "When an issue is opened, label it and summarize what it asks for.",
+					"repository": {
+						"id": 1100200300,
+						"owner": "caldova",
+						"name": "waypoint"
+					},
+					"owner_type": "user",
+					"disabled": false,
+					"prompt": "Read the new issue. Add one label from enhancement, documentation, spike, automation or bug, and leave a short comment that restates what the issue needs in two or three sentences. Do not change any code.",
+					"triggers": {
+						"issues": {
+							"types": [
+								"opened"
+							]
+						}
+					},
+					"created_at": {
+						"$days": -9,
+						"$hour": 16,
+						"$minute": 0
+					},
+					"updated_at": {
+						"$days": -9,
+						"$hour": 16,
+						"$minute": 0
+					},
+					"created_by": {
+						"id": 91000001
+					},
+					"tag_ids": [],
+					"unavailable_tag_ids": [],
+					"tag_membership_version": "1"
+				}
+			],
+			"total_count": 2
+		},
+		"note": "Automations already set up on Waypoint, shown in the Automations view"
+	},
+	{
+		"method": "GET",
+		"path": "/cmc_internal/api/agents/automations/auto_toronto_deps",
+		"status": 200,
+		"body": {
+			"id": "auto_toronto_deps",
+			"name": "Weekly dependency check",
+			"description": "Every Monday, check Waypoint dependencies for updates and security advisories, and open one PR with safe upgrades.",
+			"repository": {
+				"id": 1100200300,
+				"owner": "caldova",
+				"name": "waypoint"
+			},
+			"owner_type": "user",
+			"disabled": false,
+			"prompt": "Check Waypoint's dependencies for available updates and security advisories. Group safe minor and patch upgrades into one pull request with a short summary of what changed. List anything that needs a major upgrade in the PR description instead of changing it.",
+			"triggers": {
+				"interval": {
+					"types": [
+						"weekly"
+					],
+					"day_of_week": 1,
+					"hour_utc": 13,
+					"minute_utc": 0
+				}
+			},
+			"created_at": {
+				"$days": -12,
+				"$hour": 14,
+				"$minute": 0
+			},
+			"updated_at": {
+				"$days": -12,
+				"$hour": 14,
+				"$minute": 0
+			},
+			"created_by": {
+				"id": 91000001
+			},
+			"current_revision_id": "b84d0a91-2c6e-4f37-8e15-a90c3d7f6e28",
+			"tools": [],
+			"model": "claude-sonnet-5"
+		},
+		"note": "Detail for Weekly dependency check"
+	},
+	{
+		"method": "GET",
+		"path": "/cmc_internal/api/agents/automations/auto_toronto_triage",
+		"status": 200,
+		"body": {
+			"id": "auto_toronto_triage",
+			"name": "Triage new issues",
+			"description": "When an issue is opened, label it and summarize what it asks for.",
+			"repository": {
+				"id": 1100200300,
+				"owner": "caldova",
+				"name": "waypoint"
+			},
+			"owner_type": "user",
+			"disabled": false,
+			"prompt": "Read the new issue. Add one label from enhancement, documentation, spike, automation or bug, and leave a short comment that restates what the issue needs in two or three sentences. Do not change any code.",
+			"triggers": {
+				"issues": {
+					"types": [
+						"opened"
+					]
+				}
+			},
+			"created_at": {
+				"$days": -9,
+				"$hour": 16,
+				"$minute": 0
+			},
+			"updated_at": {
+				"$days": -9,
+				"$hour": 16,
+				"$minute": 0
+			},
+			"created_by": {
+				"id": 91000001
+			},
+			"current_revision_id": "3f1c2e47-7b9d-4e2a-9c61-5d8e0f2b7a14",
+			"tools": [],
+			"model": "claude-sonnet-5"
+		},
+		"note": "Detail for Triage new issues"
+	},
+	{
+		"method": "GET",
+		"path": "/cmc_internal/api/agents/automations/auto_toronto_triage/tasks",
+		"query": {
+			"is_archived": "false"
+		},
+		"status": 200,
+		"body": {
+			"tasks": [
+				{
+					"id": "task_toronto_triage_12",
+					"automation_id": "auto_toronto_triage",
+					"name": "Triage #12: Spike: contract-policy agent",
+					"state": "completed",
+					"status": "completed",
+					"session_count": 1,
+					"remote_steerable": false,
+					"created_at": {
+						"$days": -5,
+						"$hour": 15,
+						"$minute": 11
+					},
+					"updated_at": {
+						"$days": -5,
+						"$hour": 15,
+						"$minute": 12
+					},
+					"last_updated_at": {
+						"$days": -5,
+						"$hour": 15,
+						"$minute": 12
+					},
+					"sessions": [
+						{
+							"id": "task_toronto_triage_12_s1",
+							"task_id": "task_toronto_triage_12",
+							"name": "Triage #12",
+							"state": "completed",
+							"remote_steerable": false,
+							"created_at": {
+								"$days": -5,
+								"$hour": 15,
+								"$minute": 11
+							},
+							"updated_at": {
+								"$days": -5,
+								"$hour": 15,
+								"$minute": 12
+							},
+							"completed_at": {
+								"$days": -5,
+								"$hour": 15,
+								"$minute": 12
+							},
+							"prompt": "Read the new issue. Add one label from enhancement, documentation, spike, automation or bug, and leave a short comment that restates what the issue needs in two or three sentences. Do not change any code.\n\nIssue caldova/waypoint#12 was opened: Spike: contract-policy agent",
+							"model": "claude-sonnet-5"
+						}
+					],
+					"automation_revision_id": "3f1c2e47-7b9d-4e2a-9c61-5d8e0f2b7a14"
+				},
+				{
+					"id": "task_toronto_triage_11",
+					"automation_id": "auto_toronto_triage",
+					"name": "Triage #11: Run it every day",
+					"state": "completed",
+					"status": "completed",
+					"session_count": 1,
+					"remote_steerable": false,
+					"created_at": {
+						"$days": -5,
+						"$hour": 15,
+						"$minute": 11
+					},
+					"updated_at": {
+						"$days": -5,
+						"$hour": 15,
+						"$minute": 13
+					},
+					"last_updated_at": {
+						"$days": -5,
+						"$hour": 15,
+						"$minute": 13
+					},
+					"sessions": [
+						{
+							"id": "task_toronto_triage_11_s1",
+							"task_id": "task_toronto_triage_11",
+							"name": "Triage #11",
+							"state": "completed",
+							"remote_steerable": false,
+							"created_at": {
+								"$days": -5,
+								"$hour": 15,
+								"$minute": 11
+							},
+							"updated_at": {
+								"$days": -5,
+								"$hour": 15,
+								"$minute": 13
+							},
+							"completed_at": {
+								"$days": -5,
+								"$hour": 15,
+								"$minute": 13
+							},
+							"prompt": "Read the new issue. Add one label from enhancement, documentation, spike, automation or bug, and leave a short comment that restates what the issue needs in two or three sentences. Do not change any code.\n\nIssue caldova/waypoint#11 was opened: Run it every day",
+							"model": "claude-sonnet-5"
+						}
+					],
+					"automation_revision_id": "3f1c2e47-7b9d-4e2a-9c61-5d8e0f2b7a14"
+				},
+				{
+					"id": "task_toronto_triage_10",
+					"automation_id": "auto_toronto_triage",
+					"name": "Triage #10: Document the reconciliation process",
+					"state": "completed",
+					"status": "completed",
+					"session_count": 1,
+					"remote_steerable": false,
+					"created_at": {
+						"$days": -6,
+						"$hour": 15,
+						"$minute": 11
+					},
+					"updated_at": {
+						"$days": -6,
+						"$hour": 15,
+						"$minute": 13
+					},
+					"last_updated_at": {
+						"$days": -6,
+						"$hour": 15,
+						"$minute": 13
+					},
+					"sessions": [
+						{
+							"id": "task_toronto_triage_10_s1",
+							"task_id": "task_toronto_triage_10",
+							"name": "Triage #10",
+							"state": "completed",
+							"remote_steerable": false,
+							"created_at": {
+								"$days": -6,
+								"$hour": 15,
+								"$minute": 11
+							},
+							"updated_at": {
+								"$days": -6,
+								"$hour": 15,
+								"$minute": 13
+							},
+							"completed_at": {
+								"$days": -6,
+								"$hour": 15,
+								"$minute": 13
+							},
+							"prompt": "Read the new issue. Add one label from enhancement, documentation, spike, automation or bug, and leave a short comment that restates what the issue needs in two or three sentences. Do not change any code.\n\nIssue caldova/waypoint#10 was opened: Document the reconciliation process",
+							"model": "claude-sonnet-5"
+						}
+					],
+					"automation_revision_id": "3f1c2e47-7b9d-4e2a-9c61-5d8e0f2b7a14"
+				},
+				{
+					"id": "task_toronto_triage_9",
+					"automation_id": "auto_toronto_triage",
+					"name": "Triage #9: Check every supplier, every invoice",
+					"state": "completed",
+					"status": "completed",
+					"session_count": 1,
+					"remote_steerable": false,
+					"created_at": {
+						"$days": -6,
+						"$hour": 15,
+						"$minute": 11
+					},
+					"updated_at": {
+						"$days": -6,
+						"$hour": 15,
+						"$minute": 12
+					},
+					"last_updated_at": {
+						"$days": -6,
+						"$hour": 15,
+						"$minute": 12
+					},
+					"sessions": [
+						{
+							"id": "task_toronto_triage_9_s1",
+							"task_id": "task_toronto_triage_9",
+							"name": "Triage #9",
+							"state": "completed",
+							"remote_steerable": false,
+							"created_at": {
+								"$days": -6,
+								"$hour": 15,
+								"$minute": 11
+							},
+							"updated_at": {
+								"$days": -6,
+								"$hour": 15,
+								"$minute": 12
+							},
+							"completed_at": {
+								"$days": -6,
+								"$hour": 15,
+								"$minute": 12
+							},
+							"prompt": "Read the new issue. Add one label from enhancement, documentation, spike, automation or bug, and leave a short comment that restates what the issue needs in two or three sentences. Do not change any code.\n\nIssue caldova/waypoint#9 was opened: Check every supplier, every invoice",
+							"model": "claude-sonnet-5"
+						}
+					],
+					"automation_revision_id": "3f1c2e47-7b9d-4e2a-9c61-5d8e0f2b7a14"
+				}
+			]
+		},
+		"note": "Past runs of Triage new issues, newest first"
+	},
+	{
+		"method": "GET",
+		"path": "/cmc_internal/api/agents/tasks/task_toronto_triage_12",
+		"status": 200,
+		"body": {
+			"id": "task_toronto_triage_12",
+			"automation_id": "auto_toronto_triage",
+			"name": "Triage #12: Spike: contract-policy agent",
+			"state": "completed",
+			"status": "completed",
+			"session_count": 1,
+			"remote_steerable": false,
+			"created_at": {
+				"$days": -5,
+				"$hour": 15,
+				"$minute": 11
+			},
+			"updated_at": {
+				"$days": -5,
+				"$hour": 15,
+				"$minute": 12
+			},
+			"last_updated_at": {
+				"$days": -5,
+				"$hour": 15,
+				"$minute": 12
+			},
+			"sessions": [
+				{
+					"id": "task_toronto_triage_12_s1",
+					"task_id": "task_toronto_triage_12",
+					"name": "Triage #12",
+					"state": "completed",
+					"remote_steerable": false,
+					"created_at": {
+						"$days": -5,
+						"$hour": 15,
+						"$minute": 11
+					},
+					"updated_at": {
+						"$days": -5,
+						"$hour": 15,
+						"$minute": 12
+					},
+					"completed_at": {
+						"$days": -5,
+						"$hour": 15,
+						"$minute": 12
+					},
+					"prompt": "Read the new issue. Add one label from enhancement, documentation, spike, automation or bug, and leave a short comment that restates what the issue needs in two or three sentences. Do not change any code.\n\nIssue caldova/waypoint#12 was opened: Spike: contract-policy agent",
+					"model": "claude-sonnet-5"
+				}
+			],
+			"automation_revision_id": "3f1c2e47-7b9d-4e2a-9c61-5d8e0f2b7a14"
+		},
+		"note": "Triage new issues: run for #12"
+	},
+	{
+		"method": "GET",
+		"path": "/cmc_internal/api/agents/tasks/task_toronto_triage_12/events",
+		"status": 200,
+		"note": "Triage new issues: transcript for #12",
+		"body": {
+			"total": 3,
+			"events": [
+				{
+					"id": "task_toronto_triage_12-start",
+					"timestamp": {
+						"$days": -5,
+						"$hour": 15,
+						"$minute": 11
+					},
+					"parentId": null,
+					"type": "session.start",
+					"data": {
+						"sessionId": "task_toronto_triage_12_s1"
+					}
+				},
+				{
+					"id": "task_toronto_triage_12-user",
+					"timestamp": {
+						"$days": -5,
+						"$hour": 15,
+						"$minute": 11
+					},
+					"parentId": "task_toronto_triage_12-start",
+					"type": "user.message",
+					"data": {
+						"content": "Read the new issue. Add one label from enhancement, documentation, spike, automation or bug, and leave a short comment that restates what the issue needs in two or three sentences. Do not change any code.\n\nIssue caldova/waypoint#12 was opened: Spike: contract-policy agent"
+					}
+				},
+				{
+					"id": "task_toronto_triage_12-answer",
+					"timestamp": {
+						"$days": -5,
+						"$hour": 15,
+						"$minute": 12
+					},
+					"parentId": "task_toronto_triage_12-user",
+					"type": "assistant.message",
+					"data": {
+						"messageId": "task_toronto_triage_12-msg",
+						"content": "Labeled #12 **spike** and left this comment:\n\n> This is a time-boxed spike: build a small local agent that checks each invoice against its supplier contract and flags rates that don't match. The goal is to learn whether the approach is worth building out, not to ship it."
+					}
+				}
+			]
+		}
+	},
+	{
+		"method": "GET",
+		"path": "/cmc_internal/api/agents/tasks/task_toronto_triage_11",
+		"status": 200,
+		"body": {
+			"id": "task_toronto_triage_11",
+			"automation_id": "auto_toronto_triage",
+			"name": "Triage #11: Run it every day",
+			"state": "completed",
+			"status": "completed",
+			"session_count": 1,
+			"remote_steerable": false,
+			"created_at": {
+				"$days": -5,
+				"$hour": 15,
+				"$minute": 11
+			},
+			"updated_at": {
+				"$days": -5,
+				"$hour": 15,
+				"$minute": 13
+			},
+			"last_updated_at": {
+				"$days": -5,
+				"$hour": 15,
+				"$minute": 13
+			},
+			"sessions": [
+				{
+					"id": "task_toronto_triage_11_s1",
+					"task_id": "task_toronto_triage_11",
+					"name": "Triage #11",
+					"state": "completed",
+					"remote_steerable": false,
+					"created_at": {
+						"$days": -5,
+						"$hour": 15,
+						"$minute": 11
+					},
+					"updated_at": {
+						"$days": -5,
+						"$hour": 15,
+						"$minute": 13
+					},
+					"completed_at": {
+						"$days": -5,
+						"$hour": 15,
+						"$minute": 13
+					},
+					"prompt": "Read the new issue. Add one label from enhancement, documentation, spike, automation or bug, and leave a short comment that restates what the issue needs in two or three sentences. Do not change any code.\n\nIssue caldova/waypoint#11 was opened: Run it every day",
+					"model": "claude-sonnet-5"
+				}
+			],
+			"automation_revision_id": "3f1c2e47-7b9d-4e2a-9c61-5d8e0f2b7a14"
+		},
+		"note": "Triage new issues: run for #11"
+	},
+	{
+		"method": "GET",
+		"path": "/cmc_internal/api/agents/tasks/task_toronto_triage_11/events",
+		"status": 200,
+		"note": "Triage new issues: transcript for #11",
+		"body": {
+			"total": 3,
+			"events": [
+				{
+					"id": "task_toronto_triage_11-start",
+					"timestamp": {
+						"$days": -5,
+						"$hour": 15,
+						"$minute": 11
+					},
+					"parentId": null,
+					"type": "session.start",
+					"data": {
+						"sessionId": "task_toronto_triage_11_s1"
+					}
+				},
+				{
+					"id": "task_toronto_triage_11-user",
+					"timestamp": {
+						"$days": -5,
+						"$hour": 15,
+						"$minute": 11
+					},
+					"parentId": "task_toronto_triage_11-start",
+					"type": "user.message",
+					"data": {
+						"content": "Read the new issue. Add one label from enhancement, documentation, spike, automation or bug, and leave a short comment that restates what the issue needs in two or three sentences. Do not change any code.\n\nIssue caldova/waypoint#11 was opened: Run it every day"
+					}
+				},
+				{
+					"id": "task_toronto_triage_11-answer",
+					"timestamp": {
+						"$days": -5,
+						"$hour": 15,
+						"$minute": 13
+					},
+					"parentId": "task_toronto_triage_11-user",
+					"type": "assistant.message",
+					"data": {
+						"messageId": "task_toronto_triage_11-msg",
+						"content": "Labeled #11 **automation** and left this comment:\n\n> Waypoint should run the reconciliation check every morning on its own and report any supplier billing above the contract rate. It depends on #1, since the check needs live Oracle ERP data."
+					}
+				}
+			]
+		}
+	},
+	{
+		"method": "GET",
+		"path": "/cmc_internal/api/agents/tasks/task_toronto_triage_10",
+		"status": 200,
+		"body": {
+			"id": "task_toronto_triage_10",
+			"automation_id": "auto_toronto_triage",
+			"name": "Triage #10: Document the reconciliation process",
+			"state": "completed",
+			"status": "completed",
+			"session_count": 1,
+			"remote_steerable": false,
+			"created_at": {
+				"$days": -6,
+				"$hour": 15,
+				"$minute": 11
+			},
+			"updated_at": {
+				"$days": -6,
+				"$hour": 15,
+				"$minute": 13
+			},
+			"last_updated_at": {
+				"$days": -6,
+				"$hour": 15,
+				"$minute": 13
+			},
+			"sessions": [
+				{
+					"id": "task_toronto_triage_10_s1",
+					"task_id": "task_toronto_triage_10",
+					"name": "Triage #10",
+					"state": "completed",
+					"remote_steerable": false,
+					"created_at": {
+						"$days": -6,
+						"$hour": 15,
+						"$minute": 11
+					},
+					"updated_at": {
+						"$days": -6,
+						"$hour": 15,
+						"$minute": 13
+					},
+					"completed_at": {
+						"$days": -6,
+						"$hour": 15,
+						"$minute": 13
+					},
+					"prompt": "Read the new issue. Add one label from enhancement, documentation, spike, automation or bug, and leave a short comment that restates what the issue needs in two or three sentences. Do not change any code.\n\nIssue caldova/waypoint#10 was opened: Document the reconciliation process",
+					"model": "claude-sonnet-5"
+				}
+			],
+			"automation_revision_id": "3f1c2e47-7b9d-4e2a-9c61-5d8e0f2b7a14"
+		},
+		"note": "Triage new issues: run for #10"
+	},
+	{
+		"method": "GET",
+		"path": "/cmc_internal/api/agents/tasks/task_toronto_triage_10/events",
+		"status": 200,
+		"note": "Triage new issues: transcript for #10",
+		"body": {
+			"total": 3,
+			"events": [
+				{
+					"id": "task_toronto_triage_10-start",
+					"timestamp": {
+						"$days": -6,
+						"$hour": 15,
+						"$minute": 11
+					},
+					"parentId": null,
+					"type": "session.start",
+					"data": {
+						"sessionId": "task_toronto_triage_10_s1"
+					}
+				},
+				{
+					"id": "task_toronto_triage_10-user",
+					"timestamp": {
+						"$days": -6,
+						"$hour": 15,
+						"$minute": 11
+					},
+					"parentId": "task_toronto_triage_10-start",
+					"type": "user.message",
+					"data": {
+						"content": "Read the new issue. Add one label from enhancement, documentation, spike, automation or bug, and leave a short comment that restates what the issue needs in two or three sentences. Do not change any code.\n\nIssue caldova/waypoint#10 was opened: Document the reconciliation process"
+					}
+				},
+				{
+					"id": "task_toronto_triage_10-answer",
+					"timestamp": {
+						"$days": -6,
+						"$hour": 15,
+						"$minute": 13
+					},
+					"parentId": "task_toronto_triage_10-user",
+					"type": "assistant.message",
+					"data": {
+						"messageId": "task_toronto_triage_10-msg",
+						"content": "Labeled #10 **documentation** and left this comment:\n\n> Finance ops needs a runbook for reconciling supplier invoices against contracts, written from how the team does it today, so anyone on the team can follow it."
+					}
+				}
+			]
+		}
+	},
+	{
+		"method": "GET",
+		"path": "/cmc_internal/api/agents/tasks/task_toronto_triage_9",
+		"status": 200,
+		"body": {
+			"id": "task_toronto_triage_9",
+			"automation_id": "auto_toronto_triage",
+			"name": "Triage #9: Check every supplier, every invoice",
+			"state": "completed",
+			"status": "completed",
+			"session_count": 1,
+			"remote_steerable": false,
+			"created_at": {
+				"$days": -6,
+				"$hour": 15,
+				"$minute": 11
+			},
+			"updated_at": {
+				"$days": -6,
+				"$hour": 15,
+				"$minute": 12
+			},
+			"last_updated_at": {
+				"$days": -6,
+				"$hour": 15,
+				"$minute": 12
+			},
+			"sessions": [
+				{
+					"id": "task_toronto_triage_9_s1",
+					"task_id": "task_toronto_triage_9",
+					"name": "Triage #9",
+					"state": "completed",
+					"remote_steerable": false,
+					"created_at": {
+						"$days": -6,
+						"$hour": 15,
+						"$minute": 11
+					},
+					"updated_at": {
+						"$days": -6,
+						"$hour": 15,
+						"$minute": 12
+					},
+					"completed_at": {
+						"$days": -6,
+						"$hour": 15,
+						"$minute": 12
+					},
+					"prompt": "Read the new issue. Add one label from enhancement, documentation, spike, automation or bug, and leave a short comment that restates what the issue needs in two or three sentences. Do not change any code.\n\nIssue caldova/waypoint#9 was opened: Check every supplier, every invoice",
+					"model": "claude-sonnet-5"
+				}
+			],
+			"automation_revision_id": "3f1c2e47-7b9d-4e2a-9c61-5d8e0f2b7a14"
+		},
+		"note": "Triage new issues: run for #9"
+	},
+	{
+		"method": "GET",
+		"path": "/cmc_internal/api/agents/tasks/task_toronto_triage_9/events",
+		"status": 200,
+		"note": "Triage new issues: transcript for #9",
+		"body": {
+			"total": 3,
+			"events": [
+				{
+					"id": "task_toronto_triage_9-start",
+					"timestamp": {
+						"$days": -6,
+						"$hour": 15,
+						"$minute": 11
+					},
+					"parentId": null,
+					"type": "session.start",
+					"data": {
+						"sessionId": "task_toronto_triage_9_s1"
+					}
+				},
+				{
+					"id": "task_toronto_triage_9-user",
+					"timestamp": {
+						"$days": -6,
+						"$hour": 15,
+						"$minute": 11
+					},
+					"parentId": "task_toronto_triage_9-start",
+					"type": "user.message",
+					"data": {
+						"content": "Read the new issue. Add one label from enhancement, documentation, spike, automation or bug, and leave a short comment that restates what the issue needs in two or three sentences. Do not change any code.\n\nIssue caldova/waypoint#9 was opened: Check every supplier, every invoice"
+					}
+				},
+				{
+					"id": "task_toronto_triage_9-answer",
+					"timestamp": {
+						"$days": -6,
+						"$hour": 15,
+						"$minute": 12
+					},
+					"parentId": "task_toronto_triage_9-user",
+					"type": "assistant.message",
+					"data": {
+						"messageId": "task_toronto_triage_9-msg",
+						"content": "Labeled #9 **enhancement** and left this comment:\n\n> Waypoint should check every supplier and every invoice, not a sample, and flag invoices billed above the contract rate. It builds on #1 moving Waypoint onto Oracle ERP data."
+					}
+				}
+			]
+		}
+	},
+	{
+		"method": "POST",
+		"path": "/graphql",
+		"status": 200,
+		"body": {
+			"data": {
+				"repository": {
+					"databaseId": 1487887532,
+					"viewerPermission": "ADMIN",
+					"isArchived": false,
+					"mergeCommitAllowed": true,
+					"squashMergeAllowed": true,
+					"rebaseMergeAllowed": true,
+					"autoMergeAllowed": false,
+					"pullRequest": {
+						"databaseId": 5704661186,
+						"id": "PR_kwDOWK9crM8AAAABVAY4wg",
+						"number": 7,
+						"title": "feat(web): rebuild the rate-check screen in the Caldova design system",
+						"url": "https://github.com/caldova/waypoint/pull/7",
+						"state": "MERGED",
+						"isDraft": false,
+						"locked": false,
+						"merged": true,
+						"mergedAt": "2026-12-08T10:12:00Z",
+						"baseRefName": "main",
+						"baseRefOid": "10185695304b4d86c231b7677891a05e728fa26a",
+						"baseRef": {
+							"branchProtectionRule": null,
+							"rules": {
+								"pageInfo": {
+									"hasNextPage": false,
+									"endCursor": null
+								},
+								"nodes": []
+							}
+						},
+						"headRefName": "jess/rate-check-screen",
+						"headRefOid": "1489b67ccd98c702fde9d2a3d1cc96b5c9b0bc2a",
+						"headRepository": {
+							"url": "https://github.com/caldova/waypoint",
+							"viewerPermission": "ADMIN"
+						},
+						"additions": 7,
+						"deletions": 0,
+						"changedFiles": 1,
+						"body": "Rebuilds Efe's rate-check screen with the Caldova design system (header, slate cards, his three numbers, the rate chart and the invoice table), reading invoices and contracts from the API.\n\nCloses #14.\n\n**Checked:** ran it in the browser canvas; Annterra Pharma Ltd matches Efe's numbers: contracted rate $3.40, billed rate $3.85, overbilled since Oct 1 $54,000.",
+						"commitCount": {
+							"totalCount": 1
+						},
+						"reviewRequests": {
+							"pageInfo": {
+								"hasNextPage": false
+							},
+							"nodes": []
+						},
+						"reviews": {
+							"pageInfo": {
+								"hasPreviousPage": false
+							},
+							"nodes": []
+						},
+						"bodyHTML": "<p dir=\"auto\">Rebuilds Efe's rate-check screen with the Caldova design system (header, slate cards, his three numbers, the rate chart and the invoice table), reading invoices and contracts from the API.</p>\n<p dir=\"auto\"><span class=\"issue-keyword tooltipped tooltipped-se\" aria-label=\"This pull request closes issue #1.\">Closes</span> <a class=\"issue-link js-issue-link\" data-error-text=\"Failed to load title\" data-id=\"6861551532\" data-permission-text=\"Title is private\" data-url=\"https://github.com/caldova/waypoint/issues/1\" data-hovercard-type=\"issue\" data-hovercard-url=\"/caldova/waypoint/issues/1/hovercard\" href=\"https://github.com/caldova/waypoint/issues/1\">#1</a>.</p>\n<p dir=\"auto\"><strong>Checked:</strong> ran it in the browser canvas; Annterra Pharma Ltd matches Efe's numbers: contracted rate $3.40, billed rate $3.85, overbilled since Oct 1 $54,000.</p>",
+						"autoLinkedOnlyClosingIssueReferences": {
+							"nodes": [
+								{
+									"id": "I_kwDOWK9crM8AAAABmPr3rA",
+									"databaseId": 6861551532,
+									"number": 14,
+									"title": "Rebuild the screen in our design style",
+									"state": "OPEN",
+									"stateReason": null,
+									"status": {
+										"name": "In review",
+										"category": {
+											"key": "started"
+										}
+									},
+									"url": "https://github.com/caldova/waypoint/issues/1",
+									"repository": {
+										"nameWithOwner": "caldova/waypoint"
+									}
+								}
+							]
+						},
+						"manualLinkedOnlyClosingIssueReferences": {
+							"nodes": []
+						},
+						"commits": {
+							"nodes": [
+								{
+									"commit": {
+										"oid": "1489b67ccd98c702fde9d2a3d1cc96b5c9b0bc2a",
+										"deployments": {
+											"nodes": []
+										}
+									}
+								}
+							]
+						},
+						"author": {
+							"__typename": "User",
+							"login": "copilot-demo",
+							"avatarUrl": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMzIiIGZpbGw9ImhzbCg5OSw0NSUsNDUlKSIvPjx0ZXh0IHg9IjMyIiB5PSI0MSIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjYiIGZpbGw9IiNmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkRQPC90ZXh0Pjwvc3ZnPg=="
+						},
+						"mergeStateStatus": "CLEAN",
+						"mergeable": "MERGEABLE",
+						"reviewDecision": null,
+						"viewerMergeActions": [
+							{
+								"name": "MERGE_QUEUE",
+								"mergeMethods": [
+									{
+										"name": "MERGE",
+										"isDefault": true,
+										"allowableStatus": "BLOCKED"
+									},
+									{
+										"name": "SQUASH",
+										"isDefault": false,
+										"allowableStatus": "BLOCKED"
+									},
+									{
+										"name": "REBASE",
+										"isDefault": false,
+										"allowableStatus": "BLOCKED"
+									}
+								]
+							},
+							{
+								"name": "DIRECT_MERGE",
+								"mergeMethods": [
+									{
+										"name": "MERGE",
+										"isDefault": true,
+										"allowableStatus": "ALLOWED"
+									},
+									{
+										"name": "SQUASH",
+										"isDefault": false,
+										"allowableStatus": "ALLOWED"
+									},
+									{
+										"name": "REBASE",
+										"isDefault": false,
+										"allowableStatus": "ALLOWED"
+									}
+								]
+							}
+						],
+						"mergeRequirements": {
+							"conditions": [
+								{
+									"__typename": "PullRequestStateCondition",
+									"description": "Pull request must be open and not in draft mode in order to be merged",
+									"displayName": "Pull request state",
+									"message": null,
+									"result": "PASSED"
+								},
+								{
+									"__typename": "PullRequestRepoStateCondition",
+									"description": "The repository must be not archived or locked",
+									"displayName": "Pull request repository state",
+									"message": null,
+									"result": "PASSED"
+								},
+								{
+									"__typename": "PullRequestUserStateCondition",
+									"description": "The user must have push access to the repo and a verified email",
+									"displayName": "Pull request user state",
+									"message": null,
+									"result": "PASSED"
+								},
+								{
+									"__typename": "PullRequestRulesCondition",
+									"description": "Pull request repository rules",
+									"displayName": "Repo rules",
+									"message": null,
+									"result": "PASSED"
+								},
+								{
+									"__typename": "PullRequestMergeConflictStateCondition",
+									"description": "The pull request must not have any unresolved merge conflicts",
+									"displayName": "Pull request merge conflict state",
+									"message": null,
+									"result": "PASSED"
+								},
+								{
+									"__typename": "PullRequestMergeMethodCondition",
+									"description": "The selected merge method must be valid for the base repository.",
+									"displayName": "Pull request merge method",
+									"message": null,
+									"result": "PASSED"
+								},
+								{
+									"__typename": "StackCondition",
+									"description": "Stacked pull requests must be up-to-date to merge",
+									"displayName": "Stacked PR conditions",
+									"message": null,
+									"result": "PASSED"
+								}
+							],
+							"state": "MERGEABLE"
+						},
+						"pullRequestStatus": {
+							"statusChecks": {
+								"pageInfo": {
+									"hasNextPage": false
+								},
+								"nodes": [
+									{
+										"id": "MDExOlN0YXR1c0NoZWNrY2hlY2tfcnVuOjE0ODc4ODc1MzI6MTQ3MTc1NTI4MTA0",
+										"avatarUrl": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMzIiIGZpbGw9IiM2ZTc3ODEiLz48L3N2Zz4=",
+										"description": null,
+										"displayName": "ci / validate (pull_request)",
+										"durationInSeconds": 6,
+										"isRequired": false,
+										"state": "SUCCESS",
+										"targetUrl": "/caldova/waypoint/actions/runs/47976639335/job/147175528104?pr=7",
+										"underlyingContext": {
+											"id": "CR_kwDOWK9crM8AAAAiRFhWqA",
+											"name": "validate",
+											"conclusion": "SUCCESS"
+										}
+									}
+								]
+							},
+							"statusRollup": {
+								"combinedState": "PASSED",
+								"summary": [
+									{
+										"count": 1,
+										"state": "SUCCESS"
+									}
+								]
+							}
+						},
+						"statusCheckRollup": {
+							"state": "SUCCESS"
+						},
+						"viewerCanMergeAsAdmin": false,
+						"viewerCanUpdateBranch": false,
+						"viewerCanEnableAutoMerge": false,
+						"viewerCanDisableAutoMerge": false,
+						"autoMergeRequest": null,
+						"isMergeQueueEnabled": false,
+						"isInMergeQueue": false,
+						"mergeQueueEntry": null,
+						"createdAt": "2026-12-08T03:09:59Z",
+						"updatedAt": "2026-12-08T03:10:16Z",
+						"labels": {
+							"nodes": [
+								{
+									"id": "LA_kwDOWK9crM8AAAADHeEDvg",
+									"name": "enhancement",
+									"color": "a2eeef"
+								},
+								{
+									"id": "LA_kwDOWK9crM8AAAADHeETqA",
+									"name": "waypoint",
+									"color": "5319e7"
+								}
+							]
+						},
+						"milestone": null
+					}
+				}
+			}
+		},
+		"note": "PR #7 merged (ledger answer with state changed)",
+		"graphql": {
+			"operation": "GitHubCopilotAppPublicPullRequestMergeabilityDetailSummary",
+			"variables": {
+				"number": 7
+			}
+		}
+	},
+	{
+		"method": "POST",
+		"path": "/graphql",
+		"status": 200,
+		"body": {
+			"data": {
+				"repository": {
+					"databaseId": 1487887532,
+					"viewerPermission": "ADMIN",
+					"isArchived": false,
+					"mergeCommitAllowed": true,
+					"squashMergeAllowed": true,
+					"rebaseMergeAllowed": true,
+					"autoMergeAllowed": false,
+					"pullRequest": {
+						"databaseId": 5704661186,
+						"id": "PR_kwDOWK9crM8AAAABVAY4wg",
+						"number": 7,
+						"title": "feat(web): rebuild the rate-check screen in the Caldova design system",
+						"url": "https://github.com/caldova/waypoint/pull/7",
+						"state": "MERGED",
+						"isDraft": false,
+						"locked": false,
+						"merged": true,
+						"mergedAt": "2026-12-08T10:12:00Z",
+						"baseRefName": "main",
+						"baseRefOid": "10185695304b4d86c231b7677891a05e728fa26a",
+						"baseRef": {
+							"branchProtectionRule": null,
+							"rules": {
+								"pageInfo": {
+									"hasNextPage": false,
+									"endCursor": null
+								},
+								"nodes": []
+							}
+						},
+						"headRefName": "jess/rate-check-screen",
+						"headRefOid": "1489b67ccd98c702fde9d2a3d1cc96b5c9b0bc2a",
+						"headRepository": {
+							"url": "https://github.com/caldova/waypoint",
+							"viewerPermission": "ADMIN"
+						},
+						"additions": 7,
+						"deletions": 0,
+						"changedFiles": 1,
+						"body": "Rebuilds Efe's rate-check screen with the Caldova design system (header, slate cards, his three numbers, the rate chart and the invoice table), reading invoices and contracts from the API.\n\nCloses #14.\n\n**Checked:** ran it in the browser canvas; Annterra Pharma Ltd matches Efe's numbers: contracted rate $3.40, billed rate $3.85, overbilled since Oct 1 $54,000.",
+						"commitCount": {
+							"totalCount": 1
+						},
+						"reviewRequests": {
+							"pageInfo": {
+								"hasNextPage": false
+							},
+							"nodes": []
+						},
+						"reviews": {
+							"pageInfo": {
+								"hasPreviousPage": false
+							},
+							"nodes": []
+						},
+						"bodyHTML": "<p dir=\"auto\">Rebuilds Efe's rate-check screen with the Caldova design system (header, slate cards, his three numbers, the rate chart and the invoice table), reading invoices and contracts from the API.</p>\n<p dir=\"auto\"><span class=\"issue-keyword tooltipped tooltipped-se\" aria-label=\"This pull request closes issue #1.\">Closes</span> <a class=\"issue-link js-issue-link\" data-error-text=\"Failed to load title\" data-id=\"6861551532\" data-permission-text=\"Title is private\" data-url=\"https://github.com/caldova/waypoint/issues/1\" data-hovercard-type=\"issue\" data-hovercard-url=\"/caldova/waypoint/issues/1/hovercard\" href=\"https://github.com/caldova/waypoint/issues/1\">#1</a>.</p>\n<p dir=\"auto\"><strong>Checked:</strong> ran it in the browser canvas; Annterra Pharma Ltd matches Efe's numbers: contracted rate $3.40, billed rate $3.85, overbilled since Oct 1 $54,000.</p>",
+						"autoLinkedOnlyClosingIssueReferences": {
+							"nodes": [
+								{
+									"id": "I_kwDOWK9crM8AAAABmPr3rA",
+									"databaseId": 6861551532,
+									"number": 14,
+									"title": "Rebuild the screen in our design style",
+									"state": "OPEN",
+									"stateReason": null,
+									"status": {
+										"name": "In review",
+										"category": {
+											"key": "started"
+										}
+									},
+									"url": "https://github.com/caldova/waypoint/issues/1",
+									"repository": {
+										"nameWithOwner": "caldova/waypoint"
+									}
+								}
+							]
+						},
+						"manualLinkedOnlyClosingIssueReferences": {
+							"nodes": []
+						},
+						"commits": {
+							"nodes": [
+								{
+									"commit": {
+										"oid": "1489b67ccd98c702fde9d2a3d1cc96b5c9b0bc2a",
+										"deployments": {
+											"nodes": []
+										}
+									}
+								}
+							]
+						},
+						"author": {
+							"__typename": "User",
+							"login": "copilot-demo",
+							"avatarUrl": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMzIiIGZpbGw9ImhzbCg5OSw0NSUsNDUlKSIvPjx0ZXh0IHg9IjMyIiB5PSI0MSIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjYiIGZpbGw9IiNmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkRQPC90ZXh0Pjwvc3ZnPg=="
+						},
+						"mergeStateStatus": "CLEAN",
+						"mergeable": "MERGEABLE",
+						"reviewDecision": null,
+						"viewerMergeActions": [
+							{
+								"name": "MERGE_QUEUE",
+								"mergeMethods": [
+									{
+										"name": "MERGE",
+										"isDefault": true,
+										"allowableStatus": "BLOCKED"
+									},
+									{
+										"name": "SQUASH",
+										"isDefault": false,
+										"allowableStatus": "BLOCKED"
+									},
+									{
+										"name": "REBASE",
+										"isDefault": false,
+										"allowableStatus": "BLOCKED"
+									}
+								]
+							},
+							{
+								"name": "DIRECT_MERGE",
+								"mergeMethods": [
+									{
+										"name": "MERGE",
+										"isDefault": true,
+										"allowableStatus": "ALLOWED"
+									},
+									{
+										"name": "SQUASH",
+										"isDefault": false,
+										"allowableStatus": "ALLOWED"
+									},
+									{
+										"name": "REBASE",
+										"isDefault": false,
+										"allowableStatus": "ALLOWED"
+									}
+								]
+							}
+						],
+						"mergeRequirements": {
+							"conditions": [
+								{
+									"__typename": "PullRequestStateCondition",
+									"description": "Pull request must be open and not in draft mode in order to be merged",
+									"displayName": "Pull request state",
+									"message": null,
+									"result": "PASSED"
+								},
+								{
+									"__typename": "PullRequestRepoStateCondition",
+									"description": "The repository must be not archived or locked",
+									"displayName": "Pull request repository state",
+									"message": null,
+									"result": "PASSED"
+								},
+								{
+									"__typename": "PullRequestUserStateCondition",
+									"description": "The user must have push access to the repo and a verified email",
+									"displayName": "Pull request user state",
+									"message": null,
+									"result": "PASSED"
+								},
+								{
+									"__typename": "PullRequestRulesCondition",
+									"description": "Pull request repository rules",
+									"displayName": "Repo rules",
+									"message": null,
+									"result": "PASSED"
+								},
+								{
+									"__typename": "PullRequestMergeConflictStateCondition",
+									"description": "The pull request must not have any unresolved merge conflicts",
+									"displayName": "Pull request merge conflict state",
+									"message": null,
+									"result": "PASSED"
+								},
+								{
+									"__typename": "PullRequestMergeMethodCondition",
+									"description": "The selected merge method must be valid for the base repository.",
+									"displayName": "Pull request merge method",
+									"message": null,
+									"result": "PASSED"
+								},
+								{
+									"__typename": "StackCondition",
+									"description": "Stacked pull requests must be up-to-date to merge",
+									"displayName": "Stacked PR conditions",
+									"message": null,
+									"result": "PASSED"
+								}
+							],
+							"state": "MERGEABLE"
+						},
+						"pullRequestStatus": {
+							"statusChecks": {
+								"pageInfo": {
+									"hasNextPage": false
+								},
+								"nodes": [
+									{
+										"id": "MDExOlN0YXR1c0NoZWNrY2hlY2tfcnVuOjE0ODc4ODc1MzI6MTQ3MTc1NTI4MTA0",
+										"avatarUrl": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMzIiIGZpbGw9IiM2ZTc3ODEiLz48L3N2Zz4=",
+										"description": null,
+										"displayName": "ci / validate (pull_request)",
+										"durationInSeconds": 6,
+										"isRequired": false,
+										"state": "SUCCESS",
+										"targetUrl": "/caldova/waypoint/actions/runs/47976639335/job/147175528104?pr=7",
+										"underlyingContext": {
+											"id": "CR_kwDOWK9crM8AAAAiRFhWqA",
+											"name": "validate",
+											"conclusion": "SUCCESS"
+										}
+									}
+								]
+							},
+							"statusRollup": {
+								"combinedState": "PASSED",
+								"summary": [
+									{
+										"count": 1,
+										"state": "SUCCESS"
+									}
+								]
+							}
+						},
+						"statusCheckRollup": {
+							"state": "SUCCESS"
+						},
+						"viewerCanMergeAsAdmin": false,
+						"viewerCanUpdateBranch": false,
+						"viewerCanEnableAutoMerge": false,
+						"viewerCanDisableAutoMerge": false,
+						"autoMergeRequest": null,
+						"isMergeQueueEnabled": false,
+						"isInMergeQueue": false,
+						"mergeQueueEntry": null,
+						"createdAt": "2026-12-08T03:09:59Z",
+						"updatedAt": "2026-12-08T03:10:16Z",
+						"labels": {
+							"nodes": [
+								{
+									"id": "LA_kwDOWK9crM8AAAADHeEDvg",
+									"name": "enhancement",
+									"color": "a2eeef"
+								},
+								{
+									"id": "LA_kwDOWK9crM8AAAADHeETqA",
+									"name": "waypoint",
+									"color": "5319e7"
+								}
+							]
+						},
+						"milestone": null
+					}
+				}
+			}
+		},
+		"note": "PR #7 merged (ledger answer with state changed)",
+		"graphql": {
+			"operation": "GitHubCopilotAppPublicPullRequestMergeabilitySummary",
+			"variables": {
+				"number": 7
+			}
+		}
+	},
+	{
+		"method": "GET",
+		"path": "/repos/caldova/waypoint/pulls/7",
+		"status": 200,
+		"body": {
+			"url": "https://api.github.com/repos/caldova/waypoint/pulls/7",
+			"id": 5704661186,
+			"node_id": "PR_kwDOWK9crM8AAAABVAY4wg",
+			"html_url": "https://github.com/caldova/waypoint/pull/7",
+			"diff_url": "https://github.com/caldova/waypoint/pull/7.diff",
+			"patch_url": "https://github.com/caldova/waypoint/pull/7.patch",
+			"issue_url": "https://api.github.com/repos/caldova/waypoint/issues/7",
+			"commits_url": "https://api.github.com/repos/caldova/waypoint/pulls/7/commits",
+			"review_comments_url": "https://api.github.com/repos/caldova/waypoint/pulls/7/comments",
+			"review_comment_url": "https://api.github.com/repos/caldova/waypoint/pulls/comments{/number}",
+			"comments_url": "https://api.github.com/repos/caldova/waypoint/issues/7/comments",
+			"statuses_url": "https://api.github.com/repos/caldova/waypoint/statuses/1489b67ccd98c702fde9d2a3d1cc96b5c9b0bc2a",
+			"number": 7,
+			"state": "closed",
+			"locked": false,
+			"title": "feat(web): rebuild the rate-check screen in the Caldova design system",
+			"user": {
+				"login": "copilot-demo",
+				"id": 115409,
+				"node_id": "MDQ6VXNlcjExNTQwOQ==",
+				"avatar_url": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMzIiIGZpbGw9ImhzbCg5OSw0NSUsNDUlKSIvPjx0ZXh0IHg9IjMyIiB5PSI0MSIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjYiIGZpbGw9IiNmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkRQPC90ZXh0Pjwvc3ZnPg==",
+				"gravatar_id": "",
+				"url": "https://api.github.com/users/copilot-demo",
+				"html_url": "https://github.com/copilot-demo",
+				"followers_url": "https://api.github.com/users/copilot-demo/followers",
+				"following_url": "https://api.github.com/users/copilot-demo/following{/other_user}",
+				"gists_url": "https://api.github.com/users/copilot-demo/gists{/gist_id}",
+				"starred_url": "https://api.github.com/users/copilot-demo/starred{/owner}{/repo}",
+				"subscriptions_url": "https://api.github.com/users/copilot-demo/subscriptions",
+				"organizations_url": "https://api.github.com/users/copilot-demo/orgs",
+				"repos_url": "https://api.github.com/users/copilot-demo/repos",
+				"events_url": "https://api.github.com/users/copilot-demo/events{/privacy}",
+				"received_events_url": "https://api.github.com/users/copilot-demo/received_events",
+				"type": "User",
+				"user_view_type": "public",
+				"site_admin": true
+			},
+			"body": "Rebuilds Efe's rate-check screen with the Caldova design system (header, slate cards, his three numbers, the rate chart and the invoice table), reading invoices and contracts from the API.\n\nCloses #14.\n\n**Checked:** ran it in the browser canvas; Annterra Pharma Ltd matches Efe's numbers: contracted rate $3.40, billed rate $3.85, overbilled since Oct 1 $54,000.",
+			"labels": [
+				{
+					"id": 13386187710,
+					"node_id": "LA_kwDOWK9crM8AAAADHeEDvg",
+					"url": "https://api.github.com/repos/caldova/waypoint/labels/bug",
+					"name": "bug",
+					"description": "Something isn't working",
+					"color": "c50d28",
+					"default": true,
+					"archived_at": null,
+					"archived_by": null
+				},
+				{
+					"id": 13386191784,
+					"node_id": "LA_kwDOWK9crM8AAAADHeETqA",
+					"url": "https://api.github.com/repos/caldova/waypoint/labels/contract-expert",
+					"name": "waypoint",
+					"description": "Contract expert agent",
+					"color": "5319e7",
+					"default": false,
+					"archived_at": null,
+					"archived_by": null
+				}
+			],
+			"milestone": null,
+			"active_lock_reason": null,
+			"created_at": "2026-12-08T03:09:59Z",
+			"updated_at": "2026-12-08T03:10:16Z",
+			"closed_at": "2026-12-08T10:12:00Z",
+			"merged_at": "2026-12-08T10:12:00Z",
+			"merge_commit_sha": "5ae160d24cb600034a77be88770c82e428c8f86b",
+			"assignee": {
+				"login": "copilot-demo",
+				"id": 115409,
+				"node_id": "MDQ6VXNlcjExNTQwOQ==",
+				"avatar_url": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMzIiIGZpbGw9ImhzbCg5OSw0NSUsNDUlKSIvPjx0ZXh0IHg9IjMyIiB5PSI0MSIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjYiIGZpbGw9IiNmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkRQPC90ZXh0Pjwvc3ZnPg==",
+				"gravatar_id": "",
+				"url": "https://api.github.com/users/copilot-demo",
+				"html_url": "https://github.com/copilot-demo",
+				"followers_url": "https://api.github.com/users/copilot-demo/followers",
+				"following_url": "https://api.github.com/users/copilot-demo/following{/other_user}",
+				"gists_url": "https://api.github.com/users/copilot-demo/gists{/gist_id}",
+				"starred_url": "https://api.github.com/users/copilot-demo/starred{/owner}{/repo}",
+				"subscriptions_url": "https://api.github.com/users/copilot-demo/subscriptions",
+				"organizations_url": "https://api.github.com/users/copilot-demo/orgs",
+				"repos_url": "https://api.github.com/users/copilot-demo/repos",
+				"events_url": "https://api.github.com/users/copilot-demo/events{/privacy}",
+				"received_events_url": "https://api.github.com/users/copilot-demo/received_events",
+				"type": "User",
+				"user_view_type": "public",
+				"site_admin": true
+			},
+			"assignees": [
+				{
+					"login": "copilot-demo",
+					"id": 115409,
+					"node_id": "MDQ6VXNlcjExNTQwOQ==",
+					"avatar_url": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMzIiIGZpbGw9ImhzbCg5OSw0NSUsNDUlKSIvPjx0ZXh0IHg9IjMyIiB5PSI0MSIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjYiIGZpbGw9IiNmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkRQPC90ZXh0Pjwvc3ZnPg==",
+					"gravatar_id": "",
+					"url": "https://api.github.com/users/copilot-demo",
+					"html_url": "https://github.com/copilot-demo",
+					"followers_url": "https://api.github.com/users/copilot-demo/followers",
+					"following_url": "https://api.github.com/users/copilot-demo/following{/other_user}",
+					"gists_url": "https://api.github.com/users/copilot-demo/gists{/gist_id}",
+					"starred_url": "https://api.github.com/users/copilot-demo/starred{/owner}{/repo}",
+					"subscriptions_url": "https://api.github.com/users/copilot-demo/subscriptions",
+					"organizations_url": "https://api.github.com/users/copilot-demo/orgs",
+					"repos_url": "https://api.github.com/users/copilot-demo/repos",
+					"events_url": "https://api.github.com/users/copilot-demo/events{/privacy}",
+					"received_events_url": "https://api.github.com/users/copilot-demo/received_events",
+					"type": "User",
+					"user_view_type": "public",
+					"site_admin": true
+				}
+			],
+			"requested_reviewers": [],
+			"requested_teams": [],
+			"head": {
+				"label": "copilot-demo:jess/rate-check-screen",
+				"ref": "jess/rate-check-screen",
+				"repo": {
+					"id": 1487887532,
+					"node_id": "R_kgDOWK9crA",
+					"name": "waypoint",
+					"full_name": "caldova/waypoint",
+					"owner": {
+						"login": "caldova",
+						"id": 115409,
+						"node_id": "MDQ6VXNlcjExNTQwOQ==",
+						"avatar_url": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMzIiIGZpbGw9ImhzbCgxMjQsNDUlLDQ1JSkiLz48dGV4dCB4PSIzMiIgeT0iNDEiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSxBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjI2IiBmaWxsPSIjZmZmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5DPC90ZXh0Pjwvc3ZnPg==",
+						"gravatar_id": "",
+						"url": "https://api.github.com/users/copilot-demo",
+						"html_url": "https://github.com/copilot-demo",
+						"followers_url": "https://api.github.com/users/copilot-demo/followers",
+						"following_url": "https://api.github.com/users/copilot-demo/following{/other_user}",
+						"gists_url": "https://api.github.com/users/copilot-demo/gists{/gist_id}",
+						"starred_url": "https://api.github.com/users/copilot-demo/starred{/owner}{/repo}",
+						"subscriptions_url": "https://api.github.com/users/copilot-demo/subscriptions",
+						"organizations_url": "https://api.github.com/users/copilot-demo/orgs",
+						"repos_url": "https://api.github.com/users/copilot-demo/repos",
+						"events_url": "https://api.github.com/users/copilot-demo/events{/privacy}",
+						"received_events_url": "https://api.github.com/users/copilot-demo/received_events",
+						"type": "User",
+						"user_view_type": "public",
+						"site_admin": true
+					},
+					"private": true,
+					"fork": false,
+					"archived": false,
+					"disabled": false,
+					"description": "Scratch repo for offline demo GitHub fixtures (do not delete)",
+					"homepage": null,
+					"language": "Python",
+					"visibility": "private",
+					"is_template": false,
+					"topics": [],
+					"forks_count": 0,
+					"forks": 0,
+					"stargazers_count": 0,
+					"watchers_count": 0,
+					"watchers": 0,
+					"open_issues_count": 8,
+					"open_issues": 8,
+					"size": 6147,
+					"default_branch": "main",
+					"has_issues": true,
+					"has_projects": true,
+					"has_wiki": true,
+					"has_pages": false,
+					"has_downloads": false,
+					"has_discussions": false,
+					"has_pull_requests": true,
+					"pushed_at": "2026-12-08T03:09:42Z",
+					"created_at": "2026-12-08T03:08:21Z",
+					"updated_at": "2026-12-08T03:08:37Z",
+					"allow_forking": true,
+					"web_commit_signoff_required": false,
+					"pull_request_creation_policy": "all",
+					"license": {
+						"key": "mit",
+						"name": "MIT License",
+						"url": "https://api.github.com/licenses/mit",
+						"spdx_id": "MIT",
+						"node_id": "MDc6TGljZW5zZTEz"
+					},
+					"url": "https://api.github.com/repos/caldova/waypoint",
+					"html_url": "https://github.com/caldova/waypoint",
+					"archive_url": "https://api.github.com/repos/caldova/waypoint/{archive_format}{/ref}",
+					"assignees_url": "https://api.github.com/repos/caldova/waypoint/assignees{/user}",
+					"blobs_url": "https://api.github.com/repos/caldova/waypoint/git/blobs{/sha}",
+					"branches_url": "https://api.github.com/repos/caldova/waypoint/branches{/branch}",
+					"collaborators_url": "https://api.github.com/repos/caldova/waypoint/collaborators{/collaborator}",
+					"comments_url": "https://api.github.com/repos/caldova/waypoint/comments{/number}",
+					"commits_url": "https://api.github.com/repos/caldova/waypoint/commits{/sha}",
+					"compare_url": "https://api.github.com/repos/caldova/waypoint/compare/{base}...{head}",
+					"contents_url": "https://api.github.com/repos/caldova/waypoint/contents/{+path}",
+					"contributors_url": "https://api.github.com/repos/caldova/waypoint/contributors",
+					"deployments_url": "https://api.github.com/repos/caldova/waypoint/deployments",
+					"downloads_url": "https://api.github.com/repos/caldova/waypoint/downloads",
+					"events_url": "https://api.github.com/repos/caldova/waypoint/events",
+					"forks_url": "https://api.github.com/repos/caldova/waypoint/forks",
+					"git_commits_url": "https://api.github.com/repos/caldova/waypoint/git/commits{/sha}",
+					"git_refs_url": "https://api.github.com/repos/caldova/waypoint/git/refs{/sha}",
+					"git_tags_url": "https://api.github.com/repos/caldova/waypoint/git/tags{/sha}",
+					"git_url": "git://github.com/caldova/waypoint.git",
+					"issue_comment_url": "https://api.github.com/repos/caldova/waypoint/issues/comments{/number}",
+					"issue_events_url": "https://api.github.com/repos/caldova/waypoint/issues/events{/number}",
+					"issues_url": "https://api.github.com/repos/caldova/waypoint/issues{/number}",
+					"keys_url": "https://api.github.com/repos/caldova/waypoint/keys{/key_id}",
+					"labels_url": "https://api.github.com/repos/caldova/waypoint/labels{/name}",
+					"languages_url": "https://api.github.com/repos/caldova/waypoint/languages",
+					"merges_url": "https://api.github.com/repos/caldova/waypoint/merges",
+					"milestones_url": "https://api.github.com/repos/caldova/waypoint/milestones{/number}",
+					"notifications_url": "https://api.github.com/repos/caldova/waypoint/notifications{?since,all,participating}",
+					"pulls_url": "https://api.github.com/repos/caldova/waypoint/pulls{/number}",
+					"releases_url": "https://api.github.com/repos/caldova/waypoint/releases{/id}",
+					"ssh_url": "presenter@example.com:caldova/waypoint.git",
+					"stargazers_url": "https://api.github.com/repos/caldova/waypoint/stargazers",
+					"statuses_url": "https://api.github.com/repos/caldova/waypoint/statuses/{sha}",
+					"subscribers_url": "https://api.github.com/repos/caldova/waypoint/subscribers",
+					"subscription_url": "https://api.github.com/repos/caldova/waypoint/subscription",
+					"tags_url": "https://api.github.com/repos/caldova/waypoint/tags",
+					"teams_url": "https://api.github.com/repos/caldova/waypoint/teams",
+					"trees_url": "https://api.github.com/repos/caldova/waypoint/git/trees{/sha}",
+					"clone_url": "https://github.com/caldova/waypoint.git",
+					"mirror_url": null,
+					"hooks_url": "https://api.github.com/repos/caldova/waypoint/hooks",
+					"svn_url": "https://github.com/caldova/waypoint"
+				},
+				"sha": "1489b67ccd98c702fde9d2a3d1cc96b5c9b0bc2a",
+				"user": {
+					"login": "copilot-demo",
+					"id": 115409,
+					"node_id": "MDQ6VXNlcjExNTQwOQ==",
+					"avatar_url": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMzIiIGZpbGw9ImhzbCg5OSw0NSUsNDUlKSIvPjx0ZXh0IHg9IjMyIiB5PSI0MSIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjYiIGZpbGw9IiNmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkRQPC90ZXh0Pjwvc3ZnPg==",
+					"gravatar_id": "",
+					"url": "https://api.github.com/users/copilot-demo",
+					"html_url": "https://github.com/copilot-demo",
+					"followers_url": "https://api.github.com/users/copilot-demo/followers",
+					"following_url": "https://api.github.com/users/copilot-demo/following{/other_user}",
+					"gists_url": "https://api.github.com/users/copilot-demo/gists{/gist_id}",
+					"starred_url": "https://api.github.com/users/copilot-demo/starred{/owner}{/repo}",
+					"subscriptions_url": "https://api.github.com/users/copilot-demo/subscriptions",
+					"organizations_url": "https://api.github.com/users/copilot-demo/orgs",
+					"repos_url": "https://api.github.com/users/copilot-demo/repos",
+					"events_url": "https://api.github.com/users/copilot-demo/events{/privacy}",
+					"received_events_url": "https://api.github.com/users/copilot-demo/received_events",
+					"type": "User",
+					"user_view_type": "public",
+					"site_admin": true
+				}
+			},
+			"base": {
+				"label": "copilot-demo:main",
+				"ref": "main",
+				"repo": {
+					"id": 1487887532,
+					"node_id": "R_kgDOWK9crA",
+					"name": "waypoint",
+					"full_name": "caldova/waypoint",
+					"owner": {
+						"login": "caldova",
+						"id": 115409,
+						"node_id": "MDQ6VXNlcjExNTQwOQ==",
+						"avatar_url": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMzIiIGZpbGw9ImhzbCgxMjQsNDUlLDQ1JSkiLz48dGV4dCB4PSIzMiIgeT0iNDEiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSxBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjI2IiBmaWxsPSIjZmZmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5DPC90ZXh0Pjwvc3ZnPg==",
+						"gravatar_id": "",
+						"url": "https://api.github.com/users/copilot-demo",
+						"html_url": "https://github.com/copilot-demo",
+						"followers_url": "https://api.github.com/users/copilot-demo/followers",
+						"following_url": "https://api.github.com/users/copilot-demo/following{/other_user}",
+						"gists_url": "https://api.github.com/users/copilot-demo/gists{/gist_id}",
+						"starred_url": "https://api.github.com/users/copilot-demo/starred{/owner}{/repo}",
+						"subscriptions_url": "https://api.github.com/users/copilot-demo/subscriptions",
+						"organizations_url": "https://api.github.com/users/copilot-demo/orgs",
+						"repos_url": "https://api.github.com/users/copilot-demo/repos",
+						"events_url": "https://api.github.com/users/copilot-demo/events{/privacy}",
+						"received_events_url": "https://api.github.com/users/copilot-demo/received_events",
+						"type": "User",
+						"user_view_type": "public",
+						"site_admin": true
+					},
+					"private": true,
+					"fork": false,
+					"archived": false,
+					"disabled": false,
+					"description": "Scratch repo for offline demo GitHub fixtures (do not delete)",
+					"homepage": null,
+					"language": "Python",
+					"visibility": "private",
+					"is_template": false,
+					"topics": [],
+					"forks_count": 0,
+					"forks": 0,
+					"stargazers_count": 0,
+					"watchers_count": 0,
+					"watchers": 0,
+					"open_issues_count": 8,
+					"open_issues": 8,
+					"size": 6147,
+					"default_branch": "main",
+					"has_issues": true,
+					"has_projects": true,
+					"has_wiki": true,
+					"has_pages": false,
+					"has_downloads": false,
+					"has_discussions": false,
+					"has_pull_requests": true,
+					"pushed_at": "2026-12-08T03:09:42Z",
+					"created_at": "2026-12-08T03:08:21Z",
+					"updated_at": "2026-12-08T03:08:37Z",
+					"allow_forking": true,
+					"web_commit_signoff_required": false,
+					"pull_request_creation_policy": "all",
+					"license": {
+						"key": "mit",
+						"name": "MIT License",
+						"url": "https://api.github.com/licenses/mit",
+						"spdx_id": "MIT",
+						"node_id": "MDc6TGljZW5zZTEz"
+					},
+					"url": "https://api.github.com/repos/caldova/waypoint",
+					"html_url": "https://github.com/caldova/waypoint",
+					"archive_url": "https://api.github.com/repos/caldova/waypoint/{archive_format}{/ref}",
+					"assignees_url": "https://api.github.com/repos/caldova/waypoint/assignees{/user}",
+					"blobs_url": "https://api.github.com/repos/caldova/waypoint/git/blobs{/sha}",
+					"branches_url": "https://api.github.com/repos/caldova/waypoint/branches{/branch}",
+					"collaborators_url": "https://api.github.com/repos/caldova/waypoint/collaborators{/collaborator}",
+					"comments_url": "https://api.github.com/repos/caldova/waypoint/comments{/number}",
+					"commits_url": "https://api.github.com/repos/caldova/waypoint/commits{/sha}",
+					"compare_url": "https://api.github.com/repos/caldova/waypoint/compare/{base}...{head}",
+					"contents_url": "https://api.github.com/repos/caldova/waypoint/contents/{+path}",
+					"contributors_url": "https://api.github.com/repos/caldova/waypoint/contributors",
+					"deployments_url": "https://api.github.com/repos/caldova/waypoint/deployments",
+					"downloads_url": "https://api.github.com/repos/caldova/waypoint/downloads",
+					"events_url": "https://api.github.com/repos/caldova/waypoint/events",
+					"forks_url": "https://api.github.com/repos/caldova/waypoint/forks",
+					"git_commits_url": "https://api.github.com/repos/caldova/waypoint/git/commits{/sha}",
+					"git_refs_url": "https://api.github.com/repos/caldova/waypoint/git/refs{/sha}",
+					"git_tags_url": "https://api.github.com/repos/caldova/waypoint/git/tags{/sha}",
+					"git_url": "git://github.com/caldova/waypoint.git",
+					"issue_comment_url": "https://api.github.com/repos/caldova/waypoint/issues/comments{/number}",
+					"issue_events_url": "https://api.github.com/repos/caldova/waypoint/issues/events{/number}",
+					"issues_url": "https://api.github.com/repos/caldova/waypoint/issues{/number}",
+					"keys_url": "https://api.github.com/repos/caldova/waypoint/keys{/key_id}",
+					"labels_url": "https://api.github.com/repos/caldova/waypoint/labels{/name}",
+					"languages_url": "https://api.github.com/repos/caldova/waypoint/languages",
+					"merges_url": "https://api.github.com/repos/caldova/waypoint/merges",
+					"milestones_url": "https://api.github.com/repos/caldova/waypoint/milestones{/number}",
+					"notifications_url": "https://api.github.com/repos/caldova/waypoint/notifications{?since,all,participating}",
+					"pulls_url": "https://api.github.com/repos/caldova/waypoint/pulls{/number}",
+					"releases_url": "https://api.github.com/repos/caldova/waypoint/releases{/id}",
+					"ssh_url": "presenter@example.com:caldova/waypoint.git",
+					"stargazers_url": "https://api.github.com/repos/caldova/waypoint/stargazers",
+					"statuses_url": "https://api.github.com/repos/caldova/waypoint/statuses/{sha}",
+					"subscribers_url": "https://api.github.com/repos/caldova/waypoint/subscribers",
+					"subscription_url": "https://api.github.com/repos/caldova/waypoint/subscription",
+					"tags_url": "https://api.github.com/repos/caldova/waypoint/tags",
+					"teams_url": "https://api.github.com/repos/caldova/waypoint/teams",
+					"trees_url": "https://api.github.com/repos/caldova/waypoint/git/trees{/sha}",
+					"clone_url": "https://github.com/caldova/waypoint.git",
+					"mirror_url": null,
+					"hooks_url": "https://api.github.com/repos/caldova/waypoint/hooks",
+					"svn_url": "https://github.com/caldova/waypoint"
+				},
+				"sha": "10185695304b4d86c231b7677891a05e728fa26a",
+				"user": {
+					"login": "copilot-demo",
+					"id": 115409,
+					"node_id": "MDQ6VXNlcjExNTQwOQ==",
+					"avatar_url": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMzIiIGZpbGw9ImhzbCg5OSw0NSUsNDUlKSIvPjx0ZXh0IHg9IjMyIiB5PSI0MSIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjYiIGZpbGw9IiNmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkRQPC90ZXh0Pjwvc3ZnPg==",
+					"gravatar_id": "",
+					"url": "https://api.github.com/users/copilot-demo",
+					"html_url": "https://github.com/copilot-demo",
+					"followers_url": "https://api.github.com/users/copilot-demo/followers",
+					"following_url": "https://api.github.com/users/copilot-demo/following{/other_user}",
+					"gists_url": "https://api.github.com/users/copilot-demo/gists{/gist_id}",
+					"starred_url": "https://api.github.com/users/copilot-demo/starred{/owner}{/repo}",
+					"subscriptions_url": "https://api.github.com/users/copilot-demo/subscriptions",
+					"organizations_url": "https://api.github.com/users/copilot-demo/orgs",
+					"repos_url": "https://api.github.com/users/copilot-demo/repos",
+					"events_url": "https://api.github.com/users/copilot-demo/events{/privacy}",
+					"received_events_url": "https://api.github.com/users/copilot-demo/received_events",
+					"type": "User",
+					"user_view_type": "public",
+					"site_admin": true
+				}
+			},
+			"_links": {
+				"comments": {
+					"href": "https://api.github.com/repos/caldova/waypoint/issues/7/comments"
+				},
+				"commits": {
+					"href": "https://api.github.com/repos/caldova/waypoint/pulls/7/commits"
+				},
+				"statuses": {
+					"href": "https://api.github.com/repos/caldova/waypoint/statuses/1489b67ccd98c702fde9d2a3d1cc96b5c9b0bc2a"
+				},
+				"html": {
+					"href": "https://github.com/caldova/waypoint/pull/7"
+				},
+				"issue": {
+					"href": "https://api.github.com/repos/caldova/waypoint/issues/7"
+				},
+				"review_comments": {
+					"href": "https://api.github.com/repos/caldova/waypoint/pulls/7/comments"
+				},
+				"review_comment": {
+					"href": "https://api.github.com/repos/caldova/waypoint/pulls/comments{/number}"
+				},
+				"self": {
+					"href": "https://api.github.com/repos/caldova/waypoint/pulls/7"
+				}
+			},
+			"author_association": "OWNER",
+			"auto_merge": null,
+			"draft": false,
+			"merged": true,
+			"mergeable": true,
+			"rebaseable": true,
+			"mergeable_state": "clean",
+			"merged_by": null,
+			"comments": 1,
+			"review_comments": 0,
+			"maintainer_can_modify": false,
+			"commits": 1,
+			"additions": 7,
+			"deletions": 0,
+			"changed_files": 1
+		},
+		"note": "PR #7 merged (ledger answer with state changed)"
+	},
+	{
+		"method": "GET",
+		"path": "/repos/caldova/waypoint/copilot_internal/pulls/7/merge_status",
+		"status": 200,
+		"body": {
+			"node_id": "PR_kwDOWK9crM8AAAABVAY4wg",
+			"number": 7,
+			"title": "feat(web): rebuild the rate-check screen in the Caldova design system",
+			"url": "https://github.com/caldova/waypoint/pull/7",
+			"state": "MERGED",
+			"is_draft": false,
+			"merged": true,
+			"merged_at": "2026-12-08T10:12:00Z",
+			"base_ref_name": "main",
+			"base_ref_oid": "10185695304b4d86c231b7677891a05e728fa26a",
+			"head_ref_name": "jess/rate-check-screen",
+			"head_ref_oid": "1489b67ccd98c702fde9d2a3d1cc96b5c9b0bc2a",
+			"author": {
+				"login": "copilot-demo",
+				"avatar_url": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMzIiIGZpbGw9ImhzbCg5OSw0NSUsNDUlKSIvPjx0ZXh0IHg9IjMyIiB5PSI0MSIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjYiIGZpbGw9IiNmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkRQPC90ZXh0Pjwvc3ZnPg==",
+				"type": "User"
+			},
+			"created_at": "2026-12-07T19:09:59.000-08:00",
+			"updated_at": "2026-12-07T19:10:02.000-08:00",
+			"labels": [
+				{
+					"id": 13386187710,
+					"name": "enhancement",
+					"color": "a2eeef"
+				},
+				{
+					"id": 13386191784,
+					"name": "waypoint",
+					"color": "5319e7"
+				}
+			],
+			"merge_state_status": "CLEAN",
+			"mergeable": "MERGEABLE",
+			"review_decision": null,
+			"status_check_rollup": {
+				"state": "SUCCESS"
+			},
+			"merge_requirements": {
+				"state": "MERGEABLE",
+				"conditions": [
+					{
+						"__typename": "PullRequestStateCondition",
+						"description": "Pull request must be open and not in draft mode in order to be merged",
+						"display_name": "Pull request state",
+						"message": null,
+						"result": "PASSED"
+					},
+					{
+						"__typename": "PullRequestRepoStateCondition",
+						"description": "The repository must be not archived or locked",
+						"display_name": "Pull request repository state",
+						"message": null,
+						"result": "PASSED"
+					},
+					{
+						"__typename": "PullRequestUserStateCondition",
+						"description": "The user must have push access to the repo and a verified email",
+						"display_name": "Pull request user state",
+						"message": null,
+						"result": "PASSED"
+					},
+					{
+						"__typename": "PullRequestRulesCondition",
+						"description": "Pull request repository rules",
+						"display_name": "Repo rules",
+						"message": null,
+						"result": "PASSED"
+					},
+					{
+						"__typename": "PullRequestMergeConflictStateCondition",
+						"description": "The pull request must not have any unresolved merge conflicts",
+						"display_name": "Pull request merge conflict state",
+						"message": null,
+						"result": "PASSED"
+					},
+					{
+						"__typename": "PullRequestMergeMethodCondition",
+						"description": "The selected merge method must be valid for the base repository.",
+						"display_name": "Pull request merge method",
+						"message": null,
+						"result": "PASSED"
+					},
+					{
+						"__typename": "StackCondition",
+						"description": "Stacked pull requests must be up-to-date to merge",
+						"display_name": "Stacked PR conditions",
+						"message": null,
+						"result": "PASSED"
+					}
+				],
+				"commit_message_headline": "Merge pull request #7 from copilot-demo/jess/rate-check-screen",
+				"commit_message_body": "feat(web): rebuild the rate-check screen in the Caldova design system",
+				"possible_commit_author_emails": [
+					"presenter@example.com",
+					"presenter@example.com",
+					"presenter@example.com",
+					"presenter@example.com",
+					"presenter@example.com"
+				]
+			},
+			"viewer_merge_actions": [
+				{
+					"name": "MERGE_QUEUE",
+					"merge_methods": [
+						{
+							"name": "MERGE",
+							"is_default": true,
+							"allowable_status": "BLOCKED"
+						},
+						{
+							"name": "SQUASH",
+							"is_default": false,
+							"allowable_status": "BLOCKED"
+						},
+						{
+							"name": "REBASE",
+							"is_default": false,
+							"allowable_status": "BLOCKED"
+						}
+					]
+				},
+				{
+					"name": "DIRECT_MERGE",
+					"merge_methods": [
+						{
+							"name": "MERGE",
+							"is_default": true,
+							"allowable_status": "ALLOWED"
+						},
+						{
+							"name": "SQUASH",
+							"is_default": false,
+							"allowable_status": "ALLOWED"
+						},
+						{
+							"name": "REBASE",
+							"is_default": false,
+							"allowable_status": "ALLOWED"
+						}
+					]
+				}
+			],
+			"pull_request_status": {
+				"status_checks": [
+					{
+						"id": "check_run:1487887532:147175528104",
+						"avatar_url": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMzIiIGZpbGw9IiM2ZTc3ODEiLz48L3N2Zz4=",
+						"description": null,
+						"display_name": "ci / validate (pull_request)",
+						"duration_in_seconds": 6,
+						"is_required": false,
+						"state": "SUCCESS",
+						"target_url": "/caldova/waypoint/actions/runs/47976639335/job/147175528104?pr=7",
+						"underlying_context": "CheckRun"
+					}
+				],
+				"status_rollup": {
+					"combined_state": "PASSED",
+					"summary": [
+						{
+							"count": 1,
+							"state": "SUCCESS"
+						}
+					]
+				}
+			},
+			"viewer_permission": "ADMIN",
+			"viewer_can_merge_as_admin": false,
+			"viewer_can_update_branch": false,
+			"viewer_can_enable_auto_merge": false,
+			"viewer_can_disable_auto_merge": false,
+			"repository": {
+				"merge_commit_allowed": true,
+				"squash_merge_allowed": true,
+				"rebase_merge_allowed": true,
+				"auto_merge_allowed": false
+			},
+			"auto_merge_request": null,
+			"is_merge_queue_enabled": false,
+			"is_in_merge_queue": false,
+			"merge_queue_entry": null
+		},
+		"note": "PR #7 merged (ledger answer with state changed)"
+	}
+]

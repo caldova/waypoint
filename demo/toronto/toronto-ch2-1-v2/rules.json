@@ -1,0 +1,643 @@
+[
+	{
+		"lastUserMessageIncludes": "Find Efe's email about the Annterra rate check",
+		"response": {
+			"role": "assistant",
+			"content": "",
+			"tool_calls": [
+				{
+					"id": "call_e1",
+					"type": "function",
+					"function": {
+						"name": "tool_search_tool",
+						"arguments": "{\"limit\":5,\"pattern\":\"retrieve\"}"
+					}
+				}
+			]
+		},
+		"once": true
+	},
+	{
+		"lastUserMessageIncludes": "Find Efe's email about the Annterra rate check",
+		"afterToolName": "tool_search_tool",
+		"response": {
+			"role": "assistant",
+			"content": "Searching your mail with Work IQ.",
+			"tool_calls": [
+				{
+					"id": "call_e2",
+					"type": "function",
+					"function": {
+						"name": "cc-bEMk-Wo2Cycw97J--retrieve",
+						"arguments": "{\"capabilities\":[{\"name\":\"Email\"}],\"query\":\"Efe Annterra rate check attachments\",\"timeZone\":\"America/Toronto\"}"
+					}
+				}
+			]
+		},
+		"once": true
+	},
+	{
+		"lastUserMessageIncludes": "Find Efe's email about the Annterra rate check",
+		"afterToolName": "cc-bEMk-Wo2Cycw97J--retrieve",
+		"response": {
+			"role": "assistant",
+			"content": "Found it. **Efe Abugo** (efe@caldova.com) sent it this morning: *Annterra rate check: my app and the Finance export*. Two attachments:\n\n- `supplier-rate-check-source.zip`: his app\n- `Annterra invoice export - Finance.xlsx`: the Finance workbook it reads\n\nBoth are in `inbox/`. Starting a session to unzip his app and run it.",
+			"tool_calls": [
+				{
+					"id": "call_e3",
+					"type": "function",
+					"function": {
+						"name": "create_session",
+						"arguments": "{\"kickoff\":{\"mode\":\"interactive\",\"prompt\":\"Unzip Efe's app from inbox and check it serves.\"},\"name\":\"Run Efe's rate check\"}"
+					}
+				}
+			]
+		},
+		"once": true
+	},
+	{
+		"lastUserMessageIncludes": "Find Efe's email about the Annterra rate check",
+		"afterToolName": "create_session",
+		"response": {
+			"role": "assistant",
+			"content": "Efe's app is starting in its own session."
+		},
+		"once": true
+	},
+	{
+		"lastUserMessageIncludes": "Unzip Efe's app from inbox and check it serves",
+		"response": {
+			"role": "assistant",
+			"content": "Unzipping Efe's app.",
+			"tool_calls": [
+				{
+					"id": "call_r1",
+					"type": "function",
+					"function": {
+						"name": "powershell",
+						"arguments": "{\"command\":\"Expand-Archive -Force 'inbox\\\\supplier-rate-check-source.zip' efe; Get-ChildItem efe\\\\supplier-rate-check -Name | Select-Object -First 8\",\"description\":\"Unzip supplier-rate-check-source.zip\"}"
+					}
+				}
+			]
+		},
+		"once": true
+	},
+	{
+		"lastUserMessageIncludes": "Unzip Efe's app from inbox and check it serves",
+		"afterToolName": "powershell",
+		"response": {
+			"role": "assistant",
+			"content": "It's a Vite app reading the Finance workbook.",
+			"tool_calls": [
+				{
+					"id": "call_r2",
+					"type": "function",
+					"function": {
+						"name": "powershell",
+						"arguments": "{\"command\":\"$r = Invoke-WebRequest http://localhost:5179/ -UseBasicParsing -TimeoutSec 10; \\\"Supplier Rate Check: HTTP $($r.StatusCode) at http://localhost:5179/\\\"\",\"description\":\"Check Efe's app is serving\"}"
+					}
+				}
+			]
+		},
+		"once": true
+	},
+	{
+		"lastUserMessageIncludes": "Unzip Efe's app from inbox and check it serves",
+		"afterToolName": "powershell",
+		"response": {
+			"role": "assistant",
+			"content": "Efe's app is serving on port 5179. Ready to open in the browser canvas."
+		},
+		"once": true
+	},
+	{
+		"lastUserMessageIncludes": "Run it in the browser canvas",
+		"response": {
+			"role": "assistant",
+			"content": "Opening Efe's app in the browser canvas.",
+			"tool_calls": [
+				{
+					"id": "call_r3",
+					"type": "function",
+					"function": {
+						"name": "open_canvas",
+						"arguments": "{\"canvasId\":\"browser\",\"instanceId\":\"efe-app\",\"input\":{\"url\":\"http://localhost:5179/\"}}"
+					}
+				}
+			]
+		},
+		"once": true
+	},
+	{
+		"lastUserMessageIncludes": "Run it in the browser canvas",
+		"afterToolName": "open_canvas",
+		"response": {
+			"role": "assistant",
+			"content": "",
+			"tool_calls": [
+				{
+					"id": "call_r4",
+					"type": "function",
+					"function": {
+						"name": "invoke_canvas_action",
+						"arguments": "{\"instanceId\":\"efe-app\",\"actionName\":\"evaluate_javascript\",\"input\":{\"script\":\"for (let i = 0; i < 100; i++) { const el = document.body && document.body.innerText.includes('54,000') ? document.body : null; if (el) { return el.innerText.slice(0, 800); } await new Promise((r) => setTimeout(r, 100)); } return 'Totals not shown';\",\"timeout_ms\":12000}}"
+					}
+				}
+			]
+		},
+		"once": true
+	},
+	{
+		"lastUserMessageIncludes": "Run it in the browser canvas",
+		"afterToolResult": {
+			"toolName": "invoke_canvas_action",
+			"contentIncludes": "54,000"
+		},
+		"response": {
+			"role": "assistant",
+			"content": "Efe's app runs. Annterra Pharma, since 1 Oct:\n\n| | |\n|---|---|\n| Contracted | $3.40 |\n| Billed | $3.85 |\n| Overbilled | **$54,000** on 3 invoices |"
+		},
+		"once": true
+	},
+	{
+		"lastUserMessageIncludes": "Plan how to take Efe's app to production",
+		"response": {
+			"role": "assistant",
+			"content": "I read Efe's code. One issue per workstream, each starting from his code:\n\n| Issue | From Efe's code | To production |\n|---|---|---|\n| **#9** Move invoices to the system of record | `invoices-excel.ts` | Postgres through the Waypoint API |\n| **#10** Port the rate check to the API, with tests | `domain/rate-check.ts` | API service, tests on Efe's cases |\n| **#11** Contracts as records | `data/contracts.ts` | Records with documents |\n| **#12** Caldova sign-in | Power Platform host | Entra sign-in, scoped API access |\n| **#13** \"Share with Finance\" becomes a case | `finance-draft.ts` | A case a person approves |\n| **#14** Rebuild the screen in our design style | One shadcn page | Caldova design system |\n\nThey don't depend on each other, so one session each, in parallel.",
+			"tool_calls": [
+				{
+					"id": "call_p9",
+					"type": "function",
+					"function": {
+						"name": "open_issue_session",
+						"arguments": "{\"repo_full_name\":\"caldova/waypoint\",\"issue_number\":9,\"issue_title\":\"Move invoices to the system of record\",\"coordinate_with_creator\":true,\"kickoff\":{\"prompt\":\"Move the invoices from the Excel workbook into Postgres behind the Waypoint API. Start from Efe's code in prototype/supplier-rate-check and follow AGENTS.md.\",\"mode\":\"interactive\",\"model\":\"auto\",\"auto_tier\":\"balance\"}}"
+					}
+				},
+				{
+					"id": "call_p10",
+					"type": "function",
+					"function": {
+						"name": "open_issue_session",
+						"arguments": "{\"repo_full_name\":\"caldova/waypoint\",\"issue_number\":10,\"issue_title\":\"Port the rate check to the API, with tests\",\"coordinate_with_creator\":true,\"kickoff\":{\"prompt\":\"Port the rate check to the API with tests on Efe's cases. Start from Efe's code in prototype/supplier-rate-check and follow AGENTS.md.\",\"mode\":\"interactive\",\"model\":\"auto\",\"auto_tier\":\"balance\"}}"
+					}
+				},
+				{
+					"id": "call_p11",
+					"type": "function",
+					"function": {
+						"name": "open_issue_session",
+						"arguments": "{\"repo_full_name\":\"caldova/waypoint\",\"issue_number\":11,\"issue_title\":\"Contracts as records\",\"coordinate_with_creator\":true,\"kickoff\":{\"prompt\":\"Make the contracts records with their documents. Start from Efe's code in prototype/supplier-rate-check and follow AGENTS.md.\",\"mode\":\"interactive\",\"model\":\"auto\",\"auto_tier\":\"balance\"}}"
+					}
+				},
+				{
+					"id": "call_p12",
+					"type": "function",
+					"function": {
+						"name": "open_issue_session",
+						"arguments": "{\"repo_full_name\":\"caldova/waypoint\",\"issue_number\":12,\"issue_title\":\"Caldova sign-in\",\"coordinate_with_creator\":true,\"kickoff\":{\"prompt\":\"Put the app behind Caldova sign-in. Start from Efe's code in prototype/supplier-rate-check and follow AGENTS.md.\",\"mode\":\"interactive\",\"model\":\"auto\",\"auto_tier\":\"balance\"}}"
+					}
+				},
+				{
+					"id": "call_p13",
+					"type": "function",
+					"function": {
+						"name": "open_issue_session",
+						"arguments": "{\"repo_full_name\":\"caldova/waypoint\",\"issue_number\":13,\"issue_title\":\"\\\"Share with Finance\\\" becomes a case\",\"coordinate_with_creator\":true,\"kickoff\":{\"prompt\":\"Make Share with Finance create a case. Start from Efe's code in prototype/supplier-rate-check and follow AGENTS.md.\",\"mode\":\"interactive\",\"model\":\"auto\",\"auto_tier\":\"balance\"}}"
+					}
+				},
+				{
+					"id": "call_p14",
+					"type": "function",
+					"function": {
+						"name": "open_issue_session",
+						"arguments": "{\"repo_full_name\":\"caldova/waypoint\",\"issue_number\":14,\"issue_title\":\"Rebuild the screen in our design style\",\"coordinate_with_creator\":true,\"kickoff\":{\"prompt\":\"Rebuild the rate-check screen in our design style. Start from Efe's code in prototype/supplier-rate-check and follow AGENTS.md.\",\"mode\":\"interactive\",\"model\":\"mai-code-2\"}}"
+					}
+				}
+			]
+		},
+		"once": true
+	},
+	{
+		"lastUserMessageIncludes": "Plan how to take Efe's app to production",
+		"afterToolName": "open_issue_session",
+		"response": {
+			"role": "assistant",
+			"content": "Six sessions are running, one per issue."
+		},
+		"once": true
+	},
+	{
+		"lastUserMessageIncludes": "Move the invoices from the Excel workbook into Postgres behind the Waypoint API",
+		"response": {
+			"role": "assistant",
+			"content": "Efe reads invoices from the Finance workbook in OneDrive. Moving that to Postgres behind the Waypoint API.",
+			"tool_calls": [
+				{
+					"id": "call_w9_1",
+					"type": "function",
+					"function": {
+						"name": "powershell",
+						"arguments": "{\"command\":\"Start-Sleep -Seconds 20; Get-Content prototype\\\\supplier-rate-check\\\\src\\\\data\\\\invoices-excel.ts | Select-Object -First 12\",\"description\":\"Read src/data/invoices-excel.ts\"}"
+					}
+				}
+			]
+		},
+		"once": true
+	},
+	{
+		"lastUserMessageIncludes": "Move the invoices from the Excel workbook into Postgres behind the Waypoint API",
+		"afterToolName": "powershell",
+		"response": {
+			"role": "assistant",
+			"content": "Invoices come from Postgres through the Waypoint API; the workbook read is gone."
+		},
+		"once": true
+	},
+	{
+		"lastUserMessageIncludes": "Port the rate check to the API with tests on Efe's cases",
+		"response": {
+			"role": "assistant",
+			"content": "Efe's rate check runs in the browser. Porting it to an API service, with his cases as the tests.",
+			"tool_calls": [
+				{
+					"id": "call_w10_1",
+					"type": "function",
+					"function": {
+						"name": "powershell",
+						"arguments": "{\"command\":\"Start-Sleep -Seconds 22; Get-Content prototype\\\\supplier-rate-check\\\\src\\\\domain\\\\rate-check.ts | Select-Object -First 12\",\"description\":\"Read src/domain/rate-check.ts\"}"
+					}
+				}
+			]
+		},
+		"once": true
+	},
+	{
+		"lastUserMessageIncludes": "Port the rate check to the API with tests on Efe's cases",
+		"afterToolName": "powershell",
+		"response": {
+			"role": "assistant",
+			"content": "The rate check runs in the API; its tests use Efe's cases."
+		},
+		"once": true
+	},
+	{
+		"lastUserMessageIncludes": "Make the contracts records with their documents",
+		"response": {
+			"role": "assistant",
+			"content": "Efe's contracts are hard-coded. Making them records, each with its documents.",
+			"tool_calls": [
+				{
+					"id": "call_w11_1",
+					"type": "function",
+					"function": {
+						"name": "powershell",
+						"arguments": "{\"command\":\"Start-Sleep -Seconds 18; Get-Content prototype\\\\supplier-rate-check\\\\src\\\\data\\\\contracts.ts | Select-Object -First 12\",\"description\":\"Read src/data/contracts.ts\"}"
+					}
+				}
+			]
+		},
+		"once": true
+	},
+	{
+		"lastUserMessageIncludes": "Make the contracts records with their documents",
+		"afterToolName": "powershell",
+		"response": {
+			"role": "assistant",
+			"content": "Contracts are records with their documents, including Amendment 2."
+		},
+		"once": true
+	},
+	{
+		"lastUserMessageIncludes": "Put the app behind Caldova sign-in",
+		"response": {
+			"role": "assistant",
+			"content": "Efe's app runs in a Power Platform host. Adding Entra sign-in and scoped API access.",
+			"tool_calls": [
+				{
+					"id": "call_w12_1",
+					"type": "function",
+					"function": {
+						"name": "powershell",
+						"arguments": "{\"command\":\"Start-Sleep -Seconds 24; Get-Content prototype\\\\supplier-rate-check\\\\package.json | Select-Object -First 12\",\"description\":\"Read package.json\"}"
+					}
+				}
+			]
+		},
+		"once": true
+	},
+	{
+		"lastUserMessageIncludes": "Put the app behind Caldova sign-in",
+		"afterToolName": "powershell",
+		"response": {
+			"role": "assistant",
+			"content": "Every route sits behind Caldova sign-in with scoped API access."
+		},
+		"once": true
+	},
+	{
+		"lastUserMessageIncludes": "Make Share with Finance create a case",
+		"response": {
+			"role": "assistant",
+			"content": "Efe's button drafts an Outlook email. Turning it into a case: a recommendation and a draft a person approves.",
+			"tool_calls": [
+				{
+					"id": "call_w13_1",
+					"type": "function",
+					"function": {
+						"name": "powershell",
+						"arguments": "{\"command\":\"Start-Sleep -Seconds 21; Get-Content prototype\\\\supplier-rate-check\\\\src\\\\services\\\\finance-draft.ts | Select-Object -First 12\",\"description\":\"Read src/services/finance-draft.ts\"}"
+					}
+				}
+			]
+		},
+		"once": true
+	},
+	{
+		"lastUserMessageIncludes": "Make Share with Finance create a case",
+		"afterToolName": "powershell",
+		"response": {
+			"role": "assistant",
+			"content": "\"Share with Finance\" opens a case with a draft for a person to approve."
+		},
+		"once": true
+	},
+	{
+		"lastUserMessageIncludes": "Rebuild the rate-check screen in our design style",
+		"response": {
+			"role": "assistant",
+			"content": "Efe's page is one shadcn route. Rebuilding it in the Caldova design system: queue, invoice detail, rate-check panel.",
+			"tool_calls": [
+				{
+					"id": "call_w14_1",
+					"type": "function",
+					"function": {
+						"name": "powershell",
+						"arguments": "{\"command\":\"Start-Sleep -Seconds 25; Get-Content prototype\\\\supplier-rate-check\\\\src\\\\App.tsx | Select-Object -First 12\",\"description\":\"Read src/App.tsx\"}"
+					}
+				}
+			]
+		},
+		"once": true
+	},
+	{
+		"lastUserMessageIncludes": "Rebuild the rate-check screen in our design style",
+		"afterToolName": "powershell",
+		"response": {
+			"role": "assistant",
+			"content": "The queue, invoice detail and rate-check panel use the Caldova design system."
+		},
+		"once": true
+	},
+	{
+		"lastUserMessageIncludes": "Run Waypoint in demo mode in the browser canvas",
+		"response": {
+			"role": "assistant",
+			"content": "Waypoint's demo mode is running locally, signed in as Efe. Opening Annterra's INV-ANN-2610 in the browser canvas.",
+			"tool_calls": [
+				{
+					"id": "call_v2",
+					"type": "function",
+					"function": {
+						"name": "open_canvas",
+						"arguments": "{\"canvasId\":\"browser\",\"instanceId\":\"waypoint-demo\",\"input\":{\"url\":\"http://127.0.0.1:5173/invoices?invoice=INV-ANN-2610\",\"title\":\"Waypoint\"}}"
+					}
+				}
+			]
+		},
+		"once": true
+	},
+	{
+		"lastUserMessageIncludes": "Run Waypoint in demo mode in the browser canvas",
+		"afterToolName": "open_canvas",
+		"response": {
+			"role": "assistant",
+			"content": "",
+			"tool_calls": [
+				{
+					"id": "call_v3",
+					"type": "function",
+					"function": {
+						"name": "invoke_canvas_action",
+						"arguments": "{\"instanceId\":\"waypoint-demo\",\"actionName\":\"read_page\",\"input\":{}}"
+					}
+				}
+			]
+		},
+		"once": true
+	},
+	{
+		"lastUserMessageIncludes": "Run Waypoint in demo mode in the browser canvas",
+		"afterToolResult": {
+			"toolName": "invoke_canvas_action",
+			"contentIncludes": "INV-ANN-2610"
+		},
+		"response": {
+			"role": "assistant",
+			"content": "INV-ANN-2610 from Annterra Pharma: no decision yet. Assurance hasn't run on it."
+		},
+		"once": true
+	},
+	{
+		"lastUserMessageIncludes": "Have the agents check INV-ANN-2610",
+		"response": {
+			"role": "assistant",
+			"content": "Opening INV-ANN-2610 in Waypoint.",
+			"tool_calls": [
+				{
+					"id": "call_c1",
+					"type": "function",
+					"function": {
+						"name": "invoke_canvas_action",
+						"arguments": "{\"instanceId\":\"waypoint-demo\",\"actionName\":\"evaluate_javascript\",\"input\":{\"script\":\"for (let i = 0; i < 100; i++) { const el = [...document.querySelectorAll('button,a,[role=button],[role=link]')].find((b) => b.textContent.trim().startsWith('Run assurance')); if (el) { el.click(); return 'Run assurance opened on INV-ANN-2610'; } await new Promise((r) => setTimeout(r, 100)); } return 'Run assurance not found';\",\"timeout_ms\":12000}}"
+					}
+				}
+			]
+		},
+		"once": true
+	},
+	{
+		"lastUserMessageIncludes": "Have the agents check INV-ANN-2610",
+		"afterToolResult": {
+			"toolName": "invoke_canvas_action",
+			"contentIncludes": "Run assurance opened"
+		},
+		"response": {
+			"role": "assistant",
+			"content": "Starting assurance on INV-ANN-2610.",
+			"tool_calls": [
+				{
+					"id": "call_c3",
+					"type": "function",
+					"function": {
+						"name": "invoke_canvas_action",
+						"arguments": "{\"instanceId\":\"waypoint-demo\",\"actionName\":\"evaluate_javascript\",\"input\":{\"script\":\"for (let i = 0; i < 100; i++) { const el = [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Start assurance run'); if (el) { el.click(); return 'Assurance run started on INV-ANN-2610'; } await new Promise((r) => setTimeout(r, 100)); } return 'Start button not found';\",\"timeout_ms\":12000}}"
+					}
+				}
+			]
+		},
+		"once": true
+	},
+	{
+		"lastUserMessageIncludes": "Have the agents check INV-ANN-2610",
+		"afterToolResult": {
+			"toolName": "invoke_canvas_action",
+			"contentIncludes": "Assurance run started"
+		},
+		"response": {
+			"role": "assistant",
+			"content": "The experts are checking it now.",
+			"tool_calls": [
+				{
+					"id": "call_c4",
+					"type": "function",
+					"function": {
+						"name": "invoke_canvas_action",
+						"arguments": "{\"instanceId\":\"waypoint-demo\",\"actionName\":\"evaluate_javascript\",\"input\":{\"script\":\"await new Promise((r) => setTimeout(r, 9000)); return 'Experts still working';\",\"timeout_ms\":12000}}"
+					}
+				}
+			]
+		},
+		"once": true
+	},
+	{
+		"lastUserMessageIncludes": "Have the agents check INV-ANN-2610",
+		"afterToolResult": {
+			"toolName": "invoke_canvas_action",
+			"contentIncludes": "Experts still working"
+		},
+		"response": {
+			"role": "assistant",
+			"content": "",
+			"tool_calls": [
+				{
+					"id": "call_c5",
+					"type": "function",
+					"function": {
+						"name": "invoke_canvas_action",
+						"arguments": "{\"instanceId\":\"waypoint-demo\",\"actionName\":\"evaluate_javascript\",\"input\":{\"script\":\"await new Promise((r) => setTimeout(r, 9000)); return 'Assurance run finished';\",\"timeout_ms\":12000}}"
+					}
+				}
+			]
+		},
+		"once": true
+	},
+	{
+		"lastUserMessageIncludes": "Have the agents check INV-ANN-2610",
+		"afterToolResult": {
+			"toolName": "invoke_canvas_action",
+			"contentIncludes": "Assurance run finished"
+		},
+		"response": {
+			"role": "assistant",
+			"content": "Done. Opening the decision.",
+			"tool_calls": [
+				{
+					"id": "call_c6",
+					"type": "function",
+					"function": {
+						"name": "invoke_canvas_action",
+						"arguments": "{\"instanceId\":\"waypoint-demo\",\"actionName\":\"navigate_page\",\"input\":{\"url\":\"http://127.0.0.1:5173/invoices?invoice=INV-ANN-2610\"}}"
+					}
+				}
+			]
+		},
+		"once": true
+	},
+	{
+		"lastUserMessageIncludes": "Have the agents check INV-ANN-2610",
+		"afterToolName": "invoke_canvas_action",
+		"response": {
+			"role": "assistant",
+			"content": "",
+			"tool_calls": [
+				{
+					"id": "call_c7",
+					"type": "function",
+					"function": {
+						"name": "invoke_canvas_action",
+						"arguments": "{\"instanceId\":\"waypoint-demo\",\"actionName\":\"evaluate_javascript\",\"input\":{\"script\":\"for (let i = 0; i < 100; i++) { const el = [...document.querySelectorAll('[role=dialog]')].find((d) => d.innerText.includes('Recover $18,000.00')); if (el) { return el.innerText.slice(0, 600); } await new Promise((r) => setTimeout(r, 100)); } return 'Decision not shown';\",\"timeout_ms\":12000}}"
+					}
+				}
+			]
+		},
+		"once": true
+	},
+	{
+		"lastUserMessageIncludes": "Have the agents check INV-ANN-2610",
+		"afterToolResult": {
+			"toolName": "invoke_canvas_action",
+			"contentIncludes": "Recover $18,000.00"
+		},
+		"response": {
+			"role": "assistant",
+			"content": "The agents recommend recovering **$18,000** on INV-ANN-2610: billed $3.85 a bottle after the contract moved to $3.40. The Finance draft is ready, and nothing goes out until a person approves it."
+		},
+		"once": true
+	},
+	{
+		"lastUserMessageIncludes": "Show me where the contracted rate comes from",
+		"response": {
+			"role": "assistant",
+			"content": "Finding the clause behind $3.40. Opening the contract it cites.",
+			"tool_calls": [
+				{
+					"id": "call_s1",
+					"type": "function",
+					"function": {
+						"name": "invoke_canvas_action",
+						"arguments": "{\"instanceId\":\"waypoint-demo\",\"actionName\":\"evaluate_javascript\",\"input\":{\"script\":\"for (let i = 0; i < 100; i++) { const el = (() => { const d = [...document.querySelectorAll('[role=dialog]')].find((x) => x.innerText.includes('Recover $18,000.00')); return [...document.querySelectorAll('button,a,[role=button],[role=link]')].find((b) => b.innerText.includes('MSA Amendment 2') && (!d || d.contains(b))); })(); if (el) { el.click(); return 'Amendment 2 opened'; } await new Promise((r) => setTimeout(r, 100)); } return 'Amendment 2 not found';\",\"timeout_ms\":12000}}"
+					}
+				}
+			]
+		},
+		"once": true
+	},
+	{
+		"lastUserMessageIncludes": "Show me where the contracted rate comes from",
+		"afterToolResult": {
+			"toolName": "invoke_canvas_action",
+			"contentIncludes": "Amendment 2 opened"
+		},
+		"response": {
+			"role": "assistant",
+			"content": "",
+			"tool_calls": [
+				{
+					"id": "call_s2",
+					"type": "function",
+					"function": {
+						"name": "invoke_canvas_action",
+						"arguments": "{\"instanceId\":\"waypoint-demo\",\"actionName\":\"evaluate_javascript\",\"input\":{\"script\":\"for (let i = 0; i < 100; i++) { const el = [...document.querySelectorAll('[role=dialog]')].find((d) => (d.getAttribute('aria-label') || '').startsWith('Preview')); if (el) { const t = el.innerText; const i = t.indexOf('USD 3.40'); return t.slice(0, 40) + ' ... ' + t.slice(Math.max(0, i - 120), i + 160); } await new Promise((r) => setTimeout(r, 100)); } return 'Preview not open';\",\"timeout_ms\":12000}}"
+					}
+				}
+			]
+		},
+		"once": true
+	},
+	{
+		"lastUserMessageIncludes": "Show me where the contracted rate comes from",
+		"afterToolResult": {
+			"toolName": "invoke_canvas_action",
+			"contentIncludes": "USD 3.40"
+		},
+		"response": {
+			"role": "assistant",
+			"content": "MSA Amendment 2, section 2: $3.40 a bottle for product delivered from 1 Oct 2026."
+		},
+		"once": true
+	},
+	{
+		"lastUserMessageIncludes": "session result(s) are ready",
+		"response": {
+			"role": "assistant",
+			"content": ""
+		}
+	},
+	{
+		"lastUserMessageIncludes": "has finished processing",
+		"response": {
+			"role": "assistant",
+			"content": ""
+		}
+	}
+]

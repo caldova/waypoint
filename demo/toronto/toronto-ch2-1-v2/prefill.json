@@ -1,0 +1,300 @@
+{
+	"githubRepo": "caldova/waypoint",
+	"model": "claude-sonnet-5",
+	"projects": [
+		{
+			"title": "Efe's rate check",
+			"turns": [],
+			"memory": [
+				"Efe Abugo (efe@caldova.com) built the supplier rate check; finance ops is the customer.",
+				"caldova/waypoint follows AGENTS.md and design-system/."
+			]
+		},
+		{
+			"title": "Waypoint",
+			"repo": true,
+			"memory": [
+				"Waypoint is Efe's rate check built the production way: Postgres, Caldova sign-in, the Waypoint API, the design system.",
+				"Efe's numbers are the reference: Annterra Pharma, $3.40 contracted from 1 Oct 2026, $3.85 billed, $54,000 overbilled."
+			],
+			"automations": [
+				{
+					"name": "Check new invoices",
+					"prompt": "Every morning, run the rate check on invoices received since yesterday and open a case for anything above contract.",
+					"hour": 7
+				}
+			],
+			"turns": [
+				{
+					"hoursAgo": 170,
+					"user": "Plan how to take Efe's app to production: our database, our sign-in, the same API our agents use, and our design system. File the issues and start a session for each.",
+					"create": [
+						"invoices",
+						"ratecheck",
+						"contracts",
+						"signin",
+						"case",
+						"screen"
+					],
+					"reply": "Six issues, one per workstream (#9 to #14), each starting from Efe's code. They don't depend on each other, so one session each, in parallel."
+				},
+				{
+					"hoursAgo": 150,
+					"user": "Every morning at 7, check the new invoices and open a case for anything above contract.",
+					"reply": "Done. **Check new invoices** runs daily at 7:00."
+				}
+			],
+			"children": [
+				{
+					"key": "invoices",
+					"title": "Move invoices to the system of record",
+					"branch": "copilot-demo/issue-9",
+					"minutes": 18,
+					"prompt": "Move invoices to the system of record (caldova/waypoint#9). Start from Efe's code in prototype/supplier-rate-check and follow AGENTS.md.",
+					"steps": [
+						{
+							"say": "Efe reads the Finance workbook from OneDrive. Moving invoices to Postgres behind the Waypoint API.",
+							"tool": "powershell",
+							"title": "Read src/data/invoices-excel.ts",
+							"args": {
+								"command": "Get-Content prototype\\supplier-rate-check\\src\\data\\invoices-excel.ts | Select-Object -First 12",
+								"description": "Read src/data/invoices-excel.ts"
+							},
+							"result": "// Reads the 'Invoices' sheet of the Finance export in OneDrive through the Excel connector.\nexport async function loadInvoices(): Promise<Invoice[]> {"
+						}
+					],
+					"commit": {
+						"message": "feat(api): read invoices from Postgres through the Waypoint API",
+						"files": {
+							"apps/api/invoices.mjs": "// Invoices come from Postgres through the Waypoint API, not the Finance workbook.\nexport const invoices = (db, supplierId) => db.query(\"select * from invoices where supplier_id = $1\", [supplierId]);\n"
+						}
+					},
+					"handoff": "Invoices come from Postgres through the Waypoint API (#9).",
+					"summary": "Invoices come from Postgres through the Waypoint API (#9).",
+					"coordinatorReply": "Invoices come from Postgres through the Waypoint API (#9)."
+				},
+				{
+					"key": "ratecheck",
+					"title": "Port the rate check to the API, with tests",
+					"branch": "copilot-demo/issue-10",
+					"minutes": 22,
+					"prompt": "Port the rate check to the API, with tests (caldova/waypoint#10). Start from Efe's code in prototype/supplier-rate-check and follow AGENTS.md.",
+					"steps": [
+						{
+							"say": "Porting Efe's rate check to the API, with his Annterra cases as the tests.",
+							"tool": "powershell",
+							"title": "Read src/domain/rate-check.ts",
+							"args": {
+								"command": "Get-Content prototype\\supplier-rate-check\\src\\domain\\rate-check.ts | Select-Object -First 12",
+								"description": "Read src/domain/rate-check.ts"
+							},
+							"result": "export function rateCheck(contract: Contract, invoices: Invoice[]): RateCheck {\n  const rate = contract.rateOn(invoice.date);"
+						}
+					],
+					"commit": {
+						"message": "feat(api): rate check as an API service with tests on Efe's cases",
+						"files": {
+							"apps/api/rate-check.test.mjs": "// Efe's cases: $3.40 contracted from 1 Oct 2026, $3.85 billed; 2610/2611/2612 overbilled $18,000/$18,900/$17,100.\n"
+						}
+					},
+					"handoff": "The rate check runs in the API; its tests are Efe's cases and pass (#10).",
+					"summary": "The rate check runs in the API; its tests are Efe's cases and pass (#10).",
+					"coordinatorReply": "The rate check runs in the API; its tests are Efe's cases and pass (#10)."
+				},
+				{
+					"key": "contracts",
+					"title": "Contracts as records",
+					"branch": "copilot-demo/issue-11",
+					"minutes": 15,
+					"prompt": "Contracts as records (caldova/waypoint#11). Start from Efe's code in prototype/supplier-rate-check and follow AGENTS.md.",
+					"steps": [
+						{
+							"say": "Efe's contracts are hard-coded. Making them records with their documents.",
+							"tool": "powershell",
+							"title": "Read src/data/contracts.ts",
+							"args": {
+								"command": "Get-Content prototype\\supplier-rate-check\\src\\data\\contracts.ts | Select-Object -First 12",
+								"description": "Read src/data/contracts.ts"
+							},
+							"result": "export const contracts = [\n  { supplier: 'Annterra Pharma', product: 'TRX-20-30', rate: 3.40, from: '2026-10-01' },"
+						}
+					],
+					"commit": {
+						"message": "feat(api): contracts as records with their documents",
+						"files": {
+							"apps/api/contracts.mjs": "// Contracts are records with their documents (MSA, Amendment 2) and rate history.\n"
+						}
+					},
+					"handoff": "Contracts are records with their documents, including Amendment 2 (#11).",
+					"summary": "Contracts are records with their documents, including Amendment 2 (#11).",
+					"coordinatorReply": "Contracts are records with their documents, including Amendment 2 (#11)."
+				},
+				{
+					"key": "signin",
+					"title": "Caldova sign-in",
+					"branch": "copilot-demo/issue-12",
+					"minutes": 12,
+					"prompt": "Caldova sign-in (caldova/waypoint#12). Start from Efe's code in prototype/supplier-rate-check and follow AGENTS.md.",
+					"steps": [
+						{
+							"say": "Adding Entra sign-in in front of every route, with scoped API access.",
+							"tool": "powershell",
+							"title": "Read package.json",
+							"args": {
+								"command": "Get-Content prototype\\supplier-rate-check\\package.json | Select-Object -First 12",
+								"description": "Read package.json"
+							},
+							"result": "\"name\": \"supplier-rate-check\",\n\"scripts\": { \"dev\": \"vite\" }"
+						}
+					],
+					"commit": {
+						"message": "feat(auth): Caldova sign-in with scoped API access",
+						"files": {
+							"apps/api/auth.mjs": "// Every route needs a signed-in caldova.com user.\n"
+						}
+					},
+					"handoff": "Every route sits behind Caldova sign-in (#12).",
+					"summary": "Every route sits behind Caldova sign-in (#12).",
+					"coordinatorReply": "Every route sits behind Caldova sign-in (#12)."
+				},
+				{
+					"key": "case",
+					"title": "\"Share with Finance\" becomes a case",
+					"branch": "copilot-demo/issue-13",
+					"minutes": 16,
+					"prompt": "\"Share with Finance\" becomes a case (caldova/waypoint#13). Start from Efe's code in prototype/supplier-rate-check and follow AGENTS.md.",
+					"steps": [
+						{
+							"say": "Turning Efe's Outlook draft into a case: a recommendation and a draft a person approves.",
+							"tool": "powershell",
+							"title": "Read src/services/finance-draft.ts",
+							"args": {
+								"command": "Get-Content prototype\\supplier-rate-check\\src\\services\\finance-draft.ts | Select-Object -First 12",
+								"description": "Read src/services/finance-draft.ts"
+							},
+							"result": "// Opens an Outlook draft to Finance with the overbilled invoices.\nexport function draftFinanceEmail(check: RateCheck) {"
+						}
+					],
+					"commit": {
+						"message": "feat(cases): Share with Finance opens a case",
+						"files": {
+							"apps/api/cases.mjs": "// A case carries the recommendation, the evidence and a draft for a person to approve.\n"
+						}
+					},
+					"handoff": "\"Share with Finance\" opens a case with a draft for a person to approve (#13).",
+					"summary": "\"Share with Finance\" opens a case with a draft for a person to approve (#13).",
+					"coordinatorReply": "\"Share with Finance\" opens a case with a draft for a person to approve (#13)."
+				},
+				{
+					"key": "screen",
+					"title": "Rebuild the screen in our design style",
+					"branch": "copilot-demo/issue-14",
+					"pr": 7,
+					"minutes": 24,
+					"prompt": "Rebuild the screen in our design style (caldova/waypoint#14). Start from Efe's code in prototype/supplier-rate-check and follow AGENTS.md.",
+					"steps": [
+						{
+							"say": "Rebuilding Efe's page in the Caldova design system: queue, invoice detail, rate-check panel.",
+							"tool": "powershell",
+							"title": "Read src/App.tsx",
+							"args": {
+								"command": "Get-Content prototype\\supplier-rate-check\\src\\App.tsx | Select-Object -First 12",
+								"description": "Read src/App.tsx"
+							},
+							"result": "export default function App() {\n  return <RateCheckPage supplier=\"Annterra Pharma\" />;"
+						}
+					],
+					"commit": {
+						"message": "feat(web): rebuild the rate-check screen in the Caldova design system",
+						"files": {
+							"apps/web/README.md": "Queue, invoice detail and rate-check panel, built with design-system/.\n"
+						}
+					},
+					"handoff": "The screens use the Caldova design system; PR #7 is merged (#14).",
+					"summary": "The screens use the Caldova design system; PR #7 is merged (#14).",
+					"coordinatorReply": "The screens use the Caldova design system; PR #7 is merged (#14)."
+				}
+			]
+		},
+		{
+			"title": "Finance ops weekly",
+			"turns": [
+				{
+					"hoursAgo": 26,
+					"user": "Summarize this week's finance ops updates for the Monday sync.",
+					"reply": "This week in finance ops:\n\n- Month-end export finished on the first retry. The retry budget held.\n- Netherlands tax-code mapping is in review.\n- Three Aster Ridge invoices were flagged for missed early-payment discounts; a fix is in review.\n\nOpen question for the sync: should rate-card overages above 5% block payment or only warn?"
+				}
+			]
+		},
+		{
+			"title": "Month-end export reliability",
+			"turns": [
+				{
+					"hoursAgo": 75,
+					"user": "What should the retry budget be for the month-end export so we stop paging on transient failures?",
+					"reply": "Recommend three retries with exponential backoff (1, 4 and 16 minutes), paging only after the third failure. Last month's seven failures all succeeded within two retries, so this would have avoided every page without hiding a real outage."
+				}
+			]
+		},
+		{
+			"title": "Design system adoption",
+			"turns": [
+				{
+					"hoursAgo": 98,
+					"user": "Which Waypoint screens still use the old DataTable?",
+					"reply": "Four screens still use the legacy DataTable: invoice review, vendor list, export history and the audit log. Invoice review is the busiest, so migrating it first gets the sticky header and contrast fixes to the most people."
+				}
+			]
+		}
+	],
+	"chats": [
+		{
+			"hoursAgo": 4,
+			"title": "Explain idempotency keys",
+			"user": "Explain idempotency keys for payment APIs in two paragraphs.",
+			"reply": "An idempotency key is a unique value the client sends with a request so the server can recognize retries of the same operation. If the network drops after the server charged a card, the client can safely resend with the same key and the server returns the original result instead of charging twice.\n\nServers store the key with the response for a retention window, usually 24 hours, and reject reuse of a key with a different request body. Generate keys on the client (a UUID per logical operation), not per HTTP attempt."
+		},
+		{
+			"hoursAgo": 9,
+			"title": "Regex for invoice numbers",
+			"user": "Regex for invoice numbers like INV-2026-000123?",
+			"reply": "`^INV-\\d{4}-\\d{6}$`\n\nThat anchors the whole string, requires a four-digit year and a six-digit sequence. Drop the anchors to find invoice numbers inside longer text."
+		},
+		{
+			"hoursAgo": 22,
+			"title": "Postgres index for date ranges",
+			"user": "Best Postgres index for querying invoices by issued_at range and vendor?",
+			"reply": "Use a composite B-tree with the equality column first: `CREATE INDEX ON invoices (vendor_id, issued_at);`. Queries filtering `vendor_id = $1 AND issued_at BETWEEN $2 AND $3` become a single index range scan. For very large, append-only tables, a BRIN index on `issued_at` is a cheap complement."
+		},
+		{
+			"hoursAgo": 33,
+			"title": "Write a release note",
+			"user": "Write a one-line release note for the early-payment discount fix.",
+			"reply": "The contract agent now detects early-payment discount terms such as \"2/10 net 30\" and flags invoices paid inside the window without the discount."
+		},
+		{
+			"hoursAgo": 46,
+			"title": "React useEffect cleanup",
+			"user": "When does a useEffect cleanup run?",
+			"reply": "Before the effect runs again (when its dependencies change) and when the component unmounts. In development Strict Mode, React also runs one extra setup and cleanup cycle on mount to surface missing cleanups."
+		},
+		{
+			"hoursAgo": 70,
+			"title": "Compare queue options",
+			"user": "Compare a Postgres-backed job queue with a managed message queue for month-end exports.",
+			"reply": "| | Postgres queue | Managed queue |\n|---|---|---|\n| Setup | None; uses the existing database | New service and credentials |\n| Transactions | Enqueue in the same transaction as the data | Needs an outbox for consistency |\n| Throughput | Fine for thousands of jobs per hour | Scales much further |\n| Operations | One system to monitor | Built-in dead-lettering and metrics |\n\nFor a monthly export, the Postgres queue is simpler and transactional."
+		},
+		{
+			"hoursAgo": 94,
+			"title": "Summarize the incident doc",
+			"user": "Summarize the export incident doc in three bullets.",
+			"reply": "- The month-end export timed out when the ledger snapshot exceeded the 15-minute job limit.\n- A manual rerun with a larger window succeeded about two hours later; no data was lost.\n- Follow-ups: chunk the snapshot, add a retry budget, and alert on duration instead of failure."
+		},
+		{
+			"hoursAgo": 120,
+			"title": "Name for the review queue",
+			"user": "Suggest a name for the queue of invoices waiting on human review.",
+			"reply": "\"Review desk\" is short and says what it is. Alternatives: \"Hold for review\" or \"Exceptions\"."
+		}
+	]
+}

@@ -1,0 +1,483 @@
+{
+	"setup": [
+		{
+			"wait": {
+				"quietMs": 800,
+				"idle": true
+			}
+		},
+		{
+			"click": {
+				"role": "button",
+				"name": "Toggle panel"
+			}
+		},
+		{
+			"wait": {
+				"ms": 500
+			}
+		}
+	],
+	"beats": [
+		{
+			"name": "1 · Efe's email",
+			"budgetMs": 40000,
+			"expect": {
+				"text": [
+					"efe@caldova.com",
+					"Annterra invoice export - Finance.xlsx"
+				],
+				"prompts": [
+					"Find Efe's email about the Annterra rate check"
+				]
+			},
+			"steps": [
+				{
+					"click": {
+						"text": "Efe's rate check",
+						"exact": true
+					}
+				},
+				{
+					"click": {
+						"role": "textbox",
+						"name": "Message",
+						"nth": -1
+					}
+				},
+				{
+					"type": "text",
+					"target": {
+						"role": "textbox",
+						"name": "Message",
+						"nth": -1
+					},
+					"text": "Find Efe's email about the Annterra rate check and get his attachments.",
+					"cps": 60
+				},
+				{
+					"press": "Enter"
+				},
+				{
+					"wait": {
+						"text": "Annterra invoice export - Finance.xlsx",
+						"timeoutMs": 30000
+					}
+				},
+				{
+					"hold": 1500
+				},
+				{
+					"click": {
+						"role": "button",
+						"name": "Toggle panel"
+					}
+				},
+				{
+					"wait": {
+						"text": "Run Efe's rate check",
+						"timeoutMs": 15000
+					}
+				}
+			]
+		},
+		{
+			"name": "2 · It runs, then it plans",
+			"budgetMs": 120000,
+			"expect": {
+				"text": [
+					"Six sessions are running"
+				],
+				"prompts": [
+					"Run it in the browser canvas",
+					"Plan how to take Efe's app to production"
+				]
+			},
+			"steps": [
+				{
+					"click": {
+						"text": "Run Efe's rate check",
+						"exact": true
+					}
+				},
+				{
+					"wait": {
+						"text": "Ready to open in the browser canvas",
+						"timeoutMs": 30000
+					}
+				},
+				{
+					"hold": 1500
+				},
+				{
+					"click": {
+						"role": "button",
+						"name": "Overview",
+						"exact": true
+					}
+				},
+				{
+					"click": {
+						"role": "textbox",
+						"name": "Message",
+						"nth": 0
+					}
+				},
+				{
+					"type": "text",
+					"target": {
+						"role": "textbox",
+						"name": "Message",
+						"nth": 0
+					},
+					"text": "Run it in the browser canvas.",
+					"cps": 60
+				},
+				{
+					"press": "Enter"
+				},
+				{
+					"click": {
+						"role": "tab",
+						"name": "localhost:5179"
+					}
+				},
+				{
+					"click": {
+						"role": "button",
+						"name": "Maximize panel"
+					}
+				},
+				{
+					"wait": {
+						"screen": [
+							"Annterra",
+							"$3.40",
+							"$3.85",
+							"$54,000"
+						],
+						"in": {
+							"testId": "browser-preview-native-host",
+							"nth": -1
+						},
+						"timeoutMs": 60000
+					}
+				},
+				{
+					"hold": 2500
+				},
+				{
+					"click": {
+						"role": "button",
+						"name": "Minimize panel"
+					}
+				},
+				{
+					"click": {
+						"role": "tab",
+						"name": "Overview"
+					}
+				},
+				{
+					"click": {
+						"text": "Efe's rate check",
+						"exact": true
+					}
+				},
+				{
+					"click": {
+						"role": "textbox",
+						"name": "Message",
+						"nth": -1
+					}
+				},
+				{
+					"type": "text",
+					"target": {
+						"role": "textbox",
+						"name": "Message",
+						"nth": -1
+					},
+					"text": "Plan how to take Efe's app to production: our database, our sign-in, the same API our agents use, and our design system. File the issues and start a session for each.",
+					"cps": 60
+				},
+				{
+					"press": "Enter"
+				},
+				{
+					"wait": {
+						"text": "one session each, in parallel",
+						"timeoutMs": 30000
+					}
+				},
+				{
+					"wait": {
+						"text": "Six sessions are running",
+						"timeoutMs": 30000
+					}
+				},
+				{
+					"hold": 1500
+				},
+				{
+					"click": {
+						"role": "tab",
+						"name": "Overview"
+					}
+				},
+				{
+					"hold": 2500
+				}
+			]
+		},
+		{
+			"name": "3 · One we finished earlier",
+			"budgetMs": 60000,
+			"expect": {
+				"text": [
+					"Rebuild the screen in our design style"
+				]
+			},
+			"steps": [
+				{
+					"click": {
+						"text": "Waypoint",
+						"exact": true
+					}
+				},
+				{
+					"wait": {
+						"text": "Rebuild the screen in our design style"
+					}
+				},
+				{
+					"hold": 2500
+				},
+				{
+					"click": {
+						"text": "Rebuild the screen in our design style",
+						"exact": true
+					}
+				},
+				{
+					"wait": {
+						"text": "PR #7 is merged"
+					}
+				},
+				{
+					"hold": 2500
+				},
+				{
+					"click": {
+						"role": "button",
+						"name": "Overview",
+						"exact": true
+					}
+				},
+				{
+					"click": {
+						"text": "Automations",
+						"exact": true
+					}
+				},
+				{
+					"wait": {
+						"text": "Check new invoices"
+					}
+				},
+				{
+					"hold": 2500
+				},
+				{
+					"click": {
+						"text": "Waypoint",
+						"exact": true
+					}
+				},
+				{
+					"wait": {
+						"text": "runs daily at 7:00"
+					}
+				},
+				{
+					"hold": 1000
+				}
+			]
+		},
+		{
+			"name": "4 · Waypoint, running",
+			"budgetMs": 120000,
+			"expect": {
+				"text": [
+					"until a person approves it"
+				],
+				"prompts": [
+					"Run Waypoint in demo mode in the browser canvas",
+					"Have the agents check INV-ANN-2610"
+				]
+			},
+			"steps": [
+				{
+					"click": {
+						"role": "textbox",
+						"name": "Message",
+						"nth": 0
+					}
+				},
+				{
+					"type": "text",
+					"target": {
+						"role": "textbox",
+						"name": "Message",
+						"nth": 0
+					},
+					"text": "Run Waypoint in demo mode in the browser canvas.",
+					"cps": 60
+				},
+				{
+					"press": "Enter"
+				},
+				{
+					"click": {
+						"role": "tab",
+						"name": "127.0.0.1:5173"
+					}
+				},
+				{
+					"wait": {
+						"screen": [
+							"Annterra",
+							"INV-ANN-2610"
+						],
+						"in": {
+							"testId": "browser-preview-native-host",
+							"nth": -1
+						},
+						"timeoutMs": 60000
+					}
+				},
+				{
+					"hold": 2000
+				},
+				{
+					"click": {
+						"role": "textbox",
+						"name": "Message",
+						"nth": 0
+					}
+				},
+				{
+					"type": "text",
+					"target": {
+						"role": "textbox",
+						"name": "Message",
+						"nth": 0
+					},
+					"text": "Have the agents check INV-ANN-2610.",
+					"cps": 60
+				},
+				{
+					"press": "Enter"
+				},
+				{
+					"wait": {
+						"screen": [
+							"Running"
+						],
+						"in": {
+							"testId": "browser-preview-native-host",
+							"nth": -1
+						},
+						"timeoutMs": 30000
+					}
+				},
+				{
+					"wait": {
+						"screen": [
+							"Recover",
+							"$18,000"
+						],
+						"in": {
+							"testId": "browser-preview-native-host",
+							"nth": -1
+						},
+						"timeoutMs": 60000
+					}
+				},
+				{
+					"wait": {
+						"text": "until a person approves it",
+						"timeoutMs": 30000
+					}
+				},
+				{
+					"hold": 2500
+				}
+			]
+		},
+		{
+			"name": "5 · Where the answers come from",
+			"budgetMs": 60000,
+			"expect": {
+				"text": [
+					"Amendment 2"
+				],
+				"prompts": [
+					"Show me where the contracted rate comes from"
+				]
+			},
+			"steps": [
+				{
+					"click": {
+						"role": "textbox",
+						"name": "Message",
+						"nth": 0
+					}
+				},
+				{
+					"type": "text",
+					"target": {
+						"role": "textbox",
+						"name": "Message",
+						"nth": 0
+					},
+					"text": "Show me where the contracted rate comes from.",
+					"cps": 60
+				},
+				{
+					"press": "Enter"
+				},
+				{
+					"wait": {
+						"screen": [
+							"MSA Amendment 2",
+							"3.40"
+						],
+						"in": {
+							"testId": "browser-preview-native-host",
+							"nth": -1
+						},
+						"timeoutMs": 30000
+					}
+				},
+				{
+					"hold": 3000
+				}
+			]
+		},
+		{
+			"name": "6 · Hand-off",
+			"budgetMs": 15000,
+			"expect": {
+				"text": [
+					"Amendment 2"
+				]
+			},
+			"steps": [
+				{
+					"hold": 4000
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,84 @@
+{
+	"description": "Toronto Ch2-1 'Build' (Jess, GitHub Copilot app, cap 5:00): Work IQ finds Efe's email with his zip and Finance workbook; a session runs Efe's app in the browser canvas (Annterra, $3.40 / $3.85 / $54,000); the upgrade plan files six issues and starts six sessions; the finished Waypoint Project (sessions done, PR #7 merged, daily automation); Waypoint demo mode in the browser canvas with an on-cue agent run and the Amendment 2 citation. Offline.",
+	"repoName": "waypoint",
+	"branch": "demo/toronto-ch2-1-v2",
+	"workspaceName": "Waypoint",
+	"worktree": true,
+	"model": "claude-sonnet-5",
+	"models": [
+		{
+			"id": "claude-sonnet-5",
+			"capabilities": {
+				"supports": {
+					"vision": true
+				},
+				"limits": {
+					"max_context_window_tokens": 1000000,
+					"max_prompt_tokens": 968000
+				}
+			}
+		},
+		{
+			"id": "mai-code-2",
+			"name": "MAI Code 2"
+		}
+	],
+	"prompt": "Find Efe's email about the Annterra rate check and get his attachments.",
+	"githubRepo": "caldova/waypoint",
+	"githubFixtures": "toronto-ch2-1",
+	"prefill": "prefill.json",
+	"allowedEmailDomains": [
+		"caldova.com"
+	],
+	"sequence": {
+		"rules": "rules.json",
+		"title": "Efe's rate check",
+		"match": "any"
+	},
+	"personas": {
+		"efe-caldova": {
+			"name": "Efe Abugo"
+		},
+		"jess-caldova": {
+			"name": "Jess"
+		}
+	},
+	"auto": {
+		"default_tier": "balance",
+		"tiers": [
+			{
+				"id": "balance",
+				"display_name": "Balance",
+				"description": "Automatic model selection.",
+				"type": "auto",
+				"status": {
+					"enabled": true
+				}
+			}
+		]
+	},
+	"name": "toronto-ch2-1-v2",
+	"streaming": {
+		"chunkChars": 40,
+		"delayMs": 10,
+		"firstTokenMs": 700
+	},
+	"assetPins": {
+		"data/erp-sandbox.json": "e5b582fb9cdb235a926ab2369876ab982f18449b3c0206bfb82b9167830dc7f9",
+		"AGENTS.md": "43d5e9bba14dd258f6f43028cb01b665c09e0973f4a3b3c6a44ca53c3e5a8d29",
+		"inbox/Annterra invoice export - Finance.xlsx": "b085a6058b50cca5697f39be1fc8e8525bc109785910712618bffd90c8b3da22",
+		"inbox/supplier-rate-check-source.zip": "e5a3dfa89966ae05e664017a98eca17b68f2cc9c43cdf6808ae712b4aa7526f4"
+	},
+	"identity": {
+		"login": "jess-caldova",
+		"name": "Jess"
+	},
+	"connectors": [
+		"workiq"
+	],
+	"requires": {
+		"capabilities": [
+			"connector-match"
+		]
+	}
+}

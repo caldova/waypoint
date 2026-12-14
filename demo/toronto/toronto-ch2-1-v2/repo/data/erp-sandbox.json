@@ -1,0 +1,233 @@
+{
+	"source": "Oracle ERP sandbox extract (fictional demo data)",
+	"suppliers": [
+		{
+			"id": "sup-001",
+			"number": "SUP-0102",
+			"name": "Aster Ridge Biomanufacturing"
+		},
+		{
+			"id": "sup-002",
+			"number": "SUP-0118",
+			"name": "Northstar Fill Finish"
+		},
+		{
+			"id": "sup-003",
+			"number": "SUP-0133",
+			"name": "HelioPack Pharma Services"
+		},
+		{
+			"id": "sup-004",
+			"number": "SUP-0151",
+			"name": "Meridian API Works"
+		},
+		{
+			"id": "sup-006",
+			"number": "SUP-0187",
+			"name": "Summit Dose Manufacturing"
+		},
+		{
+			"id": "sup-008",
+			"number": "SUP-0226",
+			"name": "Valence Cold Chain Logistics"
+		},
+		{
+			"id": "sup-011",
+			"number": "SUP-0274",
+			"name": "LumaSterile Services"
+		},
+		{
+			"id": "sup-013",
+			"number": "SUP-0309",
+			"name": "Evergreen Excipients"
+		},
+		{
+			"id": "sup-016",
+			"number": "SUP-0417",
+			"name": "Annterra Pharma Ltd"
+		}
+	],
+	"contracts": [
+		{
+			"id": "con-ann-msa-2024-07",
+			"supplier_id": "sup-016",
+			"title": "MSA 2024-07",
+			"terms": "Net 45, credit within 30 days"
+		},
+		{
+			"id": "con-ann-msa-2024-07-a2",
+			"supplier_id": "sup-016",
+			"title": "MSA Amendment 2",
+			"sku": "TRX-20-30",
+			"product": "Tralvexa 20 mg film-coated tablets, 30-count HDPE bottle",
+			"signed": "2026-09-18",
+			"rates": [
+				{
+					"from": "2024-07-01",
+					"rate": 3.85
+				},
+				{
+					"from": "2026-10-01",
+					"rate": 3.4
+				}
+			],
+			"cap_per_month": 46000
+		},
+		{
+			"id": "con-allerveo-msa-2026-12",
+			"supplier_id": "sup-016",
+			"title": "Allerveo MSA 2026-12",
+			"terms": "First invoice pending"
+		}
+	],
+	"invoices": [
+		{
+			"id": "inv-ann-2606",
+			"number": "INV-ANN-2606",
+			"supplier_id": "sup-016",
+			"date": "2026-06-30",
+			"po": "PO-CAL-24-1183",
+			"sku": "TRX-20-30",
+			"bottles": 39000,
+			"billed_rate": 3.85,
+			"amount": 150150,
+			"status": "Paid"
+		},
+		{
+			"id": "inv-ann-2607",
+			"number": "INV-ANN-2607",
+			"supplier_id": "sup-016",
+			"date": "2026-07-31",
+			"po": "PO-CAL-24-1183",
+			"sku": "TRX-20-30",
+			"bottles": 41000,
+			"billed_rate": 3.85,
+			"amount": 157850,
+			"status": "Paid"
+		},
+		{
+			"id": "inv-ann-2608",
+			"number": "INV-ANN-2608",
+			"supplier_id": "sup-016",
+			"date": "2026-08-31",
+			"po": "PO-CAL-24-1183",
+			"sku": "TRX-20-30",
+			"bottles": 40000,
+			"billed_rate": 3.85,
+			"amount": 154000,
+			"status": "Paid"
+		},
+		{
+			"id": "inv-ann-2609",
+			"number": "INV-ANN-2609",
+			"supplier_id": "sup-016",
+			"date": "2026-09-30",
+			"po": "PO-CAL-24-1183",
+			"sku": "TRX-20-30",
+			"bottles": 43000,
+			"billed_rate": 3.85,
+			"amount": 165550,
+			"status": "Paid"
+		},
+		{
+			"id": "inv-ann-2610",
+			"number": "INV-ANN-2610",
+			"supplier_id": "sup-016",
+			"date": "2026-10-31",
+			"po": "PO-CAL-24-1183",
+			"sku": "TRX-20-30",
+			"bottles": 40000,
+			"billed_rate": 3.85,
+			"amount": 154000,
+			"status": "Paid"
+		},
+		{
+			"id": "inv-ann-2611",
+			"number": "INV-ANN-2611",
+			"supplier_id": "sup-016",
+			"date": "2026-11-30",
+			"po": "PO-CAL-24-1183",
+			"sku": "TRX-20-30",
+			"bottles": 42000,
+			"billed_rate": 3.85,
+			"amount": 161700,
+			"status": "Approved for payment"
+		},
+		{
+			"id": "inv-ann-2612",
+			"number": "INV-ANN-2612",
+			"supplier_id": "sup-016",
+			"date": "2026-12-31",
+			"po": "PO-CAL-24-1183",
+			"sku": "TRX-20-30",
+			"bottles": 38000,
+			"billed_rate": 3.85,
+			"amount": 146300,
+			"status": "Received - pending approval"
+		},
+		{
+			"id": "inv-arb-4471",
+			"number": "INV-ARB-4471",
+			"supplier_id": "sup-001",
+			"date": "2026-12-30",
+			"amount": 212400,
+			"status": "Received - pending approval"
+		},
+		{
+			"id": "inv-nff-1093",
+			"number": "INV-NFF-1093",
+			"supplier_id": "sup-002",
+			"date": "2026-12-29",
+			"amount": 87350,
+			"status": "Approved for payment"
+		},
+		{
+			"id": "inv-evx-2208",
+			"number": "INV-EVX-2208",
+			"supplier_id": "sup-013",
+			"date": "2026-12-28",
+			"amount": 41820,
+			"status": "Approved for payment"
+		},
+		{
+			"id": "inv-hps-7710",
+			"number": "INV-HPS-7710",
+			"supplier_id": "sup-003",
+			"date": "2026-12-24",
+			"amount": 129600,
+			"status": "Paid"
+		},
+		{
+			"id": "inv-vcc-3362",
+			"number": "INV-VCC-3362",
+			"supplier_id": "sup-008",
+			"date": "2026-12-22",
+			"amount": 18975,
+			"status": "Paid"
+		},
+		{
+			"id": "inv-maw-0587",
+			"number": "INV-MAW-0587",
+			"supplier_id": "sup-004",
+			"date": "2026-12-19",
+			"amount": 264000,
+			"status": "Paid"
+		},
+		{
+			"id": "inv-sdm-1145",
+			"number": "INV-SDM-1145",
+			"supplier_id": "sup-006",
+			"date": "2026-12-17",
+			"amount": 73480,
+			"status": "Paid"
+		},
+		{
+			"id": "inv-lss-0931",
+			"number": "INV-LSS-0931",
+			"supplier_id": "sup-011",
+			"date": "2026-12-15",
+			"amount": 22610,
+			"status": "Paid"
+		}
+	]
+}

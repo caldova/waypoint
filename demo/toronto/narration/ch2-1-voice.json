@@ -1,0 +1,163 @@
+{
+ "ai_generated": true,
+ "label": "Narration: AI-generated voice",
+ "voice": "en-US-Ava:DragonHDLatestNeural",
+ "pause_ms": 820,
+ "duration": 146.72,
+ "recording": "assets/video/narration.wav",
+ "beats": [
+  {
+   "beat": 1,
+   "key": "a72f45817975a57b",
+   "start": 0.0,
+   "end": 4.35,
+   "words": 18,
+   "account": "ais-alaska-yaq3jf6xigxy2",
+   "text": "Remember Efe's rate check? He sent it to me this morning, so I'll ask for it right here."
+  },
+  {
+   "beat": 2,
+   "key": "62afe18fc224640f",
+   "start": 5.17,
+   "end": 10.37,
+   "words": 17,
+   "account": "ais-alaska-yaq3jf6xigxy2",
+   "text": "Work IQ found his email, with his app as a zip and the Finance workbook it reads."
+  },
+  {
+   "beat": 3,
+   "key": "c39180dbd6794722",
+   "start": 11.19,
+   "end": 19.19,
+   "words": 23,
+   "account": "ais-alaska-yaq3jf6xigxy2",
+   "text": "First, let's see it run. A session unzips Efe's app, starts it on a local port, and opens it in the browser canvas."
+  },
+  {
+   "beat": 4,
+   "key": "ffbc2ff69fa39f3c",
+   "start": 20.01,
+   "end": 28.01,
+   "words": 18,
+   "account": "ais-alaska-yaq3jf6xigxy2",
+   "text": "Same numbers as Efe's: contracted three forty, billed three eighty-five. Three invoices since October, fifty-four thousand dollars overbilled."
+  },
+  {
+   "beat": 5,
+   "key": "4c2456c7d04b7779",
+   "start": 28.83,
+   "end": 39.43,
+   "words": 30,
+   "account": "ais-alaska-yaq3jf6xigxy2",
+   "text": "But it runs on a spreadsheet in someone's OneDrive. I'll ask for it our production way: our database, our sign-in, the same API our agents use, and our design system."
+  },
+  {
+   "beat": 6,
+   "key": "9c2d5c2e11cd1e1e",
+   "start": 40.25,
+   "end": 59.4,
+   "words": 50,
+   "account": "ais-alaska-yaq3jf6xigxy2",
+   "text": "It read Efe's code and filed six issues, one per workstream. Invoices go into Postgres, and the rate check becomes an API with tests. Then contracts as records, Caldova sign-in, a case for Finance, and our design system. They don't depend on each other, so six sessions run in parallel."
+  },
+  {
+   "beat": 7,
+   "key": "254fff6123a3eed1",
+   "start": 60.22,
+   "end": 63.22,
+   "words": 10,
+   "account": "ais-alaska-yaq3jf6xigxy2",
+   "text": "That takes a while, so here's one we finished earlier."
+  },
+  {
+   "beat": 8,
+   "key": "36725401fedd7a81",
+   "start": 64.04,
+   "end": 70.64,
+   "words": 22,
+   "account": "ais-alaska-yaq3jf6xigxy2",
+   "text": "Every session is done, and the pull request is merged. And every morning at seven, it checks the new invoices for us."
+  },
+  {
+   "beat": 9,
+   "key": "df254a1809da5850",
+   "start": 71.46,
+   "end": 76.51,
+   "words": 16,
+   "account": "ais-alaska-yaq3jf6xigxy2",
+   "text": "The team's other automations live here too, on a schedule or whenever an issue is filed."
+  },
+  {
+   "beat": 10,
+   "key": "e305745eccd898e4",
+   "start": 77.33,
+   "end": 82.48,
+   "words": 14,
+   "account": "ais-alaska-yaq3jf6xigxy2",
+   "text": "Now here's Waypoint itself, running locally in demo mode, right in the browser canvas."
+  },
+  {
+   "beat": 11,
+   "key": "cbebc66dd5f5147d",
+   "start": 83.3,
+   "end": 96.65,
+   "words": 31,
+   "account": "ais-alaska-yaq3jf6xigxy2",
+   "text": "Efe's app checked one supplier from one spreadsheet. Waypoint works the whole queue, every supplier and every invoice. And here's Efe's check, now in Waypoint: contracted three forty, billed three eighty-five."
+  },
+  {
+   "beat": 12,
+   "key": "a400b4cc5b9c336d",
+   "start": 97.47,
+   "end": 100.82,
+   "words": 12,
+   "account": "ais-alaska-yaq3jf6xigxy2",
+   "text": "I'll have the agents check this invoice, and start the assurance run."
+  },
+  {
+   "beat": 13,
+   "key": "83a9383e2ecdfb9a",
+   "start": 101.64,
+   "end": 109.99,
+   "words": 24,
+   "account": "ais-alaska-yaq3jf6xigxy2",
+   "text": "The run is queued, then the agents consult two experts, each gathering its own evidence. Eighteen thousand dollars is at risk on this invoice."
+  },
+  {
+   "beat": 14,
+   "key": "86a0ebf034eb1cea",
+   "start": 110.81,
+   "end": 120.81,
+   "words": 25,
+   "account": "ais-alaska-yaq3jf6xigxy2",
+   "text": "They recommend we recover eighteen thousand dollars from Annterra as a credit, because the invoice is already paid. Ninety-three percent confidence, with five clauses cited."
+  },
+  {
+   "beat": 15,
+   "key": "29a7c0e8c3fc1d81",
+   "start": 121.63,
+   "end": 133.03,
+   "words": 33,
+   "account": "ais-alaska-yaq3jf6xigxy2",
+   "text": "So where do these answers come from? I'll ask where the contracted rate comes from. The agents are grounded in Foundry IQ, our contracts and policies, and every claim points to its source."
+  },
+  {
+   "beat": 16,
+   "key": "db1706b85d97319f",
+   "start": 133.85,
+   "end": 141.15,
+   "words": 19,
+   "account": "ais-alaska-yaq3jf6xigxy2",
+   "text": "Here's Amendment Two, section two: from October first, the price drops from three eighty-five to three forty a bottle."
+  },
+  {
+   "beat": 17,
+   "key": "1f6870dbd89ce1ec",
+   "start": 141.97,
+   "end": 146.72,
+   "words": 9,
+   "account": "ais-alaska-yaq3jf6xigxy2",
+   "text": "Those agents run on every invoice, every day. Kendra?"
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+/* Caldova design tokens (production template). */
+:root {
+  --cd-royal: #2e6cfc;
+  --cd-royal-strong: #1e54d1;
+  --cd-navy: #16234b;
+  --cd-ice: #f4f7fc;
+  --cd-bg: #f8fafc;
+  --cd-border: #e2e8f0;
+  --cd-text: #0f172a;
+  --cd-muted: #475569;
+  --cd-danger: #b91c1c;
+  --cd-success: #15803d;
+  --cd-radius: 8px;
+  --cd-font: "Segoe UI", system-ui, sans-serif;
+}

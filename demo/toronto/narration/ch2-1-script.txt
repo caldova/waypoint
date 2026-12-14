@@ -1,0 +1,36 @@
+# Ch2-1 narrated cut (toronto-ch2-1-v2, recording 2026-12-14-014303.mp4). One paragraph per take.
+# Each take is laid over a stretch of the recording (see build-narrated.py PLAN).
+
+Remember Efe's rate check? He sent it to me this morning, so I'll ask for it right here.
+
+Work IQ found his email, with his app as a zip and the Finance workbook it reads.
+
+First, let's see it run. A session unzips Efe's app, starts it on a local port, and opens it in the browser canvas.
+
+Same numbers as Efe's: contracted three forty, billed three eighty-five. Three invoices since October, fifty-four thousand dollars overbilled.
+
+But it runs on a spreadsheet in someone's OneDrive. I'll ask for it our production way: our database, our sign-in, the same API our agents use, and our design system.
+
+It read Efe's code and filed six issues, one per workstream. Invoices go into Postgres, and the rate check becomes an API with tests. Then contracts as records, Caldova sign-in, a case for Finance, and our design system. They don't depend on each other, so six sessions run in parallel.
+
+That takes a while, so here's one we finished earlier.
+
+Every session is done, and the pull request is merged. And every morning at seven, it checks the new invoices for us.
+
+The team's other automations live here too, on a schedule or whenever an issue is filed.
+
+Now here's Waypoint itself, running locally in demo mode, right in the browser canvas.
+
+Efe's app checked one supplier from one spreadsheet. Waypoint works the whole queue, every supplier and every invoice. And here's Efe's check, now in Waypoint: contracted three forty, billed three eighty-five.
+
+I'll have the agents check this invoice, and start the assurance run.
+
+The run is queued, then the agents consult two experts, each gathering its own evidence. Eighteen thousand dollars is at risk on this invoice.
+
+They recommend we recover eighteen thousand dollars from Annterra as a credit, because the invoice is already paid. Ninety-three percent confidence, with five clauses cited.
+
+So where do these answers come from? I'll ask where the contracted rate comes from. The agents are grounded in Foundry IQ, our contracts and policies, and every claim points to its source.
+
+Here's Amendment Two, section two: from October first, the price drops from three eighty-five to three forty a bottle.
+
+Those agents run on every invoice, every day. Kendra?
