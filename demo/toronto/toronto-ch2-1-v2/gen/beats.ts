@@ -92,7 +92,7 @@ const beats = {
 		{
 			name: "3 · One we finished earlier",
 			budgetMs: 60000,
-			expect: { text: [SCREEN_TITLE] },
+			expect: { text: ["Check new invoices"] },
 			steps: [
 				{ click: { text: "Waypoint", exact: true } },
 				{ wait: { text: SCREEN_TITLE } },
@@ -102,12 +102,11 @@ const beats = {
 				{ hold: 2500 },
 				// Leave the #14 drill-down so nothing is typed there; the right panel goes back to the session list.
 				{ click: { role: "button", name: "Overview", exact: true } },
-				{ click: { text: "Automations", exact: true } },
+				// The Project's tab, not the sidebar's app-wide Automations page (same text; the tab label is truncated).
+				{ click: { role: "tab", name: "Automations" } },
 				{ wait: { text: "Check new invoices" } },
+				// The Project chat is already showing beside the tab, so beat 4 types straight away.
 				{ hold: 2500 },
-				{ click: { text: "Waypoint", exact: true } },
-				{ wait: { text: "runs daily at 7:00" } },
-				{ hold: 1000 },
 			],
 		},
 		{

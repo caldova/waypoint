@@ -174,7 +174,8 @@ const prefill = {
 				{
 					hoursAgo: 150,
 					user: "Every morning at 7, check the new invoices and open a case for anything above contract.",
-					reply: "Done. **Check new invoices** runs daily at 7:00.",
+					// Kit prefill automations are always paused; the reply matches the "Daily · Paused" tab.
+					reply: "Done. **Check new invoices** is set for 7:00 daily. It stays paused until you switch it on.",
 				},
 			],
 			children: done.map(child),

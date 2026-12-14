@@ -2542,7 +2542,7 @@
 						"databaseId": 5704661186,
 						"id": "PR_kwDOWK9crM8AAAABVAY4wg",
 						"number": 7,
-						"title": "feat(web): rebuild the rate-check screen in the Caldova design system",
+						"title": "Rebuild the screen in our design style",
 						"url": "https://github.com/caldova/waypoint/pull/7",
 						"state": "MERGED",
 						"isDraft": false,
@@ -2819,7 +2819,7 @@
 						"databaseId": 5704661186,
 						"id": "PR_kwDOWK9crM8AAAABVAY4wg",
 						"number": 7,
-						"title": "feat(web): rebuild the rate-check screen in the Caldova design system",
+						"title": "Rebuild the screen in our design style",
 						"url": "https://github.com/caldova/waypoint/pull/7",
 						"state": "MERGED",
 						"isDraft": false,
@@ -3098,7 +3098,7 @@
 			"number": 7,
 			"state": "closed",
 			"locked": false,
-			"title": "feat(web): rebuild the rate-check screen in the Caldova design system",
+			"title": "Rebuild the screen in our design style",
 			"user": {
 				"login": "copilot-demo",
 				"id": 115409,
@@ -3519,7 +3519,7 @@
 		"body": {
 			"node_id": "PR_kwDOWK9crM8AAAABVAY4wg",
 			"number": 7,
-			"title": "feat(web): rebuild the rate-check screen in the Caldova design system",
+			"title": "Rebuild the screen in our design style",
 			"url": "https://github.com/caldova/waypoint/pull/7",
 			"state": "MERGED",
 			"is_draft": false,
@@ -3608,7 +3608,7 @@
 					}
 				],
 				"commit_message_headline": "Merge pull request #7 from copilot-demo/jess/rate-check-screen",
-				"commit_message_body": "feat(web): rebuild the rate-check screen in the Caldova design system",
+				"commit_message_body": "Rebuild the screen in our design style",
 				"possible_commit_author_emails": [
 					"presenter@example.com",
 					"presenter@example.com",

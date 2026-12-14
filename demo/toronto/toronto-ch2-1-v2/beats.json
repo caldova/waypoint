@@ -235,7 +235,7 @@
 			"budgetMs": 60000,
 			"expect": {
 				"text": [
-					"Rebuild the screen in our design style"
+					"Check new invoices"
 				]
 			},
 			"steps": [
@@ -276,8 +276,8 @@
 				},
 				{
 					"click": {
-						"text": "Automations",
-						"exact": true
+						"role": "tab",
+						"name": "Automations"
 					}
 				},
 				{
@@ -287,20 +287,6 @@
 				},
 				{
 					"hold": 2500
-				},
-				{
-					"click": {
-						"text": "Waypoint",
-						"exact": true
-					}
-				},
-				{
-					"wait": {
-						"text": "runs daily at 7:00"
-					}
-				},
-				{
-					"hold": 1000
 				}
 			]
 		},
