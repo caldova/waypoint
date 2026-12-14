@@ -1,0 +1,33 @@
+{
+  "id": "efe-annterra-rate-check",
+  "provenance": "authored",
+  "from": {
+    "name": "Efe Abugo",
+    "email": "efe@caldova.com"
+  },
+  "to": [
+    {
+      "name": "Jess",
+      "email": "jess@caldova.com"
+    }
+  ],
+  "sent_at": "2027-01-05T13:12:00Z",
+  "subject": "Annterra rate check: still billing $3.85 since October",
+  "body": "Hi Jess,\n\nHere's the rate check I built for Annterra. Amendment 2 dropped Tralvexa to $3.40 a bottle from 1 October, but INV-ANN-2610, 2611 and 2612 all came in at $3.85. That's $54,000.00 over contract across the three.\n\nThe app is in the zip; it reads the Finance export (attached). 2610 is already paid and 2611 is approved for payment; 2612 is still pending, so we can stop that one.\n\nIt only works on my spreadsheet. Could we get this into Waypoint properly?\n\nThanks,\nEfe",
+  "attachments": [
+    {
+      "name": "supplier-rate-check-source.zip",
+      "source_path": "C:\\Users\\sejuare\\Downloads\\supplier-rate-check-source 1.zip",
+      "sha256": "e5a3dfa89966ae05e664017a98eca17b68f2cc9c43cdf6808ae712b4aa7526f4",
+      "size_bytes": 426238,
+      "media_type": "application/zip"
+    },
+    {
+      "name": "Annterra invoice export - Finance.xlsx",
+      "bundle_path": "demo/annterra/sources/Annterra invoice export - Finance.xlsx",
+      "sha256": "b085a6058b50cca5697f39be1fc8e8525bc109785910712618bffd90c8b3da22",
+      "size_bytes": 13368,
+      "media_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    }
+  ]
+}

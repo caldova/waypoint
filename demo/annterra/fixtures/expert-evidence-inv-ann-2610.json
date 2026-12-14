@@ -1,0 +1,52 @@
+{
+  "agent": "contract-policy-expert",
+  "correlation": {
+    "waypoint_invoice_id": "INV-ANN-2610",
+    "waypoint_run_id": "unknown"
+  },
+  "evidence": [
+    {
+      "claim": "Invoice INV-ANN-2610, dated 2026-10-31 against PO-CAL-24-1183, bills 40,000 bottles of Tralvexa 20 mg film-coated tablets, 30-count HDPE bottle (TRX-20-30) at USD 3.85 per bottle, USD 154,000.00, for product delivered in October 2026.",
+      "classification": "standard",
+      "confidence": 1.0,
+      "source_ref": "knowledge/contracts/policy-expert-v1/annterra-inv-ann-2610.md#1-invoice-line",
+      "supports": "recover"
+    },
+    {
+      "claim": "MSA Amendment 2 §2, signed 18 September 2026, sets USD 3.40 per bottle for product delivered on or after 1 October 2026 and requires invoices for that product to be billed at that price.",
+      "classification": "confidential",
+      "confidence": 1.0,
+      "source_ref": "knowledge/contracts/policy-expert-v1/annterra-msa-amendment-2.md#2-unit-price-change",
+      "supports": "recover"
+    },
+    {
+      "claim": "The base MSA Schedule A (§3) price of USD 3.85 per bottle for TRX-20-30 matches the invoiced unit price; Amendment 2 §2 replaces it for product delivered on or after 1 October 2026.",
+      "classification": "confidential",
+      "confidence": 1.0,
+      "source_ref": "knowledge/contracts/policy-expert-v1/annterra-msa.md#3-schedule-a-pricing",
+      "supports": "recover"
+    },
+    {
+      "claim": "At USD 3.40 per bottle, 40,000 bottles total USD 136,000.00; the billed amount of USD 154,000.00 exceeds the contract amount by USD 18,000.00 (USD 0.45 × 40,000).",
+      "classification": "standard",
+      "confidence": 1.0,
+      "source_ref": "knowledge/contracts/policy-expert-v1/annterra-msa-amendment-2.md#2-unit-price-change",
+      "supports": "recover"
+    },
+    {
+      "claim": "MSA §5.4 states that overbilled amounts are credited within 30 days of written notice, and disputed amounts may be withheld pending resolution.",
+      "classification": "confidential",
+      "confidence": 1.0,
+      "source_ref": "knowledge/contracts/policy-expert-v1/annterra-msa.md#5-4-overbilling-and-disputed-amounts",
+      "supports": "recover"
+    }
+  ],
+  "invoice_id": "INV-ANN-2610",
+  "output_type": "expert_evidence",
+  "plane": "foundryiq",
+  "summary": "INV-ANN-2610 bills 40,000 bottles of TRX-20-30 delivered in October 2026 at the base Schedule A price of USD 3.85 (USD 154,000.00). Amendment 2 §2 prices product delivered on or after 1 October 2026 at USD 3.40 per bottle, a contract amount of USD 136,000.00, so the billed amount exceeds it by USD 18,000.00, a recover evidence direction. MSA §5.4 sets the credit terms for overbilled amounts. These are evidence characterizations, not business decisions.",
+  "unsupported": [
+    "Delivery receipts for PO-CAL-24-1183 were not retrieved; the October 2026 delivery period is taken from the invoice record.",
+    "No written notice to Annterra Pharma Ltd under MSA §5.4 appears in the retrieved evidence."
+  ]
+}

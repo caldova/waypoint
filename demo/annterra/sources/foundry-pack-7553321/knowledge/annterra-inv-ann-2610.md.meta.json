@@ -1,0 +1,9 @@
+{
+  "knowledgeSource": "contracts-ks",
+  "path": "knowledge/contracts/policy-expert-v1/annterra-inv-ann-2610.md",
+  "title": "INV-ANN-2610: supplier invoice",
+  "sourceRefs": [
+    "knowledge/contracts/policy-expert-v1/annterra-inv-ann-2610.md#1-invoice-line"
+  ],
+  "content_sha256": "13ce8ad33131585792222394ff7c783ca22bd2d850ea27b9fc0d4e66d5db7a55"
+}
