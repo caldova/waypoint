@@ -97,10 +97,7 @@ export async function fetchSourceDocumentBlobUrl(ref: string): Promise<string> {
   return URL.createObjectURL(await response.blob());
 }
 
-/** Plain-text view of a bundled Markdown document: drops markup and the repeated source-ref line. */
+/** Drops the repeated retrieval `Source ref:` lines from a bundled Markdown document. */
 export function readableSourceText(text: string): string {
-  return text
-    .replace(/\*\*/g, "")
-    .replace(/^#{1,6}\s+/gm, "")
-    .replace(/^Source ref:.*\n\n?/gm, "");
+  return text.replace(/^(\*\*)?Source ref:(\*\*)?.*\n\n?/gm, "");
 }

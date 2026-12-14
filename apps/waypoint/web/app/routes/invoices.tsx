@@ -22,6 +22,7 @@ import {
 import { integrationForLane } from "../../lib/integrations";
 import { authFetch } from "../../lib/msalAuth";
 import { AppHeader } from "../components/AppHeader";
+import { MarkdownDocument, refAnchor } from "../components/MarkdownDocument";
 import { RateCheckPanel, type RateCheck } from "../components/RateCheckPanel";
 import { useAuth } from "../components/AuthProvider";
 import { RequireAuth } from "../components/RequireAuth";
@@ -283,9 +284,9 @@ interface PolicyDocument {
 
 type DocumentPreview =
   | { kind: "invoice-pdf"; title: string; uri: string; invoiceId: string }
-  | { kind: "contract"; document: ContractDocument }
+  | { kind: "contract"; document: ContractDocument; anchor?: string | null }
   | { kind: "policy"; policy: PolicyDocument }
-  | { kind: "source"; document: SourceDocumentContent; blobUrl?: string };
+  | { kind: "source"; document: SourceDocumentContent; blobUrl?: string; anchor?: string | null };
 
 async function tracedFetch(
   name: string,
@@ -546,7 +547,7 @@ export default function Invoices() {
 
   const sourceIndex = useSourceDocumentIndex(auth.status === "authenticated");
   const openSourceDocument = useCallback(
-    async (ref: string) => {
+    async (ref: string, anchor?: string | null) => {
       setPreviewLoading(true);
       try {
         const document = await fetchSourceDocument(ref);
@@ -554,7 +555,7 @@ export default function Invoices() {
           document.media_type === "application/pdf"
             ? await fetchSourceDocumentBlobUrl(ref)
             : undefined;
-        setPreview({ kind: "source", document, blobUrl });
+        setPreview({ kind: "source", document, blobUrl, anchor });
       } catch (err) {
         setError(err instanceof Error ? err.message : t("errors.contractPreview"));
       } finally {
@@ -566,13 +567,13 @@ export default function Invoices() {
   const sourceDocuments = useMemo<SourceDocumentsValue>(
     () => ({
       lookup: (ref) => (ref ? (sourceIndex.get(normalizeSourceRef(ref)) ?? null) : null),
-      open: (ref) => void openSourceDocument(normalizeSourceRef(ref)),
+      open: (ref) => void openSourceDocument(normalizeSourceRef(ref), refAnchor(ref)),
     }),
     [sourceIndex, openSourceDocument],
   );
 
   const openDocumentPreview = useCallback(
-    async (type: "contract" | "policy", id: string) => {
+    async (type: "contract" | "policy", id: string, anchor?: string | null) => {
       if (auth.status !== "authenticated") {
         return;
       }
@@ -592,7 +593,7 @@ export default function Invoices() {
           );
         }
         if (type === "contract") {
-          setPreview({ kind: "contract", document: await response.json() });
+          setPreview({ kind: "contract", document: await response.json(), anchor });
         } else {
           setPreview({ kind: "policy", policy: await response.json() });
         }
@@ -2781,7 +2782,7 @@ function DecisionDrawer({
   triggering: boolean;
   onRunAssurance: () => void;
   onViewActivity: () => void;
-  onOpenDocument: (type: "contract" | "policy", id: string) => void;
+  onOpenDocument: (type: "contract" | "policy", id: string, anchor?: string | null) => void;
   onOpenPdf: (uri: string) => void;
   onClose: () => void;
 }) {
@@ -3344,7 +3345,7 @@ function SourceReference({
 }: {
   sourceRef: string;
   documents: BasisDocument[];
-  onOpenDocument: (type: "contract" | "policy", id: string) => void;
+  onOpenDocument: (type: "contract" | "policy", id: string, anchor?: string | null) => void;
 }) {
   const cleaned = cleanSourceRef(sourceRef);
   const local = useSourceDocuments();
@@ -3353,7 +3354,7 @@ function SourceReference({
     return (
       <button
         type="button"
-        onClick={() => local.open(bundled.ref)}
+        onClick={() => local.open(cleaned)}
         className="text-left font-medium text-blue-700 hover:text-blue-900 hover:underline"
       >
         {cleaned}
@@ -3385,7 +3386,7 @@ function SourceReference({
     return (
       <button
         type="button"
-        onClick={() => onOpenDocument(match.type, match.id)}
+        onClick={() => onOpenDocument(match.type, match.id, refAnchor(cleaned))}
         className="text-left font-medium text-blue-700 hover:text-blue-900 hover:underline"
       >
         {cleaned}
@@ -3405,7 +3406,7 @@ function CitationItem({
   item: FanoutEvidenceItem;
   verdict: string;
   documents: BasisDocument[];
-  onOpenDocument: (type: "contract" | "policy", id: string) => void;
+  onOpenDocument: (type: "contract" | "policy", id: string, anchor?: string | null) => void;
   quote?: boolean;
 }) {
   const { t } = useTranslation("invoices");
@@ -3443,7 +3444,7 @@ function ClauseSection({
   fanout: FanoutLane[];
   verdict: string;
   documents: BasisDocument[];
-  onOpenDocument: (type: "contract" | "policy", id: string) => void;
+  onOpenDocument: (type: "contract" | "policy", id: string, anchor?: string | null) => void;
 }) {
   const clauses = fanout
     .filter((lane) => lanePlaneKey(lane) === "foundryiq")
@@ -3490,7 +3491,9 @@ function ClauseSection({
                 <li key={`${document.type}-${document.id}`}>
                   <button
                     type="button"
-                    onClick={() => onOpenDocument(document.type, document.id)}
+                    onClick={() =>
+                      onOpenDocument(document.type, document.id, citedAnchor(document, clauses))
+                    }
                     className="flex w-full items-center gap-3 px-3 py-2.5 text-left hover:bg-slate-50"
                   >
                     <HiDocumentText
@@ -3532,7 +3535,7 @@ function EvidenceSection({
   verdict: string;
   records: EvidenceReference[];
   documents: BasisDocument[];
-  onOpenDocument: (type: "contract" | "policy", id: string) => void;
+  onOpenDocument: (type: "contract" | "policy", id: string, anchor?: string | null) => void;
 }) {
   const { t } = useTranslation("invoices");
   const labels = useLabels();
@@ -3841,7 +3844,7 @@ function NextStepSection({
   pdfUri: string | null;
   basisDocuments: BasisDocument[];
   onOpenPdf: (uri: string) => void;
-  onOpenDocument: (type: "contract" | "policy", id: string) => void;
+  onOpenDocument: (type: "contract" | "policy", id: string, anchor?: string | null) => void;
 }) {
   const { t } = useTranslation("invoices");
   const fmt = useFormat();
@@ -4795,11 +4798,15 @@ function DocumentPreviewModal({
       dense={preview.kind === "invoice-pdf" || (preview.kind === "source" && Boolean(preview.blobUrl))}
     >
       {preview.kind === "contract" ? (
-        <ContractPreview document={preview.document} />
+        <ContractPreview document={preview.document} anchor={preview.anchor} />
       ) : preview.kind === "policy" ? (
         <PolicyPreview policy={preview.policy} />
       ) : preview.kind === "source" ? (
-        <SourcePreview document={preview.document} blobUrl={preview.blobUrl} />
+        <SourcePreview
+          document={preview.document}
+          blobUrl={preview.blobUrl}
+          anchor={preview.anchor}
+        />
       ) : (
         <InvoicePdfPreview uri={preview.uri} invoiceId={preview.invoiceId} title={title} />
       )}
@@ -4810,9 +4817,11 @@ function DocumentPreviewModal({
 function SourcePreview({
   document,
   blobUrl,
+  anchor,
 }: {
   document: SourceDocumentContent;
   blobUrl?: string;
+  anchor?: string | null;
 }) {
   useEffect(
     () => () => {
@@ -4836,12 +4845,18 @@ function SourcePreview({
       <p className="break-all rounded-md bg-slate-50 px-3 py-2 font-mono text-xs text-slate-600">
         {cleanDocumentPath(document.ref)}
       </p>
-      <FullTextBlock text={readableSourceText(document.text)} />
+      <MarkdownTextBlock text={readableSourceText(document.text)} anchor={anchor} />
     </>
   );
 }
 
-function ContractPreview({ document }: { document: ContractDocument }) {
+function ContractPreview({
+  document,
+  anchor,
+}: {
+  document: ContractDocument;
+  anchor?: string | null;
+}) {
   const { t } = useTranslation("invoices");
   return (
     <>
@@ -4855,7 +4870,7 @@ function ContractPreview({ document }: { document: ContractDocument }) {
         />
       </div>
       {document.text && document.text.trim() ? (
-        <FullTextBlock text={document.text} />
+        <MarkdownTextBlock text={document.text} anchor={anchor} />
       ) : (
         <DocumentUnavailable uri={document.uri} />
       )}
@@ -4879,6 +4894,45 @@ function PolicyPreview({ policy }: { policy: PolicyDocument }) {
       <MetadataPreview metadata={policy.metadata} />
     </>
   );
+}
+
+function MarkdownTextBlock({ text, anchor }: { text: string; anchor?: string | null }) {
+  const { t } = useTranslation("invoices");
+  return (
+    <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+      <div className="border-b border-slate-100 px-4 py-2 type-label">
+        {t("preview.documentContent")}
+      </div>
+      <MarkdownDocument
+        text={text}
+        anchor={anchor}
+        className="max-h-[55vh] overflow-auto break-words px-4 py-3"
+      />
+    </div>
+  );
+}
+
+/** Anchor of the first cited clause that points at this basis document, so opening it lands on the cited section. */
+function citedAnchor(document: BasisDocument, clauses: FanoutEvidenceItem[]): string | null {
+  for (const clause of clauses) {
+    if (!clause.source_ref) {
+      continue;
+    }
+    const cleaned = cleanSourceRef(clause.source_ref);
+    const anchor = refAnchor(cleaned);
+    // File-style refs ("annterra-msa-amendment-2.md") only match the title with punctuation ignored.
+    const squash = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const path = squash(cleaned.split("#")[0] ?? "");
+    if (
+      anchor &&
+      (matchBasisDocument(cleaned, [document]) ||
+        path.includes(squash(document.id)) ||
+        path.includes(squash(document.title)))
+    ) {
+      return anchor;
+    }
+  }
+  return null;
 }
 
 function FullTextBlock({ text }: { text: string }) {
