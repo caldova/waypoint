@@ -7,6 +7,3 @@
 ## Excerpt
 
 QA release log supports review of: Duplicate QA release testing appears on the invoice and release log for the same batch lot.
-
-> Provenance: authored. The excerpt is the corpus seed's evidence text, unchanged; this note
-> stands in for the operational record, which the corpus does not ship.

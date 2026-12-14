@@ -7,6 +7,3 @@
 ## Excerpt
 
 Batch record supports review of: Unapproved API handling fee lacks a matching batch authorization for the sensitive ingredient.
-
-> Provenance: authored. The excerpt is the corpus seed's evidence text, unchanged; this note
-> stands in for the operational record, which the corpus does not ship.

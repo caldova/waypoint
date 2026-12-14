@@ -252,11 +252,8 @@ def aligned_amendment(corpus_text: str) -> str:
     new = f"## 1. Amended schedule\n\n{schedule}\n\n## 2. Unit price change\n\n{price} {effective}\n"
     if text.count(old) != 1:
         raise BundleError("Corpus Amendment 2 sections 1-2 changed; update aligned_amendment()")
-    note = (
-        "\n> Provenance: adapted. Corpus Amendment 2 with sections 1-2 renumbered to match the "
-        "Foundry trace's \"§2 Unit price change\". The wording is unchanged.\n"
-    )
-    return text.replace(old, new).rstrip("\n") + "\n" + note
+    # Provenance lives in the manifest's documents allowlist and PROVENANCE.md, not on screen.
+    return text.replace(old, new).rstrip("\n") + "\n"
 
 
 def invoice_doc_lines(invoice: dict, supplier: dict) -> list[str]:
@@ -293,8 +290,7 @@ def invoice_markdown(invoice: dict, supplier: dict) -> str:
     rendered = []
     for line in body:
         rendered.append(f"- {line}" if line and not line.startswith("Invoice total") else line)
-    tail = ["", "> Provenance: authored. Rendered by demo/annterra/tools/build_bundle.py from the corpus seed."]
-    return "\n".join(head + rendered + tail) + "\n"
+    return "\n".join(head + rendered) + "\n"
 
 
 def record_markdown(evidence: dict, invoice: dict, finding: dict) -> str:
@@ -309,9 +305,6 @@ def record_markdown(evidence: dict, invoice: dict, finding: dict) -> str:
         "## Excerpt",
         "",
         evidence["excerpt"],
-        "",
-        "> Provenance: authored. The excerpt is the corpus seed's evidence text, unchanged; this note",
-        "> stands in for the operational record, which the corpus does not ship.",
     ]
     return "\n".join(lines) + "\n"
 

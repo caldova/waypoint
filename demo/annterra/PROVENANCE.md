@@ -35,6 +35,8 @@ with LF newlines, so a CRLF checkout produces the same hashes.
 | `docs/records/*.md` | **authored** | Stand-ins for operational records (PO, receipt, ledger). The excerpt is the seed's evidence text, unchanged. |
 | `generated/demo-state.json` | mixed (per-item `provenance`) | The executions that Waypoint's offline mode replays, plus the document allowlist. |
 
+The bundled documents carry no provenance note in their body, because they open on stage. Each document's label (captured, adapted, authored or authored-upstream) is in `manifest.json` under `documents[ref].provenance` and in the table above.
+
 ### Inside `generated/demo-state.json`
 
 - **INV-ANN-2610 (the live run)**

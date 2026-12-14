@@ -7,6 +7,3 @@
 ## Excerpt
 
 production plan supports review of: Packaging line changeover was billed for an IP-sensitive SKU without an approved purchase order.
-
-> Provenance: authored. The excerpt is the corpus seed's evidence text, unchanged; this note
-> stands in for the operational record, which the corpus does not ship.

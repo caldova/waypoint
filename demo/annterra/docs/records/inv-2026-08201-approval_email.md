@@ -7,6 +7,3 @@
 ## Excerpt
 
 Approval email supports review of: Expedited packaging line changeover matches a documented prescription-surge approval.
-
-> Provenance: authored. The excerpt is the corpus seed's evidence text, unchanged; this note
-> stands in for the operational record, which the corpus does not ship.

@@ -29,5 +29,3 @@ All other terms of the Master Supply Agreement, including payment terms and clau
 
 - Caldova: Efe Abugo, Sourcing Lead (Supply Chain)
 - Annterra Pharma Ltd: Fiona Callaghan, Director of Commercial Contracting
-
-> Provenance: adapted. Corpus Amendment 2 with sections 1-2 renumbered to match the Foundry trace's "§2 Unit price change". The wording is unchanged.

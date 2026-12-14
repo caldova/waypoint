@@ -7,6 +7,3 @@
 ## Excerpt
 
 Deviation log supports review of: Batch record reconciliation fee begins before the documented deviation closure timestamp.
-
-> Provenance: authored. The excerpt is the corpus seed's evidence text, unchanged; this note
-> stands in for the operational record, which the corpus does not ship.

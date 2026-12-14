@@ -7,6 +7,3 @@
 ## Excerpt
 
 Supplier portal supports review of: Invoice line is missing a PO and batch ID, so it cannot be tied to authorized manufacturing work.
-
-> Provenance: authored. The excerpt is the corpus seed's evidence text, unchanged; this note
-> stands in for the operational record, which the corpus does not ship.
