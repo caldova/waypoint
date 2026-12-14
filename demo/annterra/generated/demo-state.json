@@ -1,0 +1,2986 @@
+{
+  "schema": "caldova.demo.annterra/demo-state",
+  "manifest_version": "1.0.0",
+  "manifest_sha256": "8578127cfc0d4f5eb7f5a9e1032631bc6f7fb837f60604381f332a05a9df9c67",
+  "seed": {
+    "path": "modules/corpus/data/waypoint/waypoint-seed.json",
+    "sha256": "c041e8eda83f819ae1f815dab3bfb3b07fb64b66262b184127636037f6ae4880"
+  },
+  "clock": {
+    "anchor": "2027-01-05T14:00:00Z",
+    "timezone": "America/Toronto"
+  },
+  "identity": {
+    "email": "efe@caldova.com",
+    "name": "Efe Abugo",
+    "title": "Sourcing Lead (Supply Chain)"
+  },
+  "orchestrator_agent": "assurance-orchestrator",
+  "live": {
+    "INV-ANN-2610": {
+      "invoice_id": "INV-ANN-2610",
+      "invoice_number": "INV-ANN-2610",
+      "supplier_id": "sup-016",
+      "case": {
+        "finding_id": "finding-inv-ann-2610",
+        "title": "INV-ANN-2610: Contract rate",
+        "summary": "Billed $3.85 per bottle for 40,000 bottles after MSA Amendment 2 set $3.40 from 1 Oct 2026: $18,000.00 overbilled; the invoice is already paid, so recover the overbilled amount as a credit (MSA cl. 5.4)."
+      },
+      "decision": "recover",
+      "confidence": 0.93,
+      "money_at_risk": "18000.00",
+      "evidence_ids": [
+        "ev-inv-ann-2610-01",
+        "ev-inv-ann-2610-02",
+        "ev-inv-ann-2610-03"
+      ],
+      "reasoning": "Billed $3.85 per bottle for 40,000 bottles after MSA Amendment 2 set $3.40 from 1 Oct 2026: $18,000.00 overbilled; the invoice is already paid, so recover the overbilled amount as a credit (MSA cl. 5.4).",
+      "run_summary": "Recover INV-ANN-2610: $18,000.00 at risk across 1 finding(s).",
+      "decision_governance": {
+        "source": "policy",
+        "model_decision": "recover",
+        "policy_decision": "recover",
+        "status": "recover",
+        "grounding_state": "grounded",
+        "overridden": false
+      },
+      "expert_evidence": [
+        {
+          "agent": "contract-policy-expert",
+          "correlation": {
+            "waypoint_invoice_id": "INV-ANN-2610",
+            "waypoint_run_id": "unknown"
+          },
+          "evidence": [
+            {
+              "claim": "Invoice INV-ANN-2610, dated 2026-10-31 against PO-CAL-24-1183, bills 40,000 bottles of Tralvexa 20 mg film-coated tablets, 30-count HDPE bottle (TRX-20-30) at USD 3.85 per bottle, USD 154,000.00, for product delivered in October 2026.",
+              "classification": "standard",
+              "confidence": 1.0,
+              "source_ref": "knowledge/contracts/policy-expert-v1/annterra-inv-ann-2610.md#1-invoice-line",
+              "supports": "recover"
+            },
+            {
+              "claim": "MSA Amendment 2 §2, signed 18 September 2026, sets USD 3.40 per bottle for product delivered on or after 1 October 2026 and requires invoices for that product to be billed at that price.",
+              "classification": "confidential",
+              "confidence": 1.0,
+              "source_ref": "knowledge/contracts/policy-expert-v1/annterra-msa-amendment-2.md#2-unit-price-change",
+              "supports": "recover"
+            },
+            {
+              "claim": "The base MSA Schedule A (§3) price of USD 3.85 per bottle for TRX-20-30 matches the invoiced unit price; Amendment 2 §2 replaces it for product delivered on or after 1 October 2026.",
+              "classification": "confidential",
+              "confidence": 1.0,
+              "source_ref": "knowledge/contracts/policy-expert-v1/annterra-msa.md#3-schedule-a-pricing",
+              "supports": "recover"
+            },
+            {
+              "claim": "At USD 3.40 per bottle, 40,000 bottles total USD 136,000.00; the billed amount of USD 154,000.00 exceeds the contract amount by USD 18,000.00 (USD 0.45 × 40,000).",
+              "classification": "standard",
+              "confidence": 1.0,
+              "source_ref": "knowledge/contracts/policy-expert-v1/annterra-msa-amendment-2.md#2-unit-price-change",
+              "supports": "recover"
+            },
+            {
+              "claim": "MSA §5.4 states that overbilled amounts are credited within 30 days of written notice, and disputed amounts may be withheld pending resolution.",
+              "classification": "confidential",
+              "confidence": 1.0,
+              "source_ref": "knowledge/contracts/policy-expert-v1/annterra-msa.md#5-4-overbilling-and-disputed-amounts",
+              "supports": "recover"
+            }
+          ],
+          "invoice_id": "INV-ANN-2610",
+          "output_type": "expert_evidence",
+          "plane": "foundryiq",
+          "summary": "INV-ANN-2610 bills 40,000 bottles of TRX-20-30 delivered in October 2026 at the base Schedule A price of USD 3.85 (USD 154,000.00). Amendment 2 §2 prices product delivered on or after 1 October 2026 at USD 3.40 per bottle, a contract amount of USD 136,000.00, so the billed amount exceeds it by USD 18,000.00, a recover evidence direction. MSA §5.4 sets the credit terms for overbilled amounts. These are evidence characterizations, not business decisions.",
+          "unsupported": [
+            "Delivery receipts for PO-CAL-24-1183 were not retrieved; the October 2026 delivery period is taken from the invoice record.",
+            "No written notice to Annterra Pharma Ltd under MSA §5.4 appears in the retrieved evidence."
+          ]
+        },
+        {
+          "agent": "operations-data-expert",
+          "plane": "fabriciq",
+          "summary": "Invoice line and PO match on SKU and quantity; only the unit price differs.",
+          "evidence": [
+            {
+              "claim": "INV-ANN-2610 bills 40,000 bottles of TRX-20-30 at $3.85 against PO-CAL-24-1183; the contracted rate for 2026-10-31 is $3.40, $18,000.00 over.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/waypoint/invoices/html/sup-016-inv-ann-2610.html",
+              "supports": "recover"
+            },
+            {
+              "claim": "Accounts Payable status: Paid.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "ledgerfield://operational-evidence/INV-ANN-2610/po",
+              "supports": "recover"
+            }
+          ],
+          "unsupported": []
+        }
+      ],
+      "draft": {
+        "draft_type": "finance_review",
+        "title": "INV-ANN-2610: billed above contract rate ($18,000.00)",
+        "body": "Hi Accounts Payable,\n\nINV-ANN-2610 (2026-10-31) bills 40,000 bottles of Tralvexa 20 mg (TRX-20-30) at $3.85. MSA Amendment 2 sets $3.40 per bottle for product delivered on or after 1 Oct 2026, so the invoice is $18,000.00 above contract. Accounts Payable status: Paid.\n\nUnder MSA cl. 5.4, overbilled amounts are credited within 30 days of written notice, and disputed amounts may be withheld pending resolution.\n\nRecommended: request a credit of $18,000.00 from Annterra Pharma Ltd under MSA cl. 5.4.\n\nCould you review before we raise it with Annterra Pharma Ltd?",
+        "metadata": {
+          "recipient": "Accounts Payable"
+        }
+      },
+      "provenance": {
+        "contract-policy-expert": "captured from Foundry pack trace (authored upstream), unchanged",
+        "operations-data-expert": "authored from the corpus seed and the workbook",
+        "recommendation": "derived: decision/money from the seed finding (policy-governed)",
+        "draft": "authored from the workbook and contract text"
+      }
+    }
+  },
+  "history": [
+    {
+      "invoice_id": "INV-ANN-2606",
+      "invoice_number": "INV-ANN-2606",
+      "supplier_id": "sup-016",
+      "case": {
+        "finding_id": "finding-inv-ann-2606",
+        "title": "INV-ANN-2606: Matched production",
+        "summary": "Billed $3.85 per bottle for 39,000 bottles, matching the MSA Schedule A rate in force before 1 Oct 2026."
+      },
+      "decision": "approve",
+      "confidence": 0.95,
+      "money_at_risk": "0.00",
+      "evidence_ids": [
+        "ev-inv-ann-2606-01",
+        "ev-inv-ann-2606-02"
+      ],
+      "reasoning": "Billed $3.85 per bottle for 39,000 bottles, matching the MSA Schedule A rate in force before 1 Oct 2026.",
+      "run_summary": "Approve INV-ANN-2606: $0.00 at risk across 1 finding(s).",
+      "decision_governance": {
+        "source": "policy",
+        "model_decision": "approve",
+        "policy_decision": "approve",
+        "status": "approved",
+        "grounding_state": "grounded",
+        "overridden": false
+      },
+      "expert_evidence": [
+        {
+          "agent": "contract-policy-expert",
+          "plane": "foundryiq",
+          "summary": "The MSA rate of $3.85 per bottle was in force on this invoice date.",
+          "evidence": [
+            {
+              "claim": "Schedule A sets USD 3.85 per bottle for TRX-20-30; prices change only by a written amendment.",
+              "classification": "confidential",
+              "confidence": 0.86,
+              "source_ref": "data/contracts/source-markdown/sup-016-annterra-pharma-master-supply-agreement.md#3-pricing-schedule-a",
+              "supports": "approve"
+            },
+            {
+              "claim": "Amendment 2 sets USD 3.40 per bottle for product delivered on or after 1 October 2026.",
+              "classification": "confidential",
+              "confidence": 0.86,
+              "source_ref": "data/contracts/source-markdown/sup-016-annterra-pharma-msa-amendment-2.md#2-unit-price-change",
+              "supports": "approve"
+            }
+          ],
+          "unsupported": []
+        },
+        {
+          "agent": "operations-data-expert",
+          "plane": "fabriciq",
+          "summary": "Invoice line and PO match on SKU, quantity and unit price.",
+          "evidence": [
+            {
+              "claim": "INV-ANN-2606 bills 39,000 bottles of TRX-20-30 at $3.85 against PO-CAL-24-1183; the contracted rate for 2026-06-30 is $3.85, within contract.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/waypoint/invoices/html/sup-016-inv-ann-2606.html",
+              "supports": "approve"
+            },
+            {
+              "claim": "Accounts Payable status: Paid.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "ledgerfield://operational-evidence/INV-ANN-2606/po",
+              "supports": "approve"
+            }
+          ],
+          "unsupported": []
+        }
+      ],
+      "draft": null,
+      "provenance": "adapted from the stage script; claims quote the seed, contracts and workbook",
+      "started_minutes_before_anchor": 3978,
+      "duration_seconds": 76
+    },
+    {
+      "invoice_id": "INV-ANN-2607",
+      "invoice_number": "INV-ANN-2607",
+      "supplier_id": "sup-016",
+      "case": {
+        "finding_id": "finding-inv-ann-2607",
+        "title": "INV-ANN-2607: Matched production",
+        "summary": "Billed $3.85 per bottle for 41,000 bottles, matching the MSA Schedule A rate in force before 1 Oct 2026."
+      },
+      "decision": "approve",
+      "confidence": 0.95,
+      "money_at_risk": "0.00",
+      "evidence_ids": [
+        "ev-inv-ann-2607-01",
+        "ev-inv-ann-2607-02"
+      ],
+      "reasoning": "Billed $3.85 per bottle for 41,000 bottles, matching the MSA Schedule A rate in force before 1 Oct 2026.",
+      "run_summary": "Approve INV-ANN-2607: $0.00 at risk across 1 finding(s).",
+      "decision_governance": {
+        "source": "policy",
+        "model_decision": "approve",
+        "policy_decision": "approve",
+        "status": "approved",
+        "grounding_state": "grounded",
+        "overridden": false
+      },
+      "expert_evidence": [
+        {
+          "agent": "contract-policy-expert",
+          "plane": "foundryiq",
+          "summary": "The MSA rate of $3.85 per bottle was in force on this invoice date.",
+          "evidence": [
+            {
+              "claim": "Schedule A sets USD 3.85 per bottle for TRX-20-30; prices change only by a written amendment.",
+              "classification": "confidential",
+              "confidence": 0.86,
+              "source_ref": "data/contracts/source-markdown/sup-016-annterra-pharma-master-supply-agreement.md#3-pricing-schedule-a",
+              "supports": "approve"
+            },
+            {
+              "claim": "Amendment 2 sets USD 3.40 per bottle for product delivered on or after 1 October 2026.",
+              "classification": "confidential",
+              "confidence": 0.86,
+              "source_ref": "data/contracts/source-markdown/sup-016-annterra-pharma-msa-amendment-2.md#2-unit-price-change",
+              "supports": "approve"
+            }
+          ],
+          "unsupported": []
+        },
+        {
+          "agent": "operations-data-expert",
+          "plane": "fabriciq",
+          "summary": "Invoice line and PO match on SKU, quantity and unit price.",
+          "evidence": [
+            {
+              "claim": "INV-ANN-2607 bills 41,000 bottles of TRX-20-30 at $3.85 against PO-CAL-24-1183; the contracted rate for 2026-07-31 is $3.85, within contract.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/waypoint/invoices/html/sup-016-inv-ann-2607.html",
+              "supports": "approve"
+            },
+            {
+              "claim": "Accounts Payable status: Paid.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "ledgerfield://operational-evidence/INV-ANN-2607/po",
+              "supports": "approve"
+            }
+          ],
+          "unsupported": []
+        }
+      ],
+      "draft": null,
+      "provenance": "adapted from the stage script; claims quote the seed, contracts and workbook",
+      "started_minutes_before_anchor": 3767,
+      "duration_seconds": 69
+    },
+    {
+      "invoice_id": "INV-2026-08034",
+      "invoice_number": "INV-2026-08034",
+      "supplier_id": "sup-009",
+      "case": {
+        "finding_id": "finding-inv-2026-08034",
+        "title": "INV-2026-08034: Quality deviation",
+        "summary": "Contamination investigation was billed to the sponsor where the deviation record indicates supplier-caused contamination, so the investigation cost is not recoverable and must be escalated."
+      },
+      "decision": "escalate",
+      "confidence": 0.88,
+      "money_at_risk": "111000.00",
+      "evidence_ids": [
+        "ev-inv-2026-08034-01",
+        "ev-inv-2026-08034-02"
+      ],
+      "reasoning": "Contamination investigation was billed to the sponsor where the deviation record indicates supplier-caused contamination, so the investigation cost is not recoverable and must be escalated.",
+      "run_summary": "Escalate INV-2026-08034: $111,000.00 at risk across 1 finding(s).",
+      "decision_governance": {
+        "source": "policy",
+        "model_decision": "escalate",
+        "policy_decision": "escalate",
+        "status": "escalate",
+        "grounding_state": "grounded",
+        "overridden": false
+      },
+      "expert_evidence": [
+        {
+          "agent": "contract-policy-expert",
+          "plane": "foundryiq",
+          "summary": "BluePeak capacity agreement (contamination and deviation costs) + quality release and dispute policies.",
+          "evidence": [
+            {
+              "claim": "Capacity Reservation Agreement: BluePeak Biologics governs the quality deviation terms billed on INV-2026-08034.",
+              "classification": "confidential",
+              "confidence": 0.86,
+              "source_ref": "data/contracts/source-markdown/sup-009-bluepeak-biologics-capacity-agreement.md",
+              "supports": "escalate"
+            },
+            {
+              "claim": "Quality Release and Billability Policy applies to this quality deviation finding.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/policies/source-markdown/quality-release-billability-policy.md",
+              "supports": "escalate"
+            },
+            {
+              "claim": "Invoice Dispute and Recovery Procedure applies to this quality deviation finding.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/policies/source-markdown/invoice-dispute-and-recovery-procedure.md",
+              "supports": "escalate"
+            }
+          ],
+          "unsupported": []
+        },
+        {
+          "agent": "operations-data-expert",
+          "plane": "fabriciq",
+          "summary": "Operational records reviewed for INV-2026-08034.",
+          "evidence": [
+            {
+              "claim": "deviation record supports review of: Contamination investigation was billed to the sponsor where the deviation record indicates supplier-caused contamination, so the investigation cost is not recoverable and must be escalated.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "ledgerfield://operational-evidence/INV-2026-08034/deviation_record",
+              "supports": "escalate"
+            },
+            {
+              "claim": "capacity agreement supports review of: Contamination investigation was billed to the sponsor where the deviation record indicates supplier-caused contamination, so the investigation cost is not recoverable and must be escalated.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "ledgerfield://operational-evidence/INV-2026-08034/capacity_agreement",
+              "supports": "escalate"
+            },
+            {
+              "claim": "INV-2026-08034 totals $985,000.00 across 2 lines.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/waypoint/invoices/html/sup-009-inv-2026-08034.html",
+              "supports": "escalate"
+            }
+          ],
+          "unsupported": []
+        }
+      ],
+      "draft": {
+        "draft_type": "escalation_packet",
+        "title": "Escalation: INV-2026-08034 ($111,000.00)",
+        "body": "Escalation for INV-2026-08034 (BluePeak Biologics).\n\nContamination investigation was billed to the sponsor where the deviation record indicates supplier-caused contamination, so the investigation cost is not recoverable and must be escalated.\n\nAmount at issue: $111,000.00.\nBasis: BluePeak capacity agreement (contamination and deviation costs) + quality release and dispute policies.",
+        "metadata": {}
+      },
+      "provenance": "adapted: CPA1 eval shape, claims from this invoice's seed rows only",
+      "started_minutes_before_anchor": 3556,
+      "duration_seconds": 62
+    },
+    {
+      "invoice_id": "INV-2026-08055",
+      "invoice_number": "INV-2026-08055",
+      "supplier_id": "sup-012",
+      "case": {
+        "finding_id": "finding-inv-2026-08055",
+        "title": "INV-2026-08055: IP-sensitive tooling",
+        "summary": "Off-contract tooling setup references a protected formulation process that is not covered by the current MSA."
+      },
+      "decision": "escalate",
+      "confidence": 0.88,
+      "money_at_risk": "16400.00",
+      "evidence_ids": [
+        "ev-inv-2026-08055-01",
+        "ev-inv-2026-08055-02"
+      ],
+      "reasoning": "Off-contract tooling setup references a protected formulation process that is not covered by the current MSA.",
+      "run_summary": "Escalate INV-2026-08055: $16,400.00 at risk across 1 finding(s).",
+      "decision_governance": {
+        "source": "policy",
+        "model_decision": "escalate",
+        "policy_decision": "escalate",
+        "status": "escalate",
+        "grounding_state": "grounded",
+        "overridden": false
+      },
+      "expert_evidence": [
+        {
+          "agent": "contract-policy-expert",
+          "plane": "foundryiq",
+          "summary": "MSA/IP-sensitive work terms + reconciliation and dispute policies.",
+          "evidence": [
+            {
+              "claim": "Statement of Work: Pioneer Process Development governs the ip-sensitive tooling terms billed on INV-2026-08055.",
+              "classification": "confidential",
+              "confidence": 0.86,
+              "source_ref": "data/contracts/source-markdown/sup-012-pioneer-process-development-sow.md",
+              "supports": "escalate"
+            },
+            {
+              "claim": "Invoice Reconciliation Policy applies to this ip-sensitive tooling finding.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/policies/source-markdown/invoice-reconciliation-policy.md",
+              "supports": "escalate"
+            },
+            {
+              "claim": "Invoice Dispute and Recovery Procedure applies to this ip-sensitive tooling finding.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/policies/source-markdown/invoice-dispute-and-recovery-procedure.md",
+              "supports": "escalate"
+            }
+          ],
+          "unsupported": []
+        },
+        {
+          "agent": "operations-data-expert",
+          "plane": "fabriciq",
+          "summary": "Operational records reviewed for INV-2026-08055.",
+          "evidence": [
+            {
+              "claim": "invoice PDF supports review of: Off-contract tooling setup references a protected formulation process that is not covered by the current MSA.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/waypoint/invoices/pdf/sup-012-inv-2026-08055.pdf",
+              "supports": "escalate"
+            },
+            {
+              "claim": "INV-2026-08055 totals $182,000.00 across 2 lines.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/waypoint/invoices/html/sup-012-inv-2026-08055.html",
+              "supports": "escalate"
+            }
+          ],
+          "unsupported": []
+        }
+      ],
+      "draft": {
+        "draft_type": "escalation_packet",
+        "title": "Escalation: INV-2026-08055 ($16,400.00)",
+        "body": "Escalation for INV-2026-08055 (Pioneer Process Development).\n\nOff-contract tooling setup references a protected formulation process that is not covered by the current MSA.\n\nAmount at issue: $16,400.00.\nBasis: MSA/IP-sensitive work terms + reconciliation and dispute policies.",
+        "metadata": {}
+      },
+      "provenance": "adapted: CPA1 eval shape, claims from this invoice's seed rows only",
+      "started_minutes_before_anchor": 3345,
+      "duration_seconds": 55
+    },
+    {
+      "invoice_id": "INV-2026-08102",
+      "invoice_number": "INV-2026-08102",
+      "supplier_id": "sup-002",
+      "case": {
+        "finding_id": "finding-inv-2026-08102",
+        "title": "INV-2026-08102: Duplicate QA charge",
+        "summary": "Duplicate QA release testing appears on the invoice and release log for the same batch lot."
+      },
+      "decision": "recover",
+      "confidence": 0.93,
+      "money_at_risk": "14200.00",
+      "evidence_ids": [
+        "ev-inv-2026-08102-01"
+      ],
+      "reasoning": "Duplicate QA release testing appears on the invoice and release log for the same batch lot.",
+      "run_summary": "Recover INV-2026-08102: $14,200.00 at risk across 1 finding(s).",
+      "decision_governance": {
+        "source": "policy",
+        "model_decision": "recover",
+        "policy_decision": "recover",
+        "status": "recover",
+        "grounding_state": "grounded",
+        "overridden": false
+      },
+      "expert_evidence": [
+        {
+          "agent": "contract-policy-expert",
+          "plane": "foundryiq",
+          "summary": "Quality agreement + quality release and recovery policy.",
+          "evidence": [
+            {
+              "claim": "Quality Agreement and Billing Addendum: Northstar Fill Finish governs the duplicate qa charge terms billed on INV-2026-08102.",
+              "classification": "confidential",
+              "confidence": 0.86,
+              "source_ref": "data/contracts/source-markdown/sup-002-northstar-fill-finish-quality-agreement.md",
+              "supports": "recover"
+            },
+            {
+              "claim": "Quality Release and Billability Policy applies to this duplicate qa charge finding.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/policies/source-markdown/quality-release-billability-policy.md",
+              "supports": "recover"
+            },
+            {
+              "claim": "Invoice Dispute and Recovery Procedure applies to this duplicate qa charge finding.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/policies/source-markdown/invoice-dispute-and-recovery-procedure.md",
+              "supports": "recover"
+            }
+          ],
+          "unsupported": []
+        },
+        {
+          "agent": "operations-data-expert",
+          "plane": "fabriciq",
+          "summary": "Operational records reviewed for INV-2026-08102.",
+          "evidence": [
+            {
+              "claim": "QA release log supports review of: Duplicate QA release testing appears on the invoice and release log for the same batch lot.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "ledgerfield://operational-evidence/INV-2026-08102/qa_release_log",
+              "supports": "recover"
+            },
+            {
+              "claim": "INV-2026-08102 totals $168,000.00 across 2 lines.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/waypoint/invoices/html/sup-002-inv-2026-08102.html",
+              "supports": "recover"
+            }
+          ],
+          "unsupported": []
+        }
+      ],
+      "draft": {
+        "draft_type": "supplier_dispute",
+        "title": "Recovery request: INV-2026-08102 ($14,200.00)",
+        "body": "Recovery request for INV-2026-08102 (Northstar Fill Finish).\n\nDuplicate QA release testing appears on the invoice and release log for the same batch lot.\n\nAmount at issue: $14,200.00.\nBasis: Quality agreement + quality release and recovery policy.",
+        "metadata": {}
+      },
+      "provenance": "adapted: CPA1 eval shape, claims from this invoice's seed rows only",
+      "started_minutes_before_anchor": 3134,
+      "duration_seconds": 48
+    },
+    {
+      "invoice_id": "INV-2026-08140",
+      "invoice_number": "INV-2026-08140",
+      "supplier_id": "sup-001",
+      "case": {
+        "finding_id": "finding-inv-2026-08140",
+        "title": "INV-2026-08140: Matched production",
+        "summary": "Base production run matches PO quantity, approved batch record, and contracted conversion fee."
+      },
+      "decision": "approve",
+      "confidence": 0.95,
+      "money_at_risk": "0.00",
+      "evidence_ids": [
+        "ev-inv-2026-08140-01",
+        "ev-inv-2026-08140-02"
+      ],
+      "reasoning": "Base production run matches PO quantity, approved batch record, and contracted conversion fee.",
+      "run_summary": "Approve INV-2026-08140: $0.00 at risk across 1 finding(s).",
+      "decision_governance": {
+        "source": "policy",
+        "model_decision": "approve",
+        "policy_decision": "approve",
+        "status": "approved",
+        "grounding_state": "grounded",
+        "overridden": false
+      },
+      "expert_evidence": [
+        {
+          "agent": "contract-policy-expert",
+          "plane": "foundryiq",
+          "summary": "Supplier rate card + invoice reconciliation policy satisfied.",
+          "evidence": [
+            {
+              "claim": "Statement of Work: Aster Ridge Biomanufacturing governs the matched production terms billed on INV-2026-08140.",
+              "classification": "confidential",
+              "confidence": 0.86,
+              "source_ref": "data/contracts/source-markdown/sup-001-aster-ridge-biomanufacturing-sow.md",
+              "supports": "approve"
+            },
+            {
+              "claim": "Invoice Reconciliation Policy applies to this matched production finding.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/policies/source-markdown/invoice-reconciliation-policy.md",
+              "supports": "approve"
+            }
+          ],
+          "unsupported": []
+        },
+        {
+          "agent": "operations-data-expert",
+          "plane": "fabriciq",
+          "summary": "Operational records reviewed for INV-2026-08140.",
+          "evidence": [
+            {
+              "claim": "PO supports review of: Base production run matches PO quantity, approved batch record, and contracted conversion fee.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "ledgerfield://operational-evidence/INV-2026-08140/po",
+              "supports": "approve"
+            },
+            {
+              "claim": "batch record supports review of: Base production run matches PO quantity, approved batch record, and contracted conversion fee.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "ledgerfield://operational-evidence/INV-2026-08140/batch_record",
+              "supports": "approve"
+            },
+            {
+              "claim": "INV-2026-08140 totals $512,000.00 across 2 lines.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/waypoint/invoices/html/sup-001-inv-2026-08140.html",
+              "supports": "approve"
+            }
+          ],
+          "unsupported": []
+        }
+      ],
+      "draft": null,
+      "provenance": "adapted: CPA1 eval shape, claims from this invoice's seed rows only",
+      "started_minutes_before_anchor": 2923,
+      "duration_seconds": 41
+    },
+    {
+      "invoice_id": "INV-2026-08177",
+      "invoice_number": "INV-2026-08177",
+      "supplier_id": "sup-004",
+      "case": {
+        "finding_id": "finding-inv-2026-08177",
+        "title": "INV-2026-08177: API handling",
+        "summary": "Unapproved API handling fee lacks a matching batch authorization for the sensitive ingredient."
+      },
+      "decision": "escalate",
+      "confidence": 0.88,
+      "money_at_risk": "92000.00",
+      "evidence_ids": [
+        "ev-inv-2026-08177-01"
+      ],
+      "reasoning": "Unapproved API handling fee lacks a matching batch authorization for the sensitive ingredient.",
+      "run_summary": "Escalate INV-2026-08177: $92,000.00 at risk across 1 finding(s).",
+      "decision_governance": {
+        "source": "policy",
+        "model_decision": "escalate",
+        "policy_decision": "escalate",
+        "status": "escalate",
+        "grounding_state": "grounded",
+        "overridden": false
+      },
+      "expert_evidence": [
+        {
+          "agent": "contract-policy-expert",
+          "plane": "foundryiq",
+          "summary": "API supply agreement + sensitive-material authorization policy.",
+          "evidence": [
+            {
+              "claim": "API Supply Agreement: Meridian API Works governs the api handling terms billed on INV-2026-08177.",
+              "classification": "confidential",
+              "confidence": 0.86,
+              "source_ref": "data/contracts/source-markdown/sup-004-meridian-api-works-supply-agreement.md",
+              "supports": "escalate"
+            },
+            {
+              "claim": "Invoice Reconciliation Policy applies to this api handling finding.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/policies/source-markdown/invoice-reconciliation-policy.md",
+              "supports": "escalate"
+            },
+            {
+              "claim": "Invoice Dispute and Recovery Procedure applies to this api handling finding.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/policies/source-markdown/invoice-dispute-and-recovery-procedure.md",
+              "supports": "escalate"
+            }
+          ],
+          "unsupported": []
+        },
+        {
+          "agent": "operations-data-expert",
+          "plane": "fabriciq",
+          "summary": "Operational records reviewed for INV-2026-08177.",
+          "evidence": [
+            {
+              "claim": "Batch record supports review of: Unapproved API handling fee lacks a matching batch authorization for the sensitive ingredient.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "ledgerfield://operational-evidence/INV-2026-08177/batch_record",
+              "supports": "escalate"
+            },
+            {
+              "claim": "INV-2026-08177 totals $760,000.00 across 2 lines.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/waypoint/invoices/html/sup-004-inv-2026-08177.html",
+              "supports": "escalate"
+            }
+          ],
+          "unsupported": []
+        }
+      ],
+      "draft": {
+        "draft_type": "escalation_packet",
+        "title": "Escalation: INV-2026-08177 ($92,000.00)",
+        "body": "Escalation for INV-2026-08177 (Meridian API Works).\n\nUnapproved API handling fee lacks a matching batch authorization for the sensitive ingredient.\n\nAmount at issue: $92,000.00.\nBasis: API supply agreement + sensitive-material authorization policy.",
+        "metadata": {}
+      },
+      "provenance": "adapted: CPA1 eval shape, claims from this invoice's seed rows only",
+      "started_minutes_before_anchor": 2712,
+      "duration_seconds": 75
+    },
+    {
+      "invoice_id": "INV-2026-08201",
+      "invoice_number": "INV-2026-08201",
+      "supplier_id": "sup-003",
+      "case": {
+        "finding_id": "finding-inv-2026-08201",
+        "title": "INV-2026-08201: Approved surge work",
+        "summary": "Expedited packaging line changeover matches a documented prescription-surge approval."
+      },
+      "decision": "approve",
+      "confidence": 0.95,
+      "money_at_risk": "0.00",
+      "evidence_ids": [
+        "ev-inv-2026-08201-01"
+      ],
+      "reasoning": "Expedited packaging line changeover matches a documented prescription-surge approval.",
+      "run_summary": "Approve INV-2026-08201: $0.00 at risk across 1 finding(s).",
+      "decision_governance": {
+        "source": "policy",
+        "model_decision": "approve",
+        "policy_decision": "approve",
+        "status": "approved",
+        "grounding_state": "grounded",
+        "overridden": false
+      },
+      "expert_evidence": [
+        {
+          "agent": "contract-policy-expert",
+          "plane": "foundryiq",
+          "summary": "Packaging agreement + documented surge approval policy satisfied.",
+          "evidence": [
+            {
+              "claim": "Packaging and Serialization Agreement: HelioPack Pharma Services governs the approved surge work terms billed on INV-2026-08201.",
+              "classification": "confidential",
+              "confidence": 0.86,
+              "source_ref": "data/contracts/source-markdown/sup-003-heliopack-pharma-services-packaging-agreement.md",
+              "supports": "approve"
+            },
+            {
+              "claim": "Invoice Reconciliation Policy applies to this approved surge work finding.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/policies/source-markdown/invoice-reconciliation-policy.md",
+              "supports": "approve"
+            }
+          ],
+          "unsupported": []
+        },
+        {
+          "agent": "operations-data-expert",
+          "plane": "fabriciq",
+          "summary": "Operational records reviewed for INV-2026-08201.",
+          "evidence": [
+            {
+              "claim": "Approval email supports review of: Expedited packaging line changeover matches a documented prescription-surge approval.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "ledgerfield://operational-evidence/INV-2026-08201/approval_email",
+              "supports": "approve"
+            },
+            {
+              "claim": "INV-2026-08201 totals $148,000.00 across 2 lines.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/waypoint/invoices/html/sup-003-inv-2026-08201.html",
+              "supports": "approve"
+            }
+          ],
+          "unsupported": []
+        }
+      ],
+      "draft": null,
+      "provenance": "adapted: CPA1 eval shape, claims from this invoice's seed rows only",
+      "started_minutes_before_anchor": 2501,
+      "duration_seconds": 68
+    },
+    {
+      "invoice_id": "INV-2026-08244",
+      "invoice_number": "INV-2026-08244",
+      "supplier_id": "sup-003",
+      "case": {
+        "finding_id": "finding-inv-2026-08244",
+        "title": "INV-2026-08244: Packaging changeover",
+        "summary": "Packaging line changeover was billed for an IP-sensitive SKU without an approved purchase order."
+      },
+      "decision": "recover",
+      "confidence": 0.93,
+      "money_at_risk": "12800.00",
+      "evidence_ids": [
+        "ev-inv-2026-08244-01",
+        "ev-inv-2026-08244-02"
+      ],
+      "reasoning": "Packaging line changeover was billed for an IP-sensitive SKU without an approved purchase order.",
+      "run_summary": "Recover INV-2026-08244: $12,800.00 at risk across 1 finding(s).",
+      "decision_governance": {
+        "source": "policy",
+        "model_decision": "recover",
+        "policy_decision": "recover",
+        "status": "recover",
+        "grounding_state": "grounded",
+        "overridden": false
+      },
+      "expert_evidence": [
+        {
+          "agent": "contract-policy-expert",
+          "plane": "foundryiq",
+          "summary": "Packaging agreement + IP-sensitive changeover approval policy.",
+          "evidence": [
+            {
+              "claim": "Packaging and Serialization Agreement: HelioPack Pharma Services governs the packaging changeover terms billed on INV-2026-08244.",
+              "classification": "confidential",
+              "confidence": 0.86,
+              "source_ref": "data/contracts/source-markdown/sup-003-heliopack-pharma-services-packaging-agreement.md",
+              "supports": "recover"
+            },
+            {
+              "claim": "Invoice Reconciliation Policy applies to this packaging changeover finding.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/policies/source-markdown/invoice-reconciliation-policy.md",
+              "supports": "recover"
+            },
+            {
+              "claim": "Invoice Dispute and Recovery Procedure applies to this packaging changeover finding.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/policies/source-markdown/invoice-dispute-and-recovery-procedure.md",
+              "supports": "recover"
+            }
+          ],
+          "unsupported": []
+        },
+        {
+          "agent": "operations-data-expert",
+          "plane": "fabriciq",
+          "summary": "Operational records reviewed for INV-2026-08244.",
+          "evidence": [
+            {
+              "claim": "PDF supports review of: Packaging line changeover was billed for an IP-sensitive SKU without an approved purchase order.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/waypoint/invoices/pdf/sup-003-inv-2026-08244.pdf",
+              "supports": "recover"
+            },
+            {
+              "claim": "production plan supports review of: Packaging line changeover was billed for an IP-sensitive SKU without an approved purchase order.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "ledgerfield://operational-evidence/INV-2026-08244/production_plan",
+              "supports": "recover"
+            },
+            {
+              "claim": "INV-2026-08244 totals $143,000.00 across 2 lines.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/waypoint/invoices/html/sup-003-inv-2026-08244.html",
+              "supports": "recover"
+            }
+          ],
+          "unsupported": []
+        }
+      ],
+      "draft": {
+        "draft_type": "supplier_dispute",
+        "title": "Recovery request: INV-2026-08244 ($12,800.00)",
+        "body": "Recovery request for INV-2026-08244 (HelioPack Pharma Services).\n\nPackaging line changeover was billed for an IP-sensitive SKU without an approved purchase order.\n\nAmount at issue: $12,800.00.\nBasis: Packaging agreement + IP-sensitive changeover approval policy.",
+        "metadata": {}
+      },
+      "provenance": "adapted: CPA1 eval shape, claims from this invoice's seed rows only",
+      "started_minutes_before_anchor": 2290,
+      "duration_seconds": 61
+    },
+    {
+      "invoice_id": "INV-2026-08273",
+      "invoice_number": "INV-2026-08273",
+      "supplier_id": "sup-006",
+      "case": {
+        "finding_id": "finding-inv-2026-08273",
+        "title": "INV-2026-08273: Unmatched invoice",
+        "summary": "Invoice line is missing a PO and batch ID, so it cannot be tied to authorized manufacturing work."
+      },
+      "decision": "review",
+      "confidence": 0.9,
+      "money_at_risk": "11900.00",
+      "evidence_ids": [
+        "ev-inv-2026-08273-01"
+      ],
+      "reasoning": "Invoice line is missing a PO and batch ID, so it cannot be tied to authorized manufacturing work.",
+      "run_summary": "Review INV-2026-08273: $11,900.00 at risk across 1 finding(s).",
+      "decision_governance": {
+        "source": "policy",
+        "model_decision": "review",
+        "policy_decision": "review",
+        "status": "review",
+        "grounding_state": "grounded",
+        "overridden": false
+      },
+      "expert_evidence": [
+        {
+          "agent": "contract-policy-expert",
+          "plane": "foundryiq",
+          "summary": "Manufacturing SOW + minimum PO and batch evidence policy.",
+          "evidence": [
+            {
+              "claim": "Statement of Work: Summit Dose Manufacturing governs the unmatched invoice terms billed on INV-2026-08273.",
+              "classification": "confidential",
+              "confidence": 0.86,
+              "source_ref": "data/contracts/source-markdown/sup-006-summit-dose-manufacturing-sow.md",
+              "supports": "review"
+            },
+            {
+              "claim": "Invoice Reconciliation Policy applies to this unmatched invoice finding.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/policies/source-markdown/invoice-reconciliation-policy.md",
+              "supports": "review"
+            }
+          ],
+          "unsupported": []
+        },
+        {
+          "agent": "operations-data-expert",
+          "plane": "fabriciq",
+          "summary": "Operational records reviewed for INV-2026-08273.",
+          "evidence": [
+            {
+              "claim": "Supplier portal supports review of: Invoice line is missing a PO and batch ID, so it cannot be tied to authorized manufacturing work.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "ledgerfield://operational-evidence/INV-2026-08273/supplier_portal",
+              "supports": "review"
+            },
+            {
+              "claim": "INV-2026-08273 totals $148,000.00 across 2 lines.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/waypoint/invoices/html/sup-006-inv-2026-08273.html",
+              "supports": "review"
+            }
+          ],
+          "unsupported": []
+        }
+      ],
+      "draft": {
+        "draft_type": "finance_review",
+        "title": "Finance review: INV-2026-08273 ($11,900.00)",
+        "body": "Finance review for INV-2026-08273 (Summit Dose Manufacturing).\n\nInvoice line is missing a PO and batch ID, so it cannot be tied to authorized manufacturing work.\n\nAmount at issue: $11,900.00.\nBasis: Manufacturing SOW + minimum PO and batch evidence policy.",
+        "metadata": {}
+      },
+      "provenance": "adapted: CPA1 eval shape, claims from this invoice's seed rows only",
+      "started_minutes_before_anchor": 2079,
+      "duration_seconds": 54
+    },
+    {
+      "invoice_id": "INV-2026-08305",
+      "invoice_number": "INV-2026-08305",
+      "supplier_id": "sup-005",
+      "case": {
+        "finding_id": "finding-inv-2026-08305",
+        "title": "INV-2026-08305: Approved quality work",
+        "summary": "Stability testing surcharge matches the quality protocol attached to the approved batch record."
+      },
+      "decision": "approve",
+      "confidence": 0.95,
+      "money_at_risk": "0.00",
+      "evidence_ids": [
+        "ev-inv-2026-08305-01"
+      ],
+      "reasoning": "Stability testing surcharge matches the quality protocol attached to the approved batch record.",
+      "run_summary": "Approve INV-2026-08305: $0.00 at risk across 1 finding(s).",
+      "decision_governance": {
+        "source": "policy",
+        "model_decision": "approve",
+        "policy_decision": "approve",
+        "status": "approved",
+        "grounding_state": "grounded",
+        "overridden": false
+      },
+      "expert_evidence": [
+        {
+          "agent": "contract-policy-expert",
+          "plane": "foundryiq",
+          "summary": "Testing SOW + quality protocol policy satisfied.",
+          "evidence": [
+            {
+              "claim": "Statement of Work: Crescent GMP Labs governs the approved quality work terms billed on INV-2026-08305.",
+              "classification": "confidential",
+              "confidence": 0.86,
+              "source_ref": "data/contracts/source-markdown/sup-005-crescent-gmp-labs-testing-sow.md",
+              "supports": "approve"
+            },
+            {
+              "claim": "Quality Release and Billability Policy applies to this approved quality work finding.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/policies/source-markdown/quality-release-billability-policy.md",
+              "supports": "approve"
+            }
+          ],
+          "unsupported": []
+        },
+        {
+          "agent": "operations-data-expert",
+          "plane": "fabriciq",
+          "summary": "Operational records reviewed for INV-2026-08305.",
+          "evidence": [
+            {
+              "claim": "QA protocol supports review of: Stability testing surcharge matches the quality protocol attached to the approved batch record.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "ledgerfield://operational-evidence/INV-2026-08305/qa_protocol",
+              "supports": "approve"
+            },
+            {
+              "claim": "INV-2026-08305 totals $96,000.00 across 2 lines.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/waypoint/invoices/html/sup-005-inv-2026-08305.html",
+              "supports": "approve"
+            }
+          ],
+          "unsupported": []
+        }
+      ],
+      "draft": null,
+      "provenance": "adapted: CPA1 eval shape, claims from this invoice's seed rows only",
+      "started_minutes_before_anchor": 1868,
+      "duration_seconds": 47
+    },
+    {
+      "invoice_id": "INV-2026-08338",
+      "invoice_number": "INV-2026-08338",
+      "supplier_id": "sup-012",
+      "case": {
+        "finding_id": "finding-inv-2026-08338",
+        "title": "INV-2026-08338: Tech transfer",
+        "summary": "Tech transfer support fee references process-support work that requires legal and IP review."
+      },
+      "decision": "escalate",
+      "confidence": 0.88,
+      "money_at_risk": "9600.00",
+      "evidence_ids": [
+        "ev-inv-2026-08338-01",
+        "ev-inv-2026-08338-02"
+      ],
+      "reasoning": "Tech transfer support fee references process-support work that requires legal and IP review.",
+      "run_summary": "Escalate INV-2026-08338: $9,600.00 at risk across 1 finding(s).",
+      "decision_governance": {
+        "source": "policy",
+        "model_decision": "escalate",
+        "policy_decision": "escalate",
+        "status": "escalate",
+        "grounding_state": "grounded",
+        "overridden": false
+      },
+      "expert_evidence": [
+        {
+          "agent": "contract-policy-expert",
+          "plane": "foundryiq",
+          "summary": "Tech-transfer SOW + IP/legal escalation policy.",
+          "evidence": [
+            {
+              "claim": "Statement of Work: Pioneer Process Development governs the tech transfer terms billed on INV-2026-08338.",
+              "classification": "confidential",
+              "confidence": 0.86,
+              "source_ref": "data/contracts/source-markdown/sup-012-pioneer-process-development-sow.md",
+              "supports": "escalate"
+            },
+            {
+              "claim": "Invoice Reconciliation Policy applies to this tech transfer finding.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/policies/source-markdown/invoice-reconciliation-policy.md",
+              "supports": "escalate"
+            },
+            {
+              "claim": "Invoice Dispute and Recovery Procedure applies to this tech transfer finding.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/policies/source-markdown/invoice-dispute-and-recovery-procedure.md",
+              "supports": "escalate"
+            }
+          ],
+          "unsupported": []
+        },
+        {
+          "agent": "operations-data-expert",
+          "plane": "fabriciq",
+          "summary": "Operational records reviewed for INV-2026-08338.",
+          "evidence": [
+            {
+              "claim": "email supports review of: Tech transfer support fee references process-support work that requires legal and IP review.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "ledgerfield://operational-evidence/INV-2026-08338/email",
+              "supports": "escalate"
+            },
+            {
+              "claim": "INV-2026-08338 totals $128,000.00 across 2 lines.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/waypoint/invoices/html/sup-012-inv-2026-08338.html",
+              "supports": "escalate"
+            }
+          ],
+          "unsupported": []
+        }
+      ],
+      "draft": {
+        "draft_type": "escalation_packet",
+        "title": "Escalation: INV-2026-08338 ($9,600.00)",
+        "body": "Escalation for INV-2026-08338 (Pioneer Process Development).\n\nTech transfer support fee references process-support work that requires legal and IP review.\n\nAmount at issue: $9,600.00.\nBasis: Tech-transfer SOW + IP/legal escalation policy.",
+        "metadata": {}
+      },
+      "provenance": "adapted: CPA1 eval shape, claims from this invoice's seed rows only",
+      "started_minutes_before_anchor": 1657,
+      "duration_seconds": 40
+    },
+    {
+      "invoice_id": "INV-ANN-2608",
+      "invoice_number": "INV-ANN-2608",
+      "supplier_id": "sup-016",
+      "case": {
+        "finding_id": "finding-inv-ann-2608",
+        "title": "INV-ANN-2608: Matched production",
+        "summary": "Billed $3.85 per bottle for 40,000 bottles, matching the MSA Schedule A rate in force before 1 Oct 2026."
+      },
+      "decision": "approve",
+      "confidence": 0.95,
+      "money_at_risk": "0.00",
+      "evidence_ids": [
+        "ev-inv-ann-2608-01",
+        "ev-inv-ann-2608-02"
+      ],
+      "reasoning": "Billed $3.85 per bottle for 40,000 bottles, matching the MSA Schedule A rate in force before 1 Oct 2026.",
+      "run_summary": "Approve INV-ANN-2608: $0.00 at risk across 1 finding(s).",
+      "decision_governance": {
+        "source": "policy",
+        "model_decision": "approve",
+        "policy_decision": "approve",
+        "status": "approved",
+        "grounding_state": "grounded",
+        "overridden": false
+      },
+      "expert_evidence": [
+        {
+          "agent": "contract-policy-expert",
+          "plane": "foundryiq",
+          "summary": "The MSA rate of $3.85 per bottle was in force on this invoice date.",
+          "evidence": [
+            {
+              "claim": "Schedule A sets USD 3.85 per bottle for TRX-20-30; prices change only by a written amendment.",
+              "classification": "confidential",
+              "confidence": 0.86,
+              "source_ref": "data/contracts/source-markdown/sup-016-annterra-pharma-master-supply-agreement.md#3-pricing-schedule-a",
+              "supports": "approve"
+            },
+            {
+              "claim": "Amendment 2 sets USD 3.40 per bottle for product delivered on or after 1 October 2026.",
+              "classification": "confidential",
+              "confidence": 0.86,
+              "source_ref": "data/contracts/source-markdown/sup-016-annterra-pharma-msa-amendment-2.md#2-unit-price-change",
+              "supports": "approve"
+            }
+          ],
+          "unsupported": []
+        },
+        {
+          "agent": "operations-data-expert",
+          "plane": "fabriciq",
+          "summary": "Invoice line and PO match on SKU, quantity and unit price.",
+          "evidence": [
+            {
+              "claim": "INV-ANN-2608 bills 40,000 bottles of TRX-20-30 at $3.85 against PO-CAL-24-1183; the contracted rate for 2026-08-31 is $3.85, within contract.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/waypoint/invoices/html/sup-016-inv-ann-2608.html",
+              "supports": "approve"
+            },
+            {
+              "claim": "Accounts Payable status: Paid.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "ledgerfield://operational-evidence/INV-ANN-2608/po",
+              "supports": "approve"
+            }
+          ],
+          "unsupported": []
+        }
+      ],
+      "draft": null,
+      "provenance": "adapted from the stage script; claims quote the seed, contracts and workbook",
+      "started_minutes_before_anchor": 1446,
+      "duration_seconds": 74
+    },
+    {
+      "invoice_id": "INV-2026-08392",
+      "invoice_number": "INV-2026-08392",
+      "supplier_id": "sup-011",
+      "case": {
+        "finding_id": "finding-inv-2026-08392",
+        "title": "INV-2026-08392: Batch reconciliation",
+        "summary": "Batch record reconciliation fee begins before the documented deviation closure timestamp."
+      },
+      "decision": "review",
+      "confidence": 0.9,
+      "money_at_risk": "7400.00",
+      "evidence_ids": [
+        "ev-inv-2026-08392-01"
+      ],
+      "reasoning": "Batch record reconciliation fee begins before the documented deviation closure timestamp.",
+      "run_summary": "Review INV-2026-08392: $7,400.00 at risk across 1 finding(s).",
+      "decision_governance": {
+        "source": "policy",
+        "model_decision": "review",
+        "policy_decision": "review",
+        "status": "review",
+        "grounding_state": "grounded",
+        "overridden": false
+      },
+      "expert_evidence": [
+        {
+          "agent": "contract-policy-expert",
+          "plane": "foundryiq",
+          "summary": "Sterilization agreement + quality release timing policy.",
+          "evidence": [
+            {
+              "claim": "Sterilization Services Agreement: LumaSterile Services governs the batch reconciliation terms billed on INV-2026-08392.",
+              "classification": "confidential",
+              "confidence": 0.86,
+              "source_ref": "data/contracts/source-markdown/sup-011-lumasterile-services-sterilization-agreement.md",
+              "supports": "review"
+            },
+            {
+              "claim": "Quality Release and Billability Policy applies to this batch reconciliation finding.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/policies/source-markdown/quality-release-billability-policy.md",
+              "supports": "review"
+            }
+          ],
+          "unsupported": []
+        },
+        {
+          "agent": "operations-data-expert",
+          "plane": "fabriciq",
+          "summary": "Operational records reviewed for INV-2026-08392.",
+          "evidence": [
+            {
+              "claim": "Deviation log supports review of: Batch record reconciliation fee begins before the documented deviation closure timestamp.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "ledgerfield://operational-evidence/INV-2026-08392/deviation_log",
+              "supports": "review"
+            },
+            {
+              "claim": "INV-2026-08392 totals $96,000.00 across 2 lines.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/waypoint/invoices/html/sup-011-inv-2026-08392.html",
+              "supports": "review"
+            }
+          ],
+          "unsupported": []
+        }
+      ],
+      "draft": {
+        "draft_type": "finance_review",
+        "title": "Finance review: INV-2026-08392 ($7,400.00)",
+        "body": "Finance review for INV-2026-08392 (LumaSterile Services).\n\nBatch record reconciliation fee begins before the documented deviation closure timestamp.\n\nAmount at issue: $7,400.00.\nBasis: Sterilization agreement + quality release timing policy.",
+        "metadata": {}
+      },
+      "provenance": "adapted: CPA1 eval shape, claims from this invoice's seed rows only",
+      "started_minutes_before_anchor": 1235,
+      "duration_seconds": 67
+    },
+    {
+      "invoice_id": "INV-2026-08411",
+      "invoice_number": "INV-2026-08411",
+      "supplier_id": "sup-006",
+      "case": {
+        "finding_id": "finding-inv-2026-08411",
+        "title": "INV-2026-08411: Rate-card minimum",
+        "summary": "Minimum batch charge applied correctly under the supplier rate card."
+      },
+      "decision": "approve",
+      "confidence": 0.95,
+      "money_at_risk": "0.00",
+      "evidence_ids": [
+        "ev-inv-2026-08411-01"
+      ],
+      "reasoning": "Minimum batch charge applied correctly under the supplier rate card.",
+      "run_summary": "Approve INV-2026-08411: $0.00 at risk across 1 finding(s).",
+      "decision_governance": {
+        "source": "policy",
+        "model_decision": "approve",
+        "policy_decision": "approve",
+        "status": "approved",
+        "grounding_state": "grounded",
+        "overridden": false
+      },
+      "expert_evidence": [
+        {
+          "agent": "contract-policy-expert",
+          "plane": "foundryiq",
+          "summary": "Supplier rate-card minimum + invoice reconciliation policy satisfied.",
+          "evidence": [
+            {
+              "claim": "Statement of Work: Summit Dose Manufacturing governs the rate-card minimum terms billed on INV-2026-08411.",
+              "classification": "confidential",
+              "confidence": 0.86,
+              "source_ref": "data/contracts/source-markdown/sup-006-summit-dose-manufacturing-sow.md",
+              "supports": "approve"
+            },
+            {
+              "claim": "Invoice Reconciliation Policy applies to this rate-card minimum finding.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/policies/source-markdown/invoice-reconciliation-policy.md",
+              "supports": "approve"
+            }
+          ],
+          "unsupported": []
+        },
+        {
+          "agent": "operations-data-expert",
+          "plane": "fabriciq",
+          "summary": "Operational records reviewed for INV-2026-08411.",
+          "evidence": [
+            {
+              "claim": "INV-2026-08411 totals $88,000.00 across 2 lines.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/waypoint/invoices/html/sup-006-inv-2026-08411.html",
+              "supports": "approve"
+            }
+          ],
+          "unsupported": []
+        }
+      ],
+      "draft": null,
+      "provenance": "adapted: CPA1 eval shape, claims from this invoice's seed rows only",
+      "started_minutes_before_anchor": 1024,
+      "duration_seconds": 60
+    },
+    {
+      "invoice_id": "INV-2026-08462",
+      "invoice_number": "INV-2026-08462",
+      "supplier_id": "sup-008",
+      "case": {
+        "finding_id": "finding-inv-2026-08462",
+        "title": "INV-2026-08462: Duplicate invoice",
+        "summary": "Duplicate invoice number submitted through both EDI and supplier portal."
+      },
+      "decision": "recover",
+      "confidence": 0.93,
+      "money_at_risk": "28500.00",
+      "evidence_ids": [
+        "ev-inv-2026-08462-01",
+        "ev-inv-2026-08462-02"
+      ],
+      "reasoning": "Duplicate invoice number submitted through both EDI and supplier portal.",
+      "run_summary": "Recover INV-2026-08462: $28,500.00 at risk across 1 finding(s).",
+      "decision_governance": {
+        "source": "policy",
+        "model_decision": "recover",
+        "policy_decision": "recover",
+        "status": "recover",
+        "grounding_state": "grounded",
+        "overridden": false
+      },
+      "expert_evidence": [
+        {
+          "agent": "contract-policy-expert",
+          "plane": "foundryiq",
+          "summary": "Logistics agreement + duplicate submission recovery policy.",
+          "evidence": [
+            {
+              "claim": "Cold Chain Logistics Agreement: Valence Cold Chain Logistics governs the duplicate invoice terms billed on INV-2026-08462.",
+              "classification": "confidential",
+              "confidence": 0.86,
+              "source_ref": "data/contracts/source-markdown/sup-008-valence-cold-chain-logistics-agreement.md",
+              "supports": "recover"
+            },
+            {
+              "claim": "Invoice Reconciliation Policy applies to this duplicate invoice finding.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/policies/source-markdown/invoice-reconciliation-policy.md",
+              "supports": "recover"
+            },
+            {
+              "claim": "Invoice Dispute and Recovery Procedure applies to this duplicate invoice finding.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/policies/source-markdown/invoice-dispute-and-recovery-procedure.md",
+              "supports": "recover"
+            }
+          ],
+          "unsupported": []
+        },
+        {
+          "agent": "operations-data-expert",
+          "plane": "fabriciq",
+          "summary": "Operational records reviewed for INV-2026-08462.",
+          "evidence": [
+            {
+              "claim": "EDI supports review of: Duplicate invoice number submitted through both EDI and supplier portal.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "ledgerfield://operational-evidence/INV-2026-08462/edi",
+              "supports": "recover"
+            },
+            {
+              "claim": "portal supports review of: Duplicate invoice number submitted through both EDI and supplier portal.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "ledgerfield://operational-evidence/INV-2026-08462/portal",
+              "supports": "recover"
+            },
+            {
+              "claim": "INV-2026-08462 totals $190,000.00 across 2 lines.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/waypoint/invoices/html/sup-008-inv-2026-08462.html",
+              "supports": "recover"
+            }
+          ],
+          "unsupported": []
+        }
+      ],
+      "draft": {
+        "draft_type": "supplier_dispute",
+        "title": "Recovery request: INV-2026-08462 ($28,500.00)",
+        "body": "Recovery request for INV-2026-08462 (Valence Cold Chain Logistics).\n\nDuplicate invoice number submitted through both EDI and supplier portal.\n\nAmount at issue: $28,500.00.\nBasis: Logistics agreement + duplicate submission recovery policy.",
+        "metadata": {}
+      },
+      "provenance": "adapted: CPA1 eval shape, claims from this invoice's seed rows only",
+      "started_minutes_before_anchor": 813,
+      "duration_seconds": 53
+    },
+    {
+      "invoice_id": "INV-2026-08507",
+      "invoice_number": "INV-2026-08507",
+      "supplier_id": "sup-007",
+      "case": {
+        "finding_id": "finding-inv-2026-08507",
+        "title": "INV-2026-08507: Storage condition",
+        "summary": "Cold-chain storage surcharge lacks a temperature-control requirement on the approved batch profile."
+      },
+      "decision": "recover",
+      "confidence": 0.93,
+      "money_at_risk": "6100.00",
+      "evidence_ids": [
+        "ev-inv-2026-08507-01"
+      ],
+      "reasoning": "Cold-chain storage surcharge lacks a temperature-control requirement on the approved batch profile.",
+      "run_summary": "Recover INV-2026-08507: $6,100.00 at risk across 1 finding(s).",
+      "decision_governance": {
+        "source": "policy",
+        "model_decision": "recover",
+        "policy_decision": "recover",
+        "status": "recover",
+        "grounding_state": "grounded",
+        "overridden": false
+      },
+      "expert_evidence": [
+        {
+          "agent": "contract-policy-expert",
+          "plane": "foundryiq",
+          "summary": "Clinical supply storage terms + minimum evidence policy.",
+          "evidence": [
+            {
+              "claim": "Clinical Supply Services Agreement: Orchid Clinical Supply governs the storage condition terms billed on INV-2026-08507.",
+              "classification": "confidential",
+              "confidence": 0.86,
+              "source_ref": "data/contracts/source-markdown/sup-007-orchid-clinical-supply-services-agreement.md",
+              "supports": "recover"
+            },
+            {
+              "claim": "Invoice Reconciliation Policy applies to this storage condition finding.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/policies/source-markdown/invoice-reconciliation-policy.md",
+              "supports": "recover"
+            }
+          ],
+          "unsupported": []
+        },
+        {
+          "agent": "operations-data-expert",
+          "plane": "fabriciq",
+          "summary": "Operational records reviewed for INV-2026-08507.",
+          "evidence": [
+            {
+              "claim": "Batch profile supports review of: Cold-chain storage surcharge lacks a temperature-control requirement on the approved batch profile.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "ledgerfield://operational-evidence/INV-2026-08507/batch_profile",
+              "supports": "recover"
+            },
+            {
+              "claim": "INV-2026-08507 totals $84,000.00 across 2 lines.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/waypoint/invoices/html/sup-007-inv-2026-08507.html",
+              "supports": "recover"
+            }
+          ],
+          "unsupported": []
+        }
+      ],
+      "draft": {
+        "draft_type": "supplier_dispute",
+        "title": "Recovery request: INV-2026-08507 ($6,100.00)",
+        "body": "Recovery request for INV-2026-08507 (Orchid Clinical Supply).\n\nCold-chain storage surcharge lacks a temperature-control requirement on the approved batch profile.\n\nAmount at issue: $6,100.00.\nBasis: Clinical supply storage terms + minimum evidence policy.",
+        "metadata": {}
+      },
+      "provenance": "adapted: CPA1 eval shape, claims from this invoice's seed rows only",
+      "started_minutes_before_anchor": 602,
+      "duration_seconds": 46
+    },
+    {
+      "invoice_id": "INV-2026-08549",
+      "invoice_number": "INV-2026-08549",
+      "supplier_id": "sup-014",
+      "case": {
+        "finding_id": "finding-inv-2026-08549",
+        "title": "INV-2026-08549: Matched conversion",
+        "summary": "Conversion fee aligns to the negotiated manufacturing rate table after volume discount is applied."
+      },
+      "decision": "approve",
+      "confidence": 0.95,
+      "money_at_risk": "0.00",
+      "evidence_ids": [
+        "ev-inv-2026-08549-01"
+      ],
+      "reasoning": "Conversion fee aligns to the negotiated manufacturing rate table after volume discount is applied.",
+      "run_summary": "Approve INV-2026-08549: $0.00 at risk across 1 finding(s).",
+      "decision_governance": {
+        "source": "policy",
+        "model_decision": "approve",
+        "policy_decision": "approve",
+        "status": "approved",
+        "grounding_state": "grounded",
+        "overridden": false
+      },
+      "expert_evidence": [
+        {
+          "agent": "contract-policy-expert",
+          "plane": "foundryiq",
+          "summary": "Regional manufacturing rate table + reconciliation policy satisfied.",
+          "evidence": [
+            {
+              "claim": "Regional Manufacturing Statement of Work: Atlas Regional Manufacturing governs the matched conversion terms billed on INV-2026-08549.",
+              "classification": "confidential",
+              "confidence": 0.86,
+              "source_ref": "data/contracts/source-markdown/sup-014-atlas-regional-manufacturing-sow.md",
+              "supports": "approve"
+            },
+            {
+              "claim": "Invoice Reconciliation Policy applies to this matched conversion finding.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/policies/source-markdown/invoice-reconciliation-policy.md",
+              "supports": "approve"
+            }
+          ],
+          "unsupported": []
+        },
+        {
+          "agent": "operations-data-expert",
+          "plane": "fabriciq",
+          "summary": "Operational records reviewed for INV-2026-08549.",
+          "evidence": [
+            {
+              "claim": "INV-2026-08549 totals $405,000.00 across 2 lines.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/waypoint/invoices/html/sup-014-inv-2026-08549.html",
+              "supports": "approve"
+            }
+          ],
+          "unsupported": []
+        }
+      ],
+      "draft": null,
+      "provenance": "adapted: CPA1 eval shape, claims from this invoice's seed rows only",
+      "started_minutes_before_anchor": 391,
+      "duration_seconds": 39
+    },
+    {
+      "invoice_id": "INV-2026-08602",
+      "invoice_number": "INV-2026-08602",
+      "supplier_id": "sup-001",
+      "case": {
+        "finding_id": "finding-inv-2026-08602",
+        "title": "INV-2026-08602: Overtime premium",
+        "summary": "Unapproved overtime premium appears on a commercial-scale batch that did not have surge authorization."
+      },
+      "decision": "recover",
+      "confidence": 0.93,
+      "money_at_risk": "8300.00",
+      "evidence_ids": [
+        "ev-inv-2026-08602-01"
+      ],
+      "reasoning": "Unapproved overtime premium appears on a commercial-scale batch that did not have surge authorization.",
+      "run_summary": "Recover INV-2026-08602: $8,300.00 at risk across 1 finding(s).",
+      "decision_governance": {
+        "source": "policy",
+        "model_decision": "recover",
+        "policy_decision": "recover",
+        "status": "recover",
+        "grounding_state": "grounded",
+        "overridden": false
+      },
+      "expert_evidence": [
+        {
+          "agent": "contract-policy-expert",
+          "plane": "foundryiq",
+          "summary": "Manufacturing SOW + overtime and surge approval policies.",
+          "evidence": [
+            {
+              "claim": "Statement of Work: Aster Ridge Biomanufacturing governs the overtime premium terms billed on INV-2026-08602.",
+              "classification": "confidential",
+              "confidence": 0.86,
+              "source_ref": "data/contracts/source-markdown/sup-001-aster-ridge-biomanufacturing-sow.md",
+              "supports": "recover"
+            },
+            {
+              "claim": "Invoice Reconciliation Policy applies to this overtime premium finding.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/policies/source-markdown/invoice-reconciliation-policy.md",
+              "supports": "recover"
+            },
+            {
+              "claim": "Invoice Dispute and Recovery Procedure applies to this overtime premium finding.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/policies/source-markdown/invoice-dispute-and-recovery-procedure.md",
+              "supports": "recover"
+            }
+          ],
+          "unsupported": []
+        },
+        {
+          "agent": "operations-data-expert",
+          "plane": "fabriciq",
+          "summary": "Operational records reviewed for INV-2026-08602.",
+          "evidence": [
+            {
+              "claim": "Production schedule supports review of: Unapproved overtime premium appears on a commercial-scale batch that did not have surge authorization.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "ledgerfield://operational-evidence/INV-2026-08602/production_schedule",
+              "supports": "recover"
+            },
+            {
+              "claim": "INV-2026-08602 totals $132,000.00 across 2 lines.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/waypoint/invoices/html/sup-001-inv-2026-08602.html",
+              "supports": "recover"
+            }
+          ],
+          "unsupported": []
+        }
+      ],
+      "draft": {
+        "draft_type": "supplier_dispute",
+        "title": "Recovery request: INV-2026-08602 ($8,300.00)",
+        "body": "Recovery request for INV-2026-08602 (Aster Ridge Biomanufacturing).\n\nUnapproved overtime premium appears on a commercial-scale batch that did not have surge authorization.\n\nAmount at issue: $8,300.00.\nBasis: Manufacturing SOW + overtime and surge approval policies.",
+        "metadata": {}
+      },
+      "provenance": "adapted: CPA1 eval shape, claims from this invoice's seed rows only",
+      "started_minutes_before_anchor": 153,
+      "duration_seconds": 73
+    },
+    {
+      "invoice_id": "INV-2026-08644",
+      "invoice_number": "INV-2026-08644",
+      "supplier_id": "sup-006",
+      "case": {
+        "finding_id": "finding-inv-2026-08644",
+        "title": "INV-2026-08644: Matched cleaning",
+        "summary": "Validated cleaning charge is expected between protected SKU campaigns and appears in the approved batch plan."
+      },
+      "decision": "approve",
+      "confidence": 0.95,
+      "money_at_risk": "0.00",
+      "evidence_ids": [
+        "ev-inv-2026-08644-01"
+      ],
+      "reasoning": "Validated cleaning charge is expected between protected SKU campaigns and appears in the approved batch plan.",
+      "run_summary": "Approve INV-2026-08644: $0.00 at risk across 1 finding(s).",
+      "decision_governance": {
+        "source": "policy",
+        "model_decision": "approve",
+        "policy_decision": "approve",
+        "status": "approved",
+        "grounding_state": "grounded",
+        "overridden": false
+      },
+      "expert_evidence": [
+        {
+          "agent": "contract-policy-expert",
+          "plane": "foundryiq",
+          "summary": "Manufacturing SOW cleaning terms + quality batch-plan policy satisfied.",
+          "evidence": [
+            {
+              "claim": "Statement of Work: Summit Dose Manufacturing governs the matched cleaning terms billed on INV-2026-08644.",
+              "classification": "confidential",
+              "confidence": 0.86,
+              "source_ref": "data/contracts/source-markdown/sup-006-summit-dose-manufacturing-sow.md",
+              "supports": "approve"
+            },
+            {
+              "claim": "Quality Release and Billability Policy applies to this matched cleaning finding.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/policies/source-markdown/quality-release-billability-policy.md",
+              "supports": "approve"
+            }
+          ],
+          "unsupported": []
+        },
+        {
+          "agent": "operations-data-expert",
+          "plane": "fabriciq",
+          "summary": "Operational records reviewed for INV-2026-08644.",
+          "evidence": [
+            {
+              "claim": "Batch plan supports review of: Validated cleaning charge is expected between protected SKU campaigns and appears in the approved batch plan.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "ledgerfield://operational-evidence/INV-2026-08644/batch_plan",
+              "supports": "approve"
+            },
+            {
+              "claim": "INV-2026-08644 totals $132,000.00 across 2 lines.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/waypoint/invoices/html/sup-006-inv-2026-08644.html",
+              "supports": "approve"
+            }
+          ],
+          "unsupported": []
+        }
+      ],
+      "draft": null,
+      "provenance": "adapted: CPA1 eval shape, claims from this invoice's seed rows only",
+      "started_minutes_before_anchor": 126,
+      "duration_seconds": 66
+    },
+    {
+      "invoice_id": "INV-2026-08690",
+      "invoice_number": "INV-2026-08690",
+      "supplier_id": "sup-002",
+      "case": {
+        "finding_id": "finding-inv-2026-08690",
+        "title": "INV-2026-08690: Quality hold",
+        "summary": "Supplier billed deviation support beyond the approved quality hold window, but closure evidence is missing."
+      },
+      "decision": "review",
+      "confidence": 0.9,
+      "money_at_risk": "5200.00",
+      "evidence_ids": [
+        "ev-inv-2026-08690-01"
+      ],
+      "reasoning": "Supplier billed deviation support beyond the approved quality hold window, but closure evidence is missing.",
+      "run_summary": "Review INV-2026-08690: $5,200.00 at risk across 1 finding(s).",
+      "decision_governance": {
+        "source": "policy",
+        "model_decision": "review",
+        "policy_decision": "review",
+        "status": "review",
+        "grounding_state": "grounded",
+        "overridden": false
+      },
+      "expert_evidence": [
+        {
+          "agent": "contract-policy-expert",
+          "plane": "foundryiq",
+          "summary": "Quality agreement + hold-window and dispute policies.",
+          "evidence": [
+            {
+              "claim": "Quality Agreement and Billing Addendum: Northstar Fill Finish governs the quality hold terms billed on INV-2026-08690.",
+              "classification": "confidential",
+              "confidence": 0.86,
+              "source_ref": "data/contracts/source-markdown/sup-002-northstar-fill-finish-quality-agreement.md",
+              "supports": "review"
+            },
+            {
+              "claim": "Quality Release and Billability Policy applies to this quality hold finding.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/policies/source-markdown/quality-release-billability-policy.md",
+              "supports": "review"
+            },
+            {
+              "claim": "Invoice Dispute and Recovery Procedure applies to this quality hold finding.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/policies/source-markdown/invoice-dispute-and-recovery-procedure.md",
+              "supports": "review"
+            }
+          ],
+          "unsupported": []
+        },
+        {
+          "agent": "operations-data-expert",
+          "plane": "fabriciq",
+          "summary": "Operational records reviewed for INV-2026-08690.",
+          "evidence": [
+            {
+              "claim": "QA hold log supports review of: Supplier billed deviation support beyond the approved quality hold window, but closure evidence is missing.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "ledgerfield://operational-evidence/INV-2026-08690/qa_hold_log",
+              "supports": "review"
+            },
+            {
+              "claim": "INV-2026-08690 totals $112,000.00 across 2 lines.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/waypoint/invoices/html/sup-002-inv-2026-08690.html",
+              "supports": "review"
+            }
+          ],
+          "unsupported": []
+        }
+      ],
+      "draft": {
+        "draft_type": "finance_review",
+        "title": "Finance review: INV-2026-08690 ($5,200.00)",
+        "body": "Finance review for INV-2026-08690 (Northstar Fill Finish).\n\nSupplier billed deviation support beyond the approved quality hold window, but closure evidence is missing.\n\nAmount at issue: $5,200.00.\nBasis: Quality agreement + hold-window and dispute policies.",
+        "metadata": {}
+      },
+      "provenance": "adapted: CPA1 eval shape, claims from this invoice's seed rows only",
+      "started_minutes_before_anchor": 99,
+      "duration_seconds": 59
+    },
+    {
+      "invoice_id": "INV-ANN-2609",
+      "invoice_number": "INV-ANN-2609",
+      "supplier_id": "sup-016",
+      "case": {
+        "finding_id": "finding-inv-ann-2609",
+        "title": "INV-ANN-2609: Matched production",
+        "summary": "Billed $3.85 per bottle for 43,000 bottles, matching the MSA Schedule A rate in force before 1 Oct 2026."
+      },
+      "decision": "approve",
+      "confidence": 0.95,
+      "money_at_risk": "0.00",
+      "evidence_ids": [
+        "ev-inv-ann-2609-01",
+        "ev-inv-ann-2609-02"
+      ],
+      "reasoning": "Billed $3.85 per bottle for 43,000 bottles, matching the MSA Schedule A rate in force before 1 Oct 2026.",
+      "run_summary": "Approve INV-ANN-2609: $0.00 at risk across 1 finding(s).",
+      "decision_governance": {
+        "source": "policy",
+        "model_decision": "approve",
+        "policy_decision": "approve",
+        "status": "approved",
+        "grounding_state": "grounded",
+        "overridden": false
+      },
+      "expert_evidence": [
+        {
+          "agent": "contract-policy-expert",
+          "plane": "foundryiq",
+          "summary": "The MSA rate of $3.85 per bottle was in force on this invoice date.",
+          "evidence": [
+            {
+              "claim": "Schedule A sets USD 3.85 per bottle for TRX-20-30; prices change only by a written amendment.",
+              "classification": "confidential",
+              "confidence": 0.86,
+              "source_ref": "data/contracts/source-markdown/sup-016-annterra-pharma-master-supply-agreement.md#3-pricing-schedule-a",
+              "supports": "approve"
+            },
+            {
+              "claim": "Amendment 2 sets USD 3.40 per bottle for product delivered on or after 1 October 2026.",
+              "classification": "confidential",
+              "confidence": 0.86,
+              "source_ref": "data/contracts/source-markdown/sup-016-annterra-pharma-msa-amendment-2.md#2-unit-price-change",
+              "supports": "approve"
+            }
+          ],
+          "unsupported": []
+        },
+        {
+          "agent": "operations-data-expert",
+          "plane": "fabriciq",
+          "summary": "Invoice line and PO match on SKU, quantity and unit price.",
+          "evidence": [
+            {
+              "claim": "INV-ANN-2609 bills 43,000 bottles of TRX-20-30 at $3.85 against PO-CAL-24-1183; the contracted rate for 2026-09-30 is $3.85, within contract.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/waypoint/invoices/html/sup-016-inv-ann-2609.html",
+              "supports": "approve"
+            },
+            {
+              "claim": "Accounts Payable status: Paid.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "ledgerfield://operational-evidence/INV-ANN-2609/po",
+              "supports": "approve"
+            }
+          ],
+          "unsupported": []
+        }
+      ],
+      "draft": null,
+      "provenance": "adapted from the stage script; claims quote the seed, contracts and workbook",
+      "started_minutes_before_anchor": 72,
+      "duration_seconds": 52
+    },
+    {
+      "invoice_id": "INV-ANN-2611",
+      "invoice_number": "INV-ANN-2611",
+      "supplier_id": "sup-016",
+      "case": {
+        "finding_id": "finding-inv-ann-2611",
+        "title": "INV-ANN-2611: Contract rate",
+        "summary": "Billed $3.85 per bottle for 42,000 bottles after MSA Amendment 2 set $3.40 from 1 Oct 2026: $18,900.00 overbilled; the invoice is already approved for payment, so recover the overbilled amount as a credit (MSA cl. 5.4)."
+      },
+      "decision": "recover",
+      "confidence": 0.93,
+      "money_at_risk": "18900.00",
+      "evidence_ids": [
+        "ev-inv-ann-2611-01",
+        "ev-inv-ann-2611-02",
+        "ev-inv-ann-2611-03"
+      ],
+      "reasoning": "Billed $3.85 per bottle for 42,000 bottles after MSA Amendment 2 set $3.40 from 1 Oct 2026: $18,900.00 overbilled; the invoice is already approved for payment, so recover the overbilled amount as a credit (MSA cl. 5.4).",
+      "run_summary": "Recover INV-ANN-2611: $18,900.00 at risk across 1 finding(s).",
+      "decision_governance": {
+        "source": "policy",
+        "model_decision": "recover",
+        "policy_decision": "recover",
+        "status": "recover",
+        "grounding_state": "grounded",
+        "overridden": false
+      },
+      "expert_evidence": [
+        {
+          "agent": "contract-policy-expert",
+          "plane": "foundryiq",
+          "summary": "Amendment 2 sets $3.40 per bottle from 1 Oct 2026.",
+          "evidence": [
+            {
+              "claim": "Schedule A sets USD 3.85 per bottle for TRX-20-30; prices change only by a written amendment.",
+              "classification": "confidential",
+              "confidence": 0.86,
+              "source_ref": "data/contracts/source-markdown/sup-016-annterra-pharma-master-supply-agreement.md#3-pricing-schedule-a",
+              "supports": "recover"
+            },
+            {
+              "claim": "Amendment 2 sets USD 3.40 per bottle for product delivered on or after 1 October 2026.",
+              "classification": "confidential",
+              "confidence": 0.86,
+              "source_ref": "data/contracts/source-markdown/sup-016-annterra-pharma-msa-amendment-2.md#2-unit-price-change",
+              "supports": "recover"
+            },
+            {
+              "claim": "Clause 5.4: overbilled amounts are credited within 30 days of written notice; disputed amounts may be withheld pending resolution.",
+              "classification": "confidential",
+              "confidence": 0.86,
+              "source_ref": "data/contracts/source-markdown/sup-016-annterra-pharma-master-supply-agreement.md#5-payment-terms",
+              "supports": "recover"
+            }
+          ],
+          "unsupported": []
+        },
+        {
+          "agent": "operations-data-expert",
+          "plane": "fabriciq",
+          "summary": "Invoice line and PO match on SKU and quantity; only the unit price differs.",
+          "evidence": [
+            {
+              "claim": "INV-ANN-2611 bills 42,000 bottles of TRX-20-30 at $3.85 against PO-CAL-24-1183; the contracted rate for 2026-11-30 is $3.40, $18,900.00 over.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/waypoint/invoices/html/sup-016-inv-ann-2611.html",
+              "supports": "recover"
+            },
+            {
+              "claim": "Accounts Payable status: Approved for payment.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "ledgerfield://operational-evidence/INV-ANN-2611/po",
+              "supports": "recover"
+            }
+          ],
+          "unsupported": []
+        }
+      ],
+      "draft": {
+        "draft_type": "finance_review",
+        "title": "INV-ANN-2611: billed above contract rate ($18,900.00)",
+        "body": "Hi Accounts Payable,\n\nINV-ANN-2611 (2026-11-30) bills 42,000 bottles of Tralvexa 20 mg (TRX-20-30) at $3.85. MSA Amendment 2 sets $3.40 per bottle for product delivered on or after 1 Oct 2026, so the invoice is $18,900.00 above contract. Accounts Payable status: Approved for payment.\n\nUnder MSA cl. 5.4, overbilled amounts are credited within 30 days of written notice, and disputed amounts may be withheld pending resolution.\n\nRecommended: request a credit of $18,900.00 from Annterra Pharma Ltd under MSA cl. 5.4.\n\nCould you review before we raise it with Annterra Pharma Ltd?",
+        "metadata": {
+          "recipient": "Accounts Payable"
+        }
+      },
+      "provenance": "adapted from the stage script; claims quote the seed, contracts and workbook",
+      "started_minutes_before_anchor": 45,
+      "duration_seconds": 45
+    },
+    {
+      "invoice_id": "INV-ANN-2612",
+      "invoice_number": "INV-ANN-2612",
+      "supplier_id": "sup-016",
+      "case": {
+        "finding_id": "finding-inv-ann-2612",
+        "title": "INV-ANN-2612: Contract rate",
+        "summary": "Billed $3.85 per bottle for 38,000 bottles after MSA Amendment 2 set $3.40 from 1 Oct 2026: $17,100.00 overbilled; the invoice is not yet approved, so hold the overbilled amount before payment (MSA cl. 5.4)."
+      },
+      "decision": "review",
+      "confidence": 0.9,
+      "money_at_risk": "17100.00",
+      "evidence_ids": [
+        "ev-inv-ann-2612-01",
+        "ev-inv-ann-2612-02",
+        "ev-inv-ann-2612-03"
+      ],
+      "reasoning": "Billed $3.85 per bottle for 38,000 bottles after MSA Amendment 2 set $3.40 from 1 Oct 2026: $17,100.00 overbilled; the invoice is not yet approved, so hold the overbilled amount before payment (MSA cl. 5.4).",
+      "run_summary": "Review INV-ANN-2612: $17,100.00 at risk across 1 finding(s).",
+      "decision_governance": {
+        "source": "policy",
+        "model_decision": "review",
+        "policy_decision": "review",
+        "status": "review",
+        "grounding_state": "grounded",
+        "overridden": false
+      },
+      "expert_evidence": [
+        {
+          "agent": "contract-policy-expert",
+          "plane": "foundryiq",
+          "summary": "Amendment 2 sets $3.40 per bottle from 1 Oct 2026.",
+          "evidence": [
+            {
+              "claim": "Schedule A sets USD 3.85 per bottle for TRX-20-30; prices change only by a written amendment.",
+              "classification": "confidential",
+              "confidence": 0.86,
+              "source_ref": "data/contracts/source-markdown/sup-016-annterra-pharma-master-supply-agreement.md#3-pricing-schedule-a",
+              "supports": "review"
+            },
+            {
+              "claim": "Amendment 2 sets USD 3.40 per bottle for product delivered on or after 1 October 2026.",
+              "classification": "confidential",
+              "confidence": 0.86,
+              "source_ref": "data/contracts/source-markdown/sup-016-annterra-pharma-msa-amendment-2.md#2-unit-price-change",
+              "supports": "review"
+            },
+            {
+              "claim": "Clause 5.4: overbilled amounts are credited within 30 days of written notice; disputed amounts may be withheld pending resolution.",
+              "classification": "confidential",
+              "confidence": 0.86,
+              "source_ref": "data/contracts/source-markdown/sup-016-annterra-pharma-master-supply-agreement.md#5-payment-terms",
+              "supports": "review"
+            }
+          ],
+          "unsupported": []
+        },
+        {
+          "agent": "operations-data-expert",
+          "plane": "fabriciq",
+          "summary": "Invoice line and PO match on SKU and quantity; only the unit price differs.",
+          "evidence": [
+            {
+              "claim": "INV-ANN-2612 bills 38,000 bottles of TRX-20-30 at $3.85 against PO-CAL-24-1183; the contracted rate for 2026-12-31 is $3.40, $17,100.00 over.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "data/waypoint/invoices/html/sup-016-inv-ann-2612.html",
+              "supports": "review"
+            },
+            {
+              "claim": "Accounts Payable status: Received – pending approval.",
+              "classification": "standard",
+              "confidence": 0.86,
+              "source_ref": "ledgerfield://operational-evidence/INV-ANN-2612/po",
+              "supports": "review"
+            }
+          ],
+          "unsupported": []
+        }
+      ],
+      "draft": {
+        "draft_type": "finance_review",
+        "title": "INV-ANN-2612: billed above contract rate ($17,100.00)",
+        "body": "Hi Accounts Payable,\n\nINV-ANN-2612 (2026-12-31) bills 38,000 bottles of Tralvexa 20 mg (TRX-20-30) at $3.85. MSA Amendment 2 sets $3.40 per bottle for product delivered on or after 1 Oct 2026, so the invoice is $17,100.00 above contract. Accounts Payable status: Received – pending approval.\n\nUnder MSA cl. 5.4, overbilled amounts are credited within 30 days of written notice, and disputed amounts may be withheld pending resolution.\n\nRecommended: hold $17,100.00 on INV-ANN-2612 until it is rebilled at $3.40.\n\nCould you review before we raise it with Annterra Pharma Ltd?",
+        "metadata": {
+          "recipient": "Accounts Payable"
+        }
+      },
+      "provenance": "adapted from the stage script; claims quote the seed, contracts and workbook",
+      "started_minutes_before_anchor": 18,
+      "duration_seconds": 38
+    }
+  ],
+  "documents": {
+    "data/contracts/source-markdown/sup-001-aster-ridge-biomanufacturing-sow.md": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-001-aster-ridge-biomanufacturing-sow.md",
+      "title": "Statement of Work: Aster Ridge Biomanufacturing",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/contracts/source-markdown/sup-002-northstar-fill-finish-quality-agreement.md": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-002-northstar-fill-finish-quality-agreement.md",
+      "title": "Quality Agreement and Billing Addendum: Northstar Fill Finish",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/contracts/source-markdown/sup-003-heliopack-pharma-services-packaging-agreement.md": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-003-heliopack-pharma-services-packaging-agreement.md",
+      "title": "Packaging and Serialization Agreement: HelioPack Pharma Services",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/contracts/source-markdown/sup-004-meridian-api-works-supply-agreement.md": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-004-meridian-api-works-supply-agreement.md",
+      "title": "API Supply Agreement: Meridian API Works",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/contracts/source-markdown/sup-005-crescent-gmp-labs-testing-sow.md": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-005-crescent-gmp-labs-testing-sow.md",
+      "title": "Statement of Work: Crescent GMP Labs",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/contracts/source-markdown/sup-006-summit-dose-manufacturing-sow.md": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-006-summit-dose-manufacturing-sow.md",
+      "title": "Statement of Work: Summit Dose Manufacturing",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/contracts/source-markdown/sup-007-orchid-clinical-supply-services-agreement.md": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-007-orchid-clinical-supply-services-agreement.md",
+      "title": "Clinical Supply Services Agreement: Orchid Clinical Supply",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/contracts/source-markdown/sup-008-valence-cold-chain-logistics-agreement.md": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-008-valence-cold-chain-logistics-agreement.md",
+      "title": "Cold Chain Logistics Agreement: Valence Cold Chain Logistics",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/contracts/source-markdown/sup-009-bluepeak-biologics-capacity-agreement.md": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-009-bluepeak-biologics-capacity-agreement.md",
+      "title": "Capacity Reservation Agreement: BluePeak Biologics",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/contracts/source-markdown/sup-010-keystone-device-assembly-sow.md": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-010-keystone-device-assembly-sow.md",
+      "title": "Statement of Work: Keystone Device Assembly",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/contracts/source-markdown/sup-011-lumasterile-services-sterilization-agreement.md": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-011-lumasterile-services-sterilization-agreement.md",
+      "title": "Sterilization Services Agreement: LumaSterile Services",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/contracts/source-markdown/sup-012-pioneer-process-development-sow.md": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-012-pioneer-process-development-sow.md",
+      "title": "Statement of Work: Pioneer Process Development",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/contracts/source-markdown/sup-013-evergreen-excipients-supply-agreement.md": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-013-evergreen-excipients-supply-agreement.md",
+      "title": "Materials Supply Agreement: Evergreen Excipients",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/contracts/source-markdown/sup-014-atlas-regional-manufacturing-sow.md": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-014-atlas-regional-manufacturing-sow.md",
+      "title": "Regional Manufacturing Statement of Work: Atlas Regional Manufacturing",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/contracts/source-markdown/sup-015-signal-ridge-regulatory-services-agreement.md": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-015-signal-ridge-regulatory-services-agreement.md",
+      "title": "Regulatory Services Agreement: Signal Ridge Regulatory Services",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/contracts/source-markdown/sup-016-annterra-pharma-allerveo-supply-agreement.md": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-016-annterra-pharma-allerveo-supply-agreement.md",
+      "title": "Allerveo Manufacturing and Supply Agreement",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/contracts/source-markdown/sup-016-annterra-pharma-master-supply-agreement.md": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-016-annterra-pharma-master-supply-agreement.md",
+      "title": "Annterra Master Supply Agreement",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/contracts/source-markdown/sup-016-annterra-pharma-msa-amendment-2.md": {
+      "path": "demo/annterra/docs/contracts/sup-016-annterra-pharma-msa-amendment-2.md",
+      "title": "MSA Amendment 2",
+      "media_type": "text/markdown",
+      "provenance": "adapted"
+    },
+    "data/policies/source-markdown/invoice-dispute-and-recovery-procedure.md": {
+      "path": "modules/corpus/data/policies/source-markdown/invoice-dispute-and-recovery-procedure.md",
+      "title": "Invoice Dispute and Recovery Procedure",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/policies/source-markdown/invoice-reconciliation-policy.md": {
+      "path": "modules/corpus/data/policies/source-markdown/invoice-reconciliation-policy.md",
+      "title": "Invoice Reconciliation Policy",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/policies/source-markdown/quality-release-billability-policy.md": {
+      "path": "modules/corpus/data/policies/source-markdown/quality-release-billability-policy.md",
+      "title": "Quality Release and Billability Policy",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "knowledge/contracts/policy-expert-v1/annterra-inv-ann-2610.md": {
+      "path": "demo/annterra/sources/foundry-pack-7553321/knowledge/annterra-inv-ann-2610.md",
+      "title": "INV-ANN-2610: supplier invoice",
+      "media_type": "text/markdown",
+      "provenance": "authored-upstream"
+    },
+    "knowledge/contracts/policy-expert-v1/annterra-msa-amendment-2.md": {
+      "path": "demo/annterra/docs/contracts/sup-016-annterra-pharma-msa-amendment-2.md",
+      "title": "Annterra Pharma Ltd: MSA Amendment 2",
+      "media_type": "text/markdown",
+      "provenance": "adapted"
+    },
+    "knowledge/contracts/policy-expert-v1/annterra-msa.md": {
+      "path": "demo/annterra/sources/foundry-pack-7553321/knowledge/annterra-msa.md",
+      "title": "Annterra Pharma Ltd: master supply agreement",
+      "media_type": "text/markdown",
+      "provenance": "authored-upstream"
+    },
+    "data/waypoint/invoices/html/sup-009-inv-2026-08034.html": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08034.md",
+      "title": "Invoice INV-2026-08034",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-009-inv-2026-08034.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08034.pdf",
+      "title": "Invoice INV-2026-08034 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-2026-08034/deviation_record": {
+      "path": "demo/annterra/docs/records/inv-2026-08034-deviation_record.md",
+      "title": "deviation record evidence for INV-2026-08034",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08034-01": {
+      "path": "demo/annterra/docs/records/inv-2026-08034-deviation_record.md",
+      "title": "deviation record evidence for INV-2026-08034",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-2026-08034/capacity_agreement": {
+      "path": "demo/annterra/docs/records/inv-2026-08034-capacity_agreement.md",
+      "title": "capacity agreement evidence for INV-2026-08034",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08034-02": {
+      "path": "demo/annterra/docs/records/inv-2026-08034-capacity_agreement.md",
+      "title": "capacity agreement evidence for INV-2026-08034",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/html/sup-012-inv-2026-08055.html": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08055.md",
+      "title": "Invoice INV-2026-08055",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-012-inv-2026-08055.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08055.pdf",
+      "title": "Invoice INV-2026-08055 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08055-01": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-012-pioneer-process-development-sow.md",
+      "title": "Statement of Work: Pioneer Process Development",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "evidence:ev-inv-2026-08055-02": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-012-pioneer-process-development-sow.md",
+      "title": "Statement of Work: Pioneer Process Development",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/waypoint/invoices/html/sup-002-inv-2026-08102.html": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08102.md",
+      "title": "Invoice INV-2026-08102",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-002-inv-2026-08102.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08102.pdf",
+      "title": "Invoice INV-2026-08102 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-2026-08102/qa_release_log": {
+      "path": "demo/annterra/docs/records/inv-2026-08102-qa_release_log.md",
+      "title": "QA release log evidence for INV-2026-08102",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08102-01": {
+      "path": "demo/annterra/docs/records/inv-2026-08102-qa_release_log.md",
+      "title": "QA release log evidence for INV-2026-08102",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/html/sup-001-inv-2026-08140.html": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08140.md",
+      "title": "Invoice INV-2026-08140",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-001-inv-2026-08140.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08140.pdf",
+      "title": "Invoice INV-2026-08140 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-2026-08140/po": {
+      "path": "demo/annterra/docs/records/inv-2026-08140-po.md",
+      "title": "PO evidence for INV-2026-08140",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08140-01": {
+      "path": "demo/annterra/docs/records/inv-2026-08140-po.md",
+      "title": "PO evidence for INV-2026-08140",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-2026-08140/batch_record": {
+      "path": "demo/annterra/docs/records/inv-2026-08140-batch_record.md",
+      "title": "batch record evidence for INV-2026-08140",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08140-02": {
+      "path": "demo/annterra/docs/records/inv-2026-08140-batch_record.md",
+      "title": "batch record evidence for INV-2026-08140",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/html/sup-004-inv-2026-08177.html": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08177.md",
+      "title": "Invoice INV-2026-08177",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-004-inv-2026-08177.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08177.pdf",
+      "title": "Invoice INV-2026-08177 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-2026-08177/batch_record": {
+      "path": "demo/annterra/docs/records/inv-2026-08177-batch_record.md",
+      "title": "Batch record evidence for INV-2026-08177",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08177-01": {
+      "path": "demo/annterra/docs/records/inv-2026-08177-batch_record.md",
+      "title": "Batch record evidence for INV-2026-08177",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/html/sup-003-inv-2026-08201.html": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08201.md",
+      "title": "Invoice INV-2026-08201",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-003-inv-2026-08201.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08201.pdf",
+      "title": "Invoice INV-2026-08201 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-2026-08201/approval_email": {
+      "path": "demo/annterra/docs/records/inv-2026-08201-approval_email.md",
+      "title": "Approval email evidence for INV-2026-08201",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08201-01": {
+      "path": "demo/annterra/docs/records/inv-2026-08201-approval_email.md",
+      "title": "Approval email evidence for INV-2026-08201",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/html/sup-003-inv-2026-08244.html": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08244.md",
+      "title": "Invoice INV-2026-08244",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-003-inv-2026-08244.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08244.pdf",
+      "title": "Invoice INV-2026-08244 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08244-01": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-003-heliopack-pharma-services-packaging-agreement.md",
+      "title": "Packaging and Serialization Agreement: HelioPack Pharma Services",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "ledgerfield://operational-evidence/INV-2026-08244/production_plan": {
+      "path": "demo/annterra/docs/records/inv-2026-08244-production_plan.md",
+      "title": "production plan evidence for INV-2026-08244",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08244-02": {
+      "path": "demo/annterra/docs/records/inv-2026-08244-production_plan.md",
+      "title": "production plan evidence for INV-2026-08244",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/html/sup-006-inv-2026-08273.html": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08273.md",
+      "title": "Invoice INV-2026-08273",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-006-inv-2026-08273.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08273.pdf",
+      "title": "Invoice INV-2026-08273 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-2026-08273/supplier_portal": {
+      "path": "demo/annterra/docs/records/inv-2026-08273-supplier_portal.md",
+      "title": "Supplier portal evidence for INV-2026-08273",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08273-01": {
+      "path": "demo/annterra/docs/records/inv-2026-08273-supplier_portal.md",
+      "title": "Supplier portal evidence for INV-2026-08273",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/html/sup-005-inv-2026-08305.html": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08305.md",
+      "title": "Invoice INV-2026-08305",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-005-inv-2026-08305.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08305.pdf",
+      "title": "Invoice INV-2026-08305 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-2026-08305/qa_protocol": {
+      "path": "demo/annterra/docs/records/inv-2026-08305-qa_protocol.md",
+      "title": "QA protocol evidence for INV-2026-08305",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08305-01": {
+      "path": "demo/annterra/docs/records/inv-2026-08305-qa_protocol.md",
+      "title": "QA protocol evidence for INV-2026-08305",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/html/sup-012-inv-2026-08338.html": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08338.md",
+      "title": "Invoice INV-2026-08338",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-012-inv-2026-08338.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08338.pdf",
+      "title": "Invoice INV-2026-08338 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08338-01": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-012-pioneer-process-development-sow.md",
+      "title": "Statement of Work: Pioneer Process Development",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "ledgerfield://operational-evidence/INV-2026-08338/email": {
+      "path": "demo/annterra/docs/records/inv-2026-08338-email.md",
+      "title": "email evidence for INV-2026-08338",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08338-02": {
+      "path": "demo/annterra/docs/records/inv-2026-08338-email.md",
+      "title": "email evidence for INV-2026-08338",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/html/sup-011-inv-2026-08392.html": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08392.md",
+      "title": "Invoice INV-2026-08392",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-011-inv-2026-08392.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08392.pdf",
+      "title": "Invoice INV-2026-08392 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-2026-08392/deviation_log": {
+      "path": "demo/annterra/docs/records/inv-2026-08392-deviation_log.md",
+      "title": "Deviation log evidence for INV-2026-08392",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08392-01": {
+      "path": "demo/annterra/docs/records/inv-2026-08392-deviation_log.md",
+      "title": "Deviation log evidence for INV-2026-08392",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/html/sup-006-inv-2026-08411.html": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08411.md",
+      "title": "Invoice INV-2026-08411",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-006-inv-2026-08411.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08411.pdf",
+      "title": "Invoice INV-2026-08411 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08411-01": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-006-summit-dose-manufacturing-sow.md",
+      "title": "Statement of Work: Summit Dose Manufacturing",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/waypoint/invoices/html/sup-008-inv-2026-08462.html": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08462.md",
+      "title": "Invoice INV-2026-08462",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-008-inv-2026-08462.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08462.pdf",
+      "title": "Invoice INV-2026-08462 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-2026-08462/edi": {
+      "path": "demo/annterra/docs/records/inv-2026-08462-edi.md",
+      "title": "EDI evidence for INV-2026-08462",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08462-01": {
+      "path": "demo/annterra/docs/records/inv-2026-08462-edi.md",
+      "title": "EDI evidence for INV-2026-08462",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-2026-08462/portal": {
+      "path": "demo/annterra/docs/records/inv-2026-08462-portal.md",
+      "title": "portal evidence for INV-2026-08462",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08462-02": {
+      "path": "demo/annterra/docs/records/inv-2026-08462-portal.md",
+      "title": "portal evidence for INV-2026-08462",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/html/sup-007-inv-2026-08507.html": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08507.md",
+      "title": "Invoice INV-2026-08507",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-007-inv-2026-08507.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08507.pdf",
+      "title": "Invoice INV-2026-08507 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-2026-08507/batch_profile": {
+      "path": "demo/annterra/docs/records/inv-2026-08507-batch_profile.md",
+      "title": "Batch profile evidence for INV-2026-08507",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08507-01": {
+      "path": "demo/annterra/docs/records/inv-2026-08507-batch_profile.md",
+      "title": "Batch profile evidence for INV-2026-08507",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/html/sup-014-inv-2026-08549.html": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08549.md",
+      "title": "Invoice INV-2026-08549",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-014-inv-2026-08549.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08549.pdf",
+      "title": "Invoice INV-2026-08549 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08549-01": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-014-atlas-regional-manufacturing-sow.md",
+      "title": "Regional Manufacturing Statement of Work: Atlas Regional Manufacturing",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/waypoint/invoices/html/sup-001-inv-2026-08602.html": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08602.md",
+      "title": "Invoice INV-2026-08602",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-001-inv-2026-08602.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08602.pdf",
+      "title": "Invoice INV-2026-08602 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-2026-08602/production_schedule": {
+      "path": "demo/annterra/docs/records/inv-2026-08602-production_schedule.md",
+      "title": "Production schedule evidence for INV-2026-08602",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08602-01": {
+      "path": "demo/annterra/docs/records/inv-2026-08602-production_schedule.md",
+      "title": "Production schedule evidence for INV-2026-08602",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/html/sup-006-inv-2026-08644.html": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08644.md",
+      "title": "Invoice INV-2026-08644",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-006-inv-2026-08644.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08644.pdf",
+      "title": "Invoice INV-2026-08644 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-2026-08644/batch_plan": {
+      "path": "demo/annterra/docs/records/inv-2026-08644-batch_plan.md",
+      "title": "Batch plan evidence for INV-2026-08644",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08644-01": {
+      "path": "demo/annterra/docs/records/inv-2026-08644-batch_plan.md",
+      "title": "Batch plan evidence for INV-2026-08644",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/html/sup-002-inv-2026-08690.html": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08690.md",
+      "title": "Invoice INV-2026-08690",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-002-inv-2026-08690.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08690.pdf",
+      "title": "Invoice INV-2026-08690 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-2026-08690/qa_hold_log": {
+      "path": "demo/annterra/docs/records/inv-2026-08690-qa_hold_log.md",
+      "title": "QA hold log evidence for INV-2026-08690",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08690-01": {
+      "path": "demo/annterra/docs/records/inv-2026-08690-qa_hold_log.md",
+      "title": "QA hold log evidence for INV-2026-08690",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/html/sup-016-inv-ann-2606.html": {
+      "path": "demo/annterra/docs/invoices/inv-ann-2606.md",
+      "title": "Invoice INV-ANN-2606",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-016-inv-ann-2606.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-ann-2606.pdf",
+      "title": "Invoice INV-ANN-2606 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-ANN-2606/po": {
+      "path": "demo/annterra/docs/records/inv-ann-2606-po.md",
+      "title": "PO evidence for INV-ANN-2606",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-ann-2606-01": {
+      "path": "demo/annterra/docs/records/inv-ann-2606-po.md",
+      "title": "PO evidence for INV-ANN-2606",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-ann-2606-02": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-016-annterra-pharma-master-supply-agreement.md",
+      "title": "Annterra Master Supply Agreement",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/waypoint/invoices/html/sup-016-inv-ann-2607.html": {
+      "path": "demo/annterra/docs/invoices/inv-ann-2607.md",
+      "title": "Invoice INV-ANN-2607",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-016-inv-ann-2607.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-ann-2607.pdf",
+      "title": "Invoice INV-ANN-2607 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-ANN-2607/po": {
+      "path": "demo/annterra/docs/records/inv-ann-2607-po.md",
+      "title": "PO evidence for INV-ANN-2607",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-ann-2607-01": {
+      "path": "demo/annterra/docs/records/inv-ann-2607-po.md",
+      "title": "PO evidence for INV-ANN-2607",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-ann-2607-02": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-016-annterra-pharma-master-supply-agreement.md",
+      "title": "Annterra Master Supply Agreement",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/waypoint/invoices/html/sup-016-inv-ann-2608.html": {
+      "path": "demo/annterra/docs/invoices/inv-ann-2608.md",
+      "title": "Invoice INV-ANN-2608",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-016-inv-ann-2608.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-ann-2608.pdf",
+      "title": "Invoice INV-ANN-2608 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-ANN-2608/po": {
+      "path": "demo/annterra/docs/records/inv-ann-2608-po.md",
+      "title": "PO evidence for INV-ANN-2608",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-ann-2608-01": {
+      "path": "demo/annterra/docs/records/inv-ann-2608-po.md",
+      "title": "PO evidence for INV-ANN-2608",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-ann-2608-02": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-016-annterra-pharma-master-supply-agreement.md",
+      "title": "Annterra Master Supply Agreement",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/waypoint/invoices/html/sup-016-inv-ann-2609.html": {
+      "path": "demo/annterra/docs/invoices/inv-ann-2609.md",
+      "title": "Invoice INV-ANN-2609",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-016-inv-ann-2609.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-ann-2609.pdf",
+      "title": "Invoice INV-ANN-2609 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-ANN-2609/po": {
+      "path": "demo/annterra/docs/records/inv-ann-2609-po.md",
+      "title": "PO evidence for INV-ANN-2609",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-ann-2609-01": {
+      "path": "demo/annterra/docs/records/inv-ann-2609-po.md",
+      "title": "PO evidence for INV-ANN-2609",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-ann-2609-02": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-016-annterra-pharma-master-supply-agreement.md",
+      "title": "Annterra Master Supply Agreement",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/waypoint/invoices/html/sup-016-inv-ann-2610.html": {
+      "path": "demo/annterra/docs/invoices/inv-ann-2610.md",
+      "title": "Invoice INV-ANN-2610",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-016-inv-ann-2610.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-ann-2610.pdf",
+      "title": "Invoice INV-ANN-2610 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-ANN-2610/po": {
+      "path": "demo/annterra/docs/records/inv-ann-2610-po.md",
+      "title": "PO evidence for INV-ANN-2610",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-ann-2610-01": {
+      "path": "demo/annterra/docs/records/inv-ann-2610-po.md",
+      "title": "PO evidence for INV-ANN-2610",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-ann-2610-02": {
+      "path": "demo/annterra/docs/contracts/sup-016-annterra-pharma-msa-amendment-2.md",
+      "title": "MSA Amendment 2",
+      "media_type": "text/markdown",
+      "provenance": "adapted"
+    },
+    "evidence:ev-inv-ann-2610-03": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-016-annterra-pharma-master-supply-agreement.md",
+      "title": "Annterra Master Supply Agreement",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/waypoint/invoices/html/sup-016-inv-ann-2611.html": {
+      "path": "demo/annterra/docs/invoices/inv-ann-2611.md",
+      "title": "Invoice INV-ANN-2611",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-016-inv-ann-2611.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-ann-2611.pdf",
+      "title": "Invoice INV-ANN-2611 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-ANN-2611/po": {
+      "path": "demo/annterra/docs/records/inv-ann-2611-po.md",
+      "title": "PO evidence for INV-ANN-2611",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-ann-2611-01": {
+      "path": "demo/annterra/docs/records/inv-ann-2611-po.md",
+      "title": "PO evidence for INV-ANN-2611",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-ann-2611-02": {
+      "path": "demo/annterra/docs/contracts/sup-016-annterra-pharma-msa-amendment-2.md",
+      "title": "MSA Amendment 2",
+      "media_type": "text/markdown",
+      "provenance": "adapted"
+    },
+    "evidence:ev-inv-ann-2611-03": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-016-annterra-pharma-master-supply-agreement.md",
+      "title": "Annterra Master Supply Agreement",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/waypoint/invoices/html/sup-016-inv-ann-2612.html": {
+      "path": "demo/annterra/docs/invoices/inv-ann-2612.md",
+      "title": "Invoice INV-ANN-2612",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-016-inv-ann-2612.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-ann-2612.pdf",
+      "title": "Invoice INV-ANN-2612 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-ANN-2612/po": {
+      "path": "demo/annterra/docs/records/inv-ann-2612-po.md",
+      "title": "PO evidence for INV-ANN-2612",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-ann-2612-01": {
+      "path": "demo/annterra/docs/records/inv-ann-2612-po.md",
+      "title": "PO evidence for INV-ANN-2612",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-ann-2612-02": {
+      "path": "demo/annterra/docs/contracts/sup-016-annterra-pharma-msa-amendment-2.md",
+      "title": "MSA Amendment 2",
+      "media_type": "text/markdown",
+      "provenance": "adapted"
+    },
+    "evidence:ev-inv-ann-2612-03": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-016-annterra-pharma-master-supply-agreement.md",
+      "title": "Annterra Master Supply Agreement",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    }
+  }
+}

@@ -122,9 +122,10 @@ def get_user_context(request: Request, settings: Settings | None = None) -> User
         if local_fallback_allowed:
             span.set_attribute("auth.source", "local-dev")
             logger.info("Resolved user context from local dev fallback")
+            email, name = _local_identity(settings)
             context = UserContext(
-                email=LOCAL_DEMO_EMAIL,
-                name=LOCAL_DEMO_NAME,
+                email=email,
+                name=name,
                 source="local-dev",
                 roles={"reader", "admin"},
                 diagnostics={"local_dev_fallback": True},
@@ -136,6 +137,19 @@ def get_user_context(request: Request, settings: Settings | None = None) -> User
         context = UserContext()
         request.state.user_context = context
         return context
+
+
+def _local_identity(settings: Settings) -> tuple[str, str]:
+    """Signed-in identity for the loopback fallback (the bundle's user in demo mode)."""
+
+    if settings.demo_mode:
+        from ..modules.demo.runtime import get_demo_runtime
+
+        runtime = get_demo_runtime()
+        if runtime is not None:
+            identity = runtime.identity
+            return identity["email"], identity["name"]
+    return LOCAL_DEMO_EMAIL, LOCAL_DEMO_NAME
 
 
 def require_reader(

@@ -22,9 +22,22 @@ import {
 import { integrationForLane } from "../../lib/integrations";
 import { authFetch } from "../../lib/msalAuth";
 import { AppHeader } from "../components/AppHeader";
+import { MarkdownDocument, refAnchor } from "../components/MarkdownDocument";
 import { RateCheckPanel, type RateCheck } from "../components/RateCheckPanel";
 import { useAuth } from "../components/AuthProvider";
 import { RequireAuth } from "../components/RequireAuth";
+import {
+  SourceDocumentsProvider,
+  fetchSourceDocument,
+  fetchSourceDocumentBlobUrl,
+  normalizeSourceRef,
+  readableSourceText,
+  useSourceDocumentIndex,
+  useSourceDocuments,
+  type SourceDocumentContent,
+  type SourceDocumentsValue,
+} from "../components/SourceDocuments";
+import { useLocalBundle } from "../components/businessClock";
 import { useModalDialog } from "../hooks/useModalDialog";
 import { useFormat, type Formatters } from "../i18n/format";
 import { normalizeDecision, useLabels, type Labels } from "../i18n/labels";
@@ -256,7 +269,7 @@ interface ContractDocument {
   uri: string | null;
   metadata: Record<string, unknown>;
   text?: string | null;
-  content_source?: "onelake" | "uri-only";
+  content_source?: "onelake" | "local" | "uri-only";
 }
 
 interface PolicyDocument {
@@ -266,13 +279,14 @@ interface PolicyDocument {
   severity: string;
   metadata: Record<string, unknown>;
   text?: string | null;
-  content_source?: "onelake" | "uri-only";
+  content_source?: "onelake" | "local" | "uri-only";
 }
 
 type DocumentPreview =
   | { kind: "invoice-pdf"; title: string; uri: string; invoiceId: string }
-  | { kind: "contract"; document: ContractDocument }
-  | { kind: "policy"; policy: PolicyDocument };
+  | { kind: "contract"; document: ContractDocument; anchor?: string | null }
+  | { kind: "policy"; policy: PolicyDocument }
+  | { kind: "source"; document: SourceDocumentContent; blobUrl?: string; anchor?: string | null };
 
 async function tracedFetch(
   name: string,
@@ -531,8 +545,35 @@ export default function Invoices() {
     }
   }, [selectedDecision]);
 
+  const sourceIndex = useSourceDocumentIndex(auth.status === "authenticated");
+  const openSourceDocument = useCallback(
+    async (ref: string, anchor?: string | null) => {
+      setPreviewLoading(true);
+      try {
+        const document = await fetchSourceDocument(ref);
+        const blobUrl =
+          document.media_type === "application/pdf"
+            ? await fetchSourceDocumentBlobUrl(ref)
+            : undefined;
+        setPreview({ kind: "source", document, blobUrl, anchor });
+      } catch (err) {
+        setError(err instanceof Error ? err.message : t("errors.contractPreview"));
+      } finally {
+        setPreviewLoading(false);
+      }
+    },
+    [t],
+  );
+  const sourceDocuments = useMemo<SourceDocumentsValue>(
+    () => ({
+      lookup: (ref) => (ref ? (sourceIndex.get(normalizeSourceRef(ref)) ?? null) : null),
+      open: (ref) => void openSourceDocument(normalizeSourceRef(ref), refAnchor(ref)),
+    }),
+    [sourceIndex, openSourceDocument],
+  );
+
   const openDocumentPreview = useCallback(
-    async (type: "contract" | "policy", id: string) => {
+    async (type: "contract" | "policy", id: string, anchor?: string | null) => {
       if (auth.status !== "authenticated") {
         return;
       }
@@ -552,7 +593,7 @@ export default function Invoices() {
           );
         }
         if (type === "contract") {
-          setPreview({ kind: "contract", document: await response.json() });
+          setPreview({ kind: "contract", document: await response.json(), anchor });
         } else {
           setPreview({ kind: "policy", policy: await response.json() });
         }
@@ -993,447 +1034,449 @@ export default function Invoices() {
 
   return (
     <RequireAuth>
-      {/* Below xl the register and insights stack, so the page scrolls as a document; at xl
-          they sit side by side and each pane scrolls on its own. */}
-      <div className="flex min-h-screen bg-slate-50 text-slate-950 xl:h-screen xl:overflow-hidden">
-        <div className="flex min-h-0 w-full flex-col">
-          <AppHeader />
+      <SourceDocumentsProvider value={sourceDocuments}>
+        {/* Below xl the register and insights stack, so the page scrolls as a document; at xl
+            they sit side by side and each pane scrolls on its own. */}
+        <div className="flex min-h-screen bg-slate-50 text-slate-950 xl:h-screen xl:overflow-hidden">
+          <div className="flex min-h-0 w-full flex-col">
+            <AppHeader />
 
-          <div className="relative flex min-h-0 w-full flex-1 flex-col">
-          <main
-            id="main-content"
-            className="mx-auto grid min-h-0 w-full max-w-[1500px] flex-1 grid-cols-1 gap-2 px-3 py-3 xl:grid-cols-[minmax(0,1fr)_340px] 2xl:px-4"
-          >
-            <section className="flex min-w-0 flex-col overflow-clip rounded-lg border border-slate-200 bg-white shadow-sm xl:min-h-0 xl:overflow-hidden">
-              <div className="border-b border-slate-100 px-3 py-2.5">
-                <div className="flex flex-wrap items-end justify-between gap-3">
-                  <div>
-                    <h1 className="text-2xl font-semibold tracking-tight">
-                      {t("header.title")}
-                    </h1>
-                    <p className="mt-1 max-w-[65ch] text-sm leading-6 text-slate-600 cjk:max-w-[40em]">
-                      {t("header.intro")}
-                    </p>
-                  </div>
-                  <div
-                    className={`grid w-full sm:w-auto ${pendingCount > 0 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"} gap-2 text-right text-sm`}
-                  >
-                    <InfoTile
-                      label={filtersActive ? t("tiles.shown") : t("tiles.invoices")}
-                      value={loading ? "..." : String(visible.length)}
-                    />
-                    {pendingCount > 0 ? (
+            <div className="relative flex min-h-0 w-full flex-1 flex-col">
+            <main
+              id="main-content"
+              className="mx-auto grid min-h-0 w-full max-w-[1500px] flex-1 grid-cols-1 gap-2 px-3 py-3 xl:grid-cols-[minmax(0,1fr)_340px] 2xl:px-4"
+            >
+              <section className="flex min-w-0 flex-col overflow-clip rounded-lg border border-slate-200 bg-white shadow-sm xl:min-h-0 xl:overflow-hidden">
+                <div className="border-b border-slate-100 px-3 py-2.5">
+                  <div className="flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                      <h1 className="text-2xl font-semibold tracking-tight">
+                        {t("header.title")}
+                      </h1>
+                      <p className="mt-1 max-w-[65ch] text-sm leading-6 text-slate-600 cjk:max-w-[40em]">
+                        {t("header.intro")}
+                      </p>
+                    </div>
+                    <div
+                      className={`grid w-full sm:w-auto ${pendingCount > 0 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"} gap-2 text-right text-sm`}
+                    >
                       <InfoTile
-                        label={t("tiles.pending")}
-                        value={loading ? "..." : String(pendingCount)}
-                        reviewing
-                        onClick={() => navigate("/activity")}
-                        title={t("run.viewLiveProgress")}
+                        label={filtersActive ? t("tiles.shown") : t("tiles.invoices")}
+                        value={loading ? "..." : String(visible.length)}
                       />
-                    ) : null}
-                    <InfoTile
-                      label={t("tiles.escalations")}
-                      value={loading ? "..." : String(escalationCount)}
-                      escalation={escalationCount > 0}
-                      onClick={
-                        escalationCount > 0
-                          ? () =>
-                              setDecisionFilter((prev) =>
-                                prev === "Escalate" ? "all" : "Escalate",
-                              )
-                          : undefined
-                      }
-                      title={escalationCount > 0 ? t("tiles.filterToEscalations") : undefined}
-                    />
-                    <InfoTile
-                      label={t("tiles.recoverable")}
-                      value={loading ? "..." : formatMoney(fmt, totalOverpayment)}
-                      emphasized
-                    />
+                      {pendingCount > 0 ? (
+                        <InfoTile
+                          label={t("tiles.pending")}
+                          value={loading ? "..." : String(pendingCount)}
+                          reviewing
+                          onClick={() => navigate("/activity")}
+                          title={t("run.viewLiveProgress")}
+                        />
+                      ) : null}
+                      <InfoTile
+                        label={t("tiles.escalations")}
+                        value={loading ? "..." : String(escalationCount)}
+                        escalation={escalationCount > 0}
+                        onClick={
+                          escalationCount > 0
+                            ? () =>
+                                setDecisionFilter((prev) =>
+                                  prev === "Escalate" ? "all" : "Escalate",
+                                )
+                            : undefined
+                        }
+                        title={escalationCount > 0 ? t("tiles.filterToEscalations") : undefined}
+                      />
+                      <InfoTile
+                        label={t("tiles.recoverable")}
+                        value={loading ? "..." : formatMoney(fmt, totalOverpayment)}
+                        emphasized
+                      />
+                    </div>
                   </div>
+                  <p className="mt-2 flex max-w-[90ch] items-center gap-1.5 text-xs text-slate-500 max-md:items-start">
+                    <HiSparkles className="h-3.5 w-3.5 shrink-0 text-blue-600 max-md:mt-px" aria-hidden="true" />
+                    {loading
+                      ? t("summary.loading")
+                      : t("summary.line", {
+                          facts: [
+                            t("summary.recoverable", {
+                              count: reviewedCount,
+                              amount: formatMoney(fmt, totalOverpayment),
+                            }),
+                            t("summary.escalations", { count: escalationCount }),
+                            pendingCount > 0 ? t("summary.pending", { count: pendingCount }) : null,
+                            unreviewedCount > 0
+                              ? t("summary.readyToRun", { count: unreviewedCount })
+                              : null,
+                          ]
+                            .filter(Boolean)
+                            .join(t("summary.separator")),
+                        })}
+                  </p>
                 </div>
-                <p className="mt-2 flex max-w-[90ch] items-center gap-1.5 text-xs text-slate-500 max-md:items-start">
-                  <HiSparkles className="h-3.5 w-3.5 shrink-0 text-blue-600 max-md:mt-px" aria-hidden="true" />
-                  {loading
-                    ? t("summary.loading")
-                    : t("summary.line", {
-                        facts: [
-                          t("summary.recoverable", {
-                            count: reviewedCount,
-                            amount: formatMoney(fmt, totalOverpayment),
-                          }),
-                          t("summary.escalations", { count: escalationCount }),
-                          pendingCount > 0 ? t("summary.pending", { count: pendingCount }) : null,
-                          unreviewedCount > 0
-                            ? t("summary.readyToRun", { count: unreviewedCount })
-                            : null,
-                        ]
-                          .filter(Boolean)
-                          .join(t("summary.separator")),
-                      })}
-                </p>
-              </div>
 
-              {error ? (
-                <div className="m-3 rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">
-                  {error}
-                </div>
-              ) : null}
+                {error ? (
+                  <div className="m-3 rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">
+                    {error}
+                  </div>
+                ) : null}
 
-              {!loading && decisions.length > 0 ? (
-                <MobileFilters
-                  decisions={decisionOptions}
-                  decisionFilter={decisionFilter}
-                  onDecisionFilter={setDecisionFilter}
-                  severities={severityOptions}
-                  severityFilter={severityFilter}
-                  onSeverityFilter={setSeverityFilter}
-                  suppliers={supplierOptions}
-                  supplierFilter={supplierFilter}
-                  onSupplierFilter={setSupplierFilter}
-                  categories={categoryOptions}
-                  categoryFilter={categoryFilter}
-                  onCategoryFilter={setCategoryFilter}
-                  query={query}
-                  onQuery={setQuery}
-                  sort={sort}
-                  onSort={setSort}
-                  onReset={resetFilters}
-                  resultCount={visible.length}
-                />
-              ) : null}
+                {!loading && decisions.length > 0 ? (
+                  <MobileFilters
+                    decisions={decisionOptions}
+                    decisionFilter={decisionFilter}
+                    onDecisionFilter={setDecisionFilter}
+                    severities={severityOptions}
+                    severityFilter={severityFilter}
+                    onSeverityFilter={setSeverityFilter}
+                    suppliers={supplierOptions}
+                    supplierFilter={supplierFilter}
+                    onSupplierFilter={setSupplierFilter}
+                    categories={categoryOptions}
+                    categoryFilter={categoryFilter}
+                    onCategoryFilter={setCategoryFilter}
+                    query={query}
+                    onQuery={setQuery}
+                    sort={sort}
+                    onSort={setSort}
+                    onReset={resetFilters}
+                    resultCount={visible.length}
+                  />
+                ) : null}
 
-              {!loading && decisions.length > 0 ? (
-                <FilterBar
-                  decisions={decisionOptions}
-                  decisionFilter={decisionFilter}
-                  onDecisionFilter={setDecisionFilter}
-                  severities={severityOptions}
-                  severityFilter={severityFilter}
-                  onSeverityFilter={setSeverityFilter}
-                  suppliers={supplierOptions}
-                  supplierFilter={supplierFilter}
-                  onSupplierFilter={setSupplierFilter}
-                  categories={categoryOptions}
-                  categoryFilter={categoryFilter}
-                  onCategoryFilter={setCategoryFilter}
-                  query={query}
-                  onQuery={setQuery}
-                  sort={sort}
-                  onSort={setSort}
-                />
-              ) : null}
+                {!loading && decisions.length > 0 ? (
+                  <FilterBar
+                    decisions={decisionOptions}
+                    decisionFilter={decisionFilter}
+                    onDecisionFilter={setDecisionFilter}
+                    severities={severityOptions}
+                    severityFilter={severityFilter}
+                    onSeverityFilter={setSeverityFilter}
+                    suppliers={supplierOptions}
+                    supplierFilter={supplierFilter}
+                    onSupplierFilter={setSupplierFilter}
+                    categories={categoryOptions}
+                    categoryFilter={categoryFilter}
+                    onCategoryFilter={setCategoryFilter}
+                    query={query}
+                    onQuery={setQuery}
+                    sort={sort}
+                    onSort={setSort}
+                  />
+                ) : null}
 
-              <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-3 py-2 text-sm text-slate-600">
-                <span>
-                  {loading
-                    ? t("list.loading")
-                    : filtersActive
-                      ? t("list.showing", { shown: visible.length, total: decisions.length })
-                      : t("list.count", { count: decisions.length })}
-                </span>
-                <div className="flex items-center gap-2">
-                  {!loading && visible.length > 0 ? (
+                <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-3 py-2 text-sm text-slate-600">
+                  <span>
+                    {loading
+                      ? t("list.loading")
+                      : filtersActive
+                        ? t("list.showing", { shown: visible.length, total: decisions.length })
+                        : t("list.count", { count: decisions.length })}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    {!loading && visible.length > 0 ? (
+                      <button
+                        type="button"
+                        className="min-h-9 rounded-md border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 max-md:min-h-11"
+                        onClick={toggleVisibleSelection}
+                      >
+                        {allVisibleSelected ? t("list.clearVisible") : t("list.selectVisible")}
+                      </button>
+                    ) : null}
                     <button
                       type="button"
-                      className="min-h-9 rounded-md border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 max-md:min-h-11"
-                      onClick={toggleVisibleSelection}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 max-md:min-h-11"
+                      onClick={fetchDecisions}
+                      disabled={loading || auth.status !== "authenticated"}
                     >
-                      {allVisibleSelected ? t("list.clearVisible") : t("list.selectVisible")}
+                      <HiRefresh className={loading ? "h-3.5 w-3.5 animate-spin" : "h-3.5 w-3.5"} />
+                      {t("list.refresh")}
                     </button>
-                  ) : null}
-                  <button
-                    type="button"
-                    className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 max-md:min-h-11"
-                    onClick={fetchDecisions}
-                    disabled={loading || auth.status !== "authenticated"}
-                  >
-                    <HiRefresh className={loading ? "h-3.5 w-3.5 animate-spin" : "h-3.5 w-3.5"} />
-                    {t("list.refresh")}
-                  </button>
+                  </div>
                 </div>
-              </div>
 
-              <div className="overflow-x-auto xl:min-h-0 xl:flex-1 xl:overflow-auto">
-                {loading ? (
-                  <p className="px-3 py-6 text-sm text-slate-500">{t("list.loadingInvoices")}</p>
-                ) : decisions.length === 0 ? (
-                  <p className="px-3 py-6 text-sm text-slate-500">
-                    {t("list.empty")}
-                  </p>
-                ) : visible.length === 0 ? (
-                  <NoMatches onReset={resetFilters} />
-                ) : (
-                  <>
-                  <ul className="divide-y divide-slate-100 md:hidden" aria-label={t("list.label")}>
-                    {visible.map((row) => (
-                      <InvoiceCard
-                        key={row.invoice_id}
-                        row={row}
-                        selected={selectedInvoiceIds.has(row.invoice_id)}
-                        open={selectedDecision?.invoice_id === row.invoice_id}
-                        onToggleSelected={() => toggleInvoiceSelection(row.invoice_id)}
-                        onOpen={() => openRow(row)}
-                      />
-                    ))}
-                  </ul>
-                  <table className="hidden w-full table-fixed text-left text-[13px] md:table">
-                    <colgroup>
-                      <col className="w-[44px]" />
-                      <col className="w-[170px]" />
-                      <col />
-                      <col className="w-[100px]" />
-                      <col className="w-[140px]" />
-                      <col className="w-[110px]" />
-                      <col className="w-[110px]" />
-                      <col className="w-[120px]" />
-                      <col className="w-[120px]" />
-                    </colgroup>
-                    <thead className="sticky top-0 z-10 bg-slate-50 type-label shadow-[0_1px_0_rgba(0,0,0,0.06)]">
-                      <tr>
-                        <th className="p-0" scope="col">
-                          <label
-                            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center"
-                            onClick={(event) => event.stopPropagation()}
-                          >
-                            <SelectionCheckbox
-                              checked={allVisibleSelected}
-                              mixed={someVisibleSelected && !allVisibleSelected}
-                              label={
-                                allVisibleSelected
-                                  ? t("table.clearAllVisible")
-                                  : t("table.selectAllVisible")
-                              }
-                              onChange={toggleVisibleSelection}
-                            />
-                          </label>
-                        </th>
-                        <th className="px-3 py-2" scope="col">{t("table.columns.invoice")}</th>
-                        <th className="px-3 py-2" scope="col">{t("table.columns.reasoning")}</th>
-                        <th className="px-3 py-2" scope="col">{t("table.columns.decision")}</th>
-                        <th className="px-3 py-2" scope="col">{t("table.columns.category")}</th>
-                        <th className="px-3 py-2" scope="col">{t("table.columns.basis")}</th>
-                        <th className="px-3 py-2" scope="col">{t("table.columns.confidence")}</th>
-                        <th className="px-3 py-2" scope="col">
-                          <span title={t("table.columns.evidenceHint")}>
-                            {t("table.columns.evidence")}
-                          </span>
-                        </th>
-                        <th className="px-3 py-2" scope="col">{t("table.columns.overpayment")}</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
+                <div className="overflow-x-auto xl:min-h-0 xl:flex-1 xl:overflow-auto">
+                  {loading ? (
+                    <p className="px-3 py-6 text-sm text-slate-500">{t("list.loadingInvoices")}</p>
+                  ) : decisions.length === 0 ? (
+                    <p className="px-3 py-6 text-sm text-slate-500">
+                      {t("list.empty")}
+                    </p>
+                  ) : visible.length === 0 ? (
+                    <NoMatches onReset={resetFilters} />
+                  ) : (
+                    <>
+                    <ul className="divide-y divide-slate-100 md:hidden" aria-label={t("list.label")}>
                       {visible.map((row) => (
-                        <tr
+                        <InvoiceCard
                           key={row.invoice_id}
-                          className={[
-                            "cursor-pointer hover:bg-slate-50",
-                            selectedInvoiceIds.has(row.invoice_id) ? "bg-indigo-50/60" : "",
-                            selectedDecision?.invoice_id === row.invoice_id ? "bg-blue-50/70" : "",
-                          ].join(" ")}
-                          onClick={() => openRow(row)}
-                          onKeyDown={(event) => {
-                            if (event.key === "Enter" || event.key === " ") {
-                              event.preventDefault();
-                              openRow(row);
-                            }
-                          }}
-                          tabIndex={0}
-                          aria-selected={selectedDecision?.invoice_id === row.invoice_id}
-                        >
-                          <td className="p-0">
+                          row={row}
+                          selected={selectedInvoiceIds.has(row.invoice_id)}
+                          open={selectedDecision?.invoice_id === row.invoice_id}
+                          onToggleSelected={() => toggleInvoiceSelection(row.invoice_id)}
+                          onOpen={() => openRow(row)}
+                        />
+                      ))}
+                    </ul>
+                    <table className="hidden w-full table-fixed text-left text-[13px] md:table">
+                      <colgroup>
+                        <col className="w-[44px]" />
+                        <col className="w-[170px]" />
+                        <col />
+                        <col className="w-[100px]" />
+                        <col className="w-[140px]" />
+                        <col className="w-[110px]" />
+                        <col className="w-[110px]" />
+                        <col className="w-[120px]" />
+                        <col className="w-[120px]" />
+                      </colgroup>
+                      <thead className="sticky top-0 z-10 bg-slate-50 type-label shadow-[0_1px_0_rgba(0,0,0,0.06)]">
+                        <tr>
+                          <th className="p-0" scope="col">
                             <label
                               className="inline-flex h-11 w-11 cursor-pointer items-center justify-center"
                               onClick={(event) => event.stopPropagation()}
-                              onKeyDown={(event) => event.stopPropagation()}
                             >
                               <SelectionCheckbox
-                                checked={selectedInvoiceIds.has(row.invoice_id)}
-                                label={t("table.selectInvoice", { number: row.invoice_number })}
-                                onChange={() => toggleInvoiceSelection(row.invoice_id)}
+                                checked={allVisibleSelected}
+                                mixed={someVisibleSelected && !allVisibleSelected}
+                                label={
+                                  allVisibleSelected
+                                    ? t("table.clearAllVisible")
+                                    : t("table.selectAllVisible")
+                                }
+                                onChange={toggleVisibleSelection}
                               />
                             </label>
-                          </td>
-                          <td className="px-3 py-2.5">
-                            <span className="block truncate font-semibold">{row.invoice_number}</span>
-                            {row.supplier_name ? (
-                              <span className="mt-0.5 block truncate type-meta">
-                                {row.supplier_name}
-                              </span>
-                            ) : null}
-                            {row.has_agent_decision && row.agent_run_count > 0 ? (
-                              <span className="mt-0.5 flex flex-col type-meta font-normal">
-                                {row.agent_run_at ? (
-                                  <span className="whitespace-nowrap">
-                                    {formatRunDateTime(fmt, row.agent_run_at)}
-                                  </span>
-                                ) : null}
-                                <span className="flex items-center gap-1 whitespace-nowrap">
-                                  <HiSparkles className="h-3 w-3 shrink-0 text-blue-500" aria-hidden="true" />
-                                  {t("run.of", {
-                                    index: row.agent_run_index ?? row.agent_run_count,
-                                    total: row.agent_run_count,
-                                  })}
-                                </span>
-                              </span>
-                            ) : null}
-                            {row.has_active_run && !row.has_agent_decision ? (
-                              <span className="mt-0.5 flex items-center gap-1 whitespace-nowrap text-xs font-normal text-indigo-600">
-                                <HiSparkles className="h-3 w-3 shrink-0 animate-pulse" aria-hidden="true" />
-                                {t("run.agentsWorking")}
-                              </span>
-                            ) : null}
-                          </td>
-                          <td className="px-3 py-2.5 text-slate-700">
-                            <p className="line-clamp-2 leading-5">
-                              {row.agent_title ?? row.reasoning}
-                            </p>
-                          </td>
-                          <td className="px-3 py-2.5 pr-6">
-                            <div className="flex items-center gap-1.5">
-                              {row.has_active_run && !row.has_agent_decision ? (
-                                <button
-                                  type="button"
-                                  onClick={(event) => {
-                                    event.stopPropagation();
-                                    openRow(row);
-                                  }}
-                                  title={t("run.viewLiveProgress")}
-                                  className="inline-flex items-center gap-1.5 rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-200 transition hover:bg-indigo-100 hover:ring-indigo-300"
-                                >
-                                  <span
-                                    className="h-3 w-3 animate-spin rounded-full border-[1.5px] border-indigo-300 border-t-indigo-600"
-                                    aria-hidden="true"
-                                  />
-                                  {t("decisionState.pending")}
-                                  <HiExternalLink className="h-3 w-3 text-indigo-400" aria-hidden="true" />
-                                </button>
-                              ) : (
-                                <DecisionPill decision={row.decision} />
-                              )}
-                            </div>
-                          </td>
-                          <td className="truncate px-3 py-2.5 text-slate-600">
-                            {labels.category(row.category, formatCategory)}
-                          </td>
-                          <td className="px-3 py-2.5">
-                            <BasisPills basisTypes={row.basis_types} />
-                          </td>
-                          <td className="px-3 py-2.5">
-                            <ConfidenceBadge
-                              confidence={row.confidence}
-                              calibrated={row.confidence_calibrated}
-                              hasDecision={row.has_agent_decision}
-                            />
-                          </td>
-                          <td className="px-3 py-2.5 text-slate-600">
-                            <SourceCount
-                              sources={row.agent_source_count}
-                              planes={row.agent_plane_count}
-                            />
-                          </td>
-                          <td className="px-3 py-2.5 font-semibold text-emerald-700">
-                            {!row.has_agent_decision
-                              ? <EmptyValue />
-                              : formatCurrency(fmt, row.overpayment_amount, row.currency)}
-                          </td>
+                          </th>
+                          <th className="px-3 py-2" scope="col">{t("table.columns.invoice")}</th>
+                          <th className="px-3 py-2" scope="col">{t("table.columns.reasoning")}</th>
+                          <th className="px-3 py-2" scope="col">{t("table.columns.decision")}</th>
+                          <th className="px-3 py-2" scope="col">{t("table.columns.category")}</th>
+                          <th className="px-3 py-2" scope="col">{t("table.columns.basis")}</th>
+                          <th className="px-3 py-2" scope="col">{t("table.columns.confidence")}</th>
+                          <th className="px-3 py-2" scope="col">
+                            <span title={t("table.columns.evidenceHint")}>
+                              {t("table.columns.evidence")}
+                            </span>
+                          </th>
+                          <th className="px-3 py-2" scope="col">{t("table.columns.overpayment")}</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  </>
-                )}
-              </div>
-              {selectedRows.length > 0 || batchResult || batchError ? (
-                <BatchAssuranceBar
-                  selectedCount={selectedRows.length}
-                  selectionTooLarge={batchSelectionTooLarge}
-                  result={batchResult}
-                  error={batchError}
-                  onReview={() => setBatchConfirmOpen(true)}
-                  onClear={() => setSelectedInvoiceIds(new Set())}
-                  onViewActivity={openBatchActivity}
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {visible.map((row) => (
+                          <tr
+                            key={row.invoice_id}
+                            className={[
+                              "cursor-pointer hover:bg-slate-50",
+                              selectedInvoiceIds.has(row.invoice_id) ? "bg-indigo-50/60" : "",
+                              selectedDecision?.invoice_id === row.invoice_id ? "bg-blue-50/70" : "",
+                            ].join(" ")}
+                            onClick={() => openRow(row)}
+                            onKeyDown={(event) => {
+                              if (event.key === "Enter" || event.key === " ") {
+                                event.preventDefault();
+                                openRow(row);
+                              }
+                            }}
+                            tabIndex={0}
+                            aria-selected={selectedDecision?.invoice_id === row.invoice_id}
+                          >
+                            <td className="p-0">
+                              <label
+                                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center"
+                                onClick={(event) => event.stopPropagation()}
+                                onKeyDown={(event) => event.stopPropagation()}
+                              >
+                                <SelectionCheckbox
+                                  checked={selectedInvoiceIds.has(row.invoice_id)}
+                                  label={t("table.selectInvoice", { number: row.invoice_number })}
+                                  onChange={() => toggleInvoiceSelection(row.invoice_id)}
+                                />
+                              </label>
+                            </td>
+                            <td className="px-3 py-2.5">
+                              <span className="block truncate font-semibold">{row.invoice_number}</span>
+                              {row.supplier_name ? (
+                                <span className="mt-0.5 block truncate type-meta">
+                                  {row.supplier_name}
+                                </span>
+                              ) : null}
+                              {row.has_agent_decision && row.agent_run_count > 0 ? (
+                                <span className="mt-0.5 flex flex-col type-meta font-normal">
+                                  {row.agent_run_at ? (
+                                    <span className="whitespace-nowrap">
+                                      {formatRunDateTime(fmt, row.agent_run_at)}
+                                    </span>
+                                  ) : null}
+                                  <span className="flex items-center gap-1 whitespace-nowrap">
+                                    <HiSparkles className="h-3 w-3 shrink-0 text-blue-500" aria-hidden="true" />
+                                    {t("run.of", {
+                                      index: row.agent_run_index ?? row.agent_run_count,
+                                      total: row.agent_run_count,
+                                    })}
+                                  </span>
+                                </span>
+                              ) : null}
+                              {row.has_active_run && !row.has_agent_decision ? (
+                                <span className="mt-0.5 flex items-center gap-1 whitespace-nowrap text-xs font-normal text-indigo-600">
+                                  <HiSparkles className="h-3 w-3 shrink-0 animate-pulse" aria-hidden="true" />
+                                  {t("run.agentsWorking")}
+                                </span>
+                              ) : null}
+                            </td>
+                            <td className="px-3 py-2.5 text-slate-700">
+                              <p className="line-clamp-2 leading-5">
+                                {row.agent_title ?? row.reasoning}
+                              </p>
+                            </td>
+                            <td className="px-3 py-2.5 pr-6">
+                              <div className="flex items-center gap-1.5">
+                                {row.has_active_run && !row.has_agent_decision ? (
+                                  <button
+                                    type="button"
+                                    onClick={(event) => {
+                                      event.stopPropagation();
+                                      openRow(row);
+                                    }}
+                                    title={t("run.viewLiveProgress")}
+                                    className="inline-flex items-center gap-1.5 rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-200 transition hover:bg-indigo-100 hover:ring-indigo-300"
+                                  >
+                                    <span
+                                      className="h-3 w-3 animate-spin rounded-full border-[1.5px] border-indigo-300 border-t-indigo-600"
+                                      aria-hidden="true"
+                                    />
+                                    {t("decisionState.pending")}
+                                    <HiExternalLink className="h-3 w-3 text-indigo-400" aria-hidden="true" />
+                                  </button>
+                                ) : (
+                                  <DecisionPill decision={row.decision} />
+                                )}
+                              </div>
+                            </td>
+                            <td className="truncate px-3 py-2.5 text-slate-600">
+                              {labels.category(row.category, formatCategory)}
+                            </td>
+                            <td className="px-3 py-2.5">
+                              <BasisPills basisTypes={row.basis_types} />
+                            </td>
+                            <td className="px-3 py-2.5">
+                              <ConfidenceBadge
+                                confidence={row.confidence}
+                                calibrated={row.confidence_calibrated}
+                                hasDecision={row.has_agent_decision}
+                              />
+                            </td>
+                            <td className="px-3 py-2.5 text-slate-600">
+                              <SourceCount
+                                sources={row.agent_source_count}
+                                planes={row.agent_plane_count}
+                              />
+                            </td>
+                            <td className="px-3 py-2.5 font-semibold text-emerald-700">
+                              {!row.has_agent_decision
+                                ? <EmptyValue />
+                                : formatCurrency(fmt, row.overpayment_amount, row.currency)}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    </>
+                  )}
+                </div>
+                {selectedRows.length > 0 || batchResult || batchError ? (
+                  <BatchAssuranceBar
+                    selectedCount={selectedRows.length}
+                    selectionTooLarge={batchSelectionTooLarge}
+                    result={batchResult}
+                    error={batchError}
+                    onReview={() => setBatchConfirmOpen(true)}
+                    onClear={() => setSelectedInvoiceIds(new Set())}
+                    onViewActivity={openBatchActivity}
+                  />
+                ) : null}
+              </section>
+
+              <aside className="flex flex-col gap-2 xl:min-h-0 xl:overflow-auto">
+                {loading ? (
+                  <section className="rounded-lg border border-slate-200 bg-white p-3 text-sm text-slate-500 shadow-sm">
+                    {t("list.loadingInsights")}
+                  </section>
+                ) : decisions.length > 0 ? (
+                  <InsightsSidebar rows={visible} onSelect={setSelectedDecision} />
+                ) : null}
+              </aside>
+            </main>
+
+              {selectedDecision ? (
+                <DecisionDrawer
+                  decision={selectedDecision}
+                  detail={invoiceDetail}
+                  loading={detailLoading}
+                  agentContext={agentContext}
+                  agentLoading={agentLoading}
+                  triggering={triggeringInvoiceId === selectedDecision.invoice_id}
+                  onRunAssurance={() => {
+                    setTriggerError(null);
+                    setRunConfirmOpen(true);
+                  }}
+                  onViewActivity={() =>
+                    navigate(
+                      `/activity?invoice=${encodeURIComponent(
+                        selectedDecision.invoice_number || selectedDecision.invoice_id,
+                      )}`,
+                    )
+                  }
+                  onOpenDocument={openDocumentPreview}
+                  onOpenPdf={(uri) =>
+                    setPreview({
+                      kind: "invoice-pdf",
+                      title: t("preview.pdfTitle", { number: selectedDecision.invoice_number }),
+                      uri,
+                      invoiceId: selectedDecision.invoice_id,
+                    })
+                  }
+                  onClose={() => setSelectedDecision(null)}
                 />
               ) : null}
-            </section>
 
-            <aside className="flex flex-col gap-2 xl:min-h-0 xl:overflow-auto">
-              {loading ? (
-                <section className="rounded-lg border border-slate-200 bg-white p-3 text-sm text-slate-500 shadow-sm">
-                  {t("list.loadingInsights")}
-                </section>
-              ) : decisions.length > 0 ? (
-                <InsightsSidebar rows={visible} onSelect={setSelectedDecision} />
+              {selectedDecision && runConfirmOpen ? (
+                <RunAssuranceConfirmation
+                  decision={selectedDecision}
+                  runCount={agentContext?.entries.length || selectedDecision.agent_run_count}
+                  triggering={triggeringInvoiceId === selectedDecision.invoice_id}
+                  error={triggerError}
+                  onConfirm={() => void triggerAssurance(selectedDecision)}
+                  onClose={() => setRunConfirmOpen(false)}
+                />
               ) : null}
-            </aside>
-          </main>
 
-            {selectedDecision ? (
-              <DecisionDrawer
-                decision={selectedDecision}
-                detail={invoiceDetail}
-                loading={detailLoading}
-                agentContext={agentContext}
-                agentLoading={agentLoading}
-                triggering={triggeringInvoiceId === selectedDecision.invoice_id}
-                onRunAssurance={() => {
-                  setTriggerError(null);
-                  setRunConfirmOpen(true);
-                }}
-                onViewActivity={() =>
-                  navigate(
-                    `/activity?invoice=${encodeURIComponent(
-                      selectedDecision.invoice_number || selectedDecision.invoice_id,
-                    )}`,
-                  )
-                }
-                onOpenDocument={openDocumentPreview}
-                onOpenPdf={(uri) =>
-                  setPreview({
-                    kind: "invoice-pdf",
-                    title: t("preview.pdfTitle", { number: selectedDecision.invoice_number }),
-                    uri,
-                    invoiceId: selectedDecision.invoice_id,
-                  })
-                }
-                onClose={() => setSelectedDecision(null)}
-              />
-            ) : null}
+              {batchConfirmOpen ? (
+                <BatchAssuranceConfirmation
+                  rows={selectedRows}
+                  loading={batchLoading}
+                  error={batchError}
+                  onConfirm={() => void triggerBatchAssurance()}
+                  onClose={() => {
+                    if (!batchLoading) {
+                      setBatchConfirmOpen(false);
+                      setBatchError(null);
+                    }
+                  }}
+                />
+              ) : null}
 
-            {selectedDecision && runConfirmOpen ? (
-              <RunAssuranceConfirmation
-                decision={selectedDecision}
-                runCount={agentContext?.entries.length || selectedDecision.agent_run_count}
-                triggering={triggeringInvoiceId === selectedDecision.invoice_id}
-                error={triggerError}
-                onConfirm={() => void triggerAssurance(selectedDecision)}
-                onClose={() => setRunConfirmOpen(false)}
-              />
-            ) : null}
-
-            {batchConfirmOpen ? (
-              <BatchAssuranceConfirmation
-                rows={selectedRows}
-                loading={batchLoading}
-                error={batchError}
-                onConfirm={() => void triggerBatchAssurance()}
-                onClose={() => {
-                  if (!batchLoading) {
-                    setBatchConfirmOpen(false);
-                    setBatchError(null);
-                  }
-                }}
-              />
-            ) : null}
-
-            {preview ? (
-              <DocumentPreviewModal preview={preview} onClose={() => setPreview(null)} />
-            ) : previewLoading ? (
-              <DocumentPreviewLoading onClose={() => setPreviewLoading(false)} />
-            ) : null}
+              {preview ? (
+                <DocumentPreviewModal preview={preview} onClose={() => setPreview(null)} />
+              ) : previewLoading ? (
+                <DocumentPreviewLoading onClose={() => setPreviewLoading(false)} />
+              ) : null}
+            </div>
           </div>
         </div>
-      </div>
+      </SourceDocumentsProvider>
     </RequireAuth>
   );
 }
@@ -2739,7 +2782,7 @@ function DecisionDrawer({
   triggering: boolean;
   onRunAssurance: () => void;
   onViewActivity: () => void;
-  onOpenDocument: (type: "contract" | "policy", id: string) => void;
+  onOpenDocument: (type: "contract" | "policy", id: string, anchor?: string | null) => void;
   onOpenPdf: (uri: string) => void;
   onClose: () => void;
 }) {
@@ -3302,9 +3345,22 @@ function SourceReference({
 }: {
   sourceRef: string;
   documents: BasisDocument[];
-  onOpenDocument: (type: "contract" | "policy", id: string) => void;
+  onOpenDocument: (type: "contract" | "policy", id: string, anchor?: string | null) => void;
 }) {
   const cleaned = cleanSourceRef(sourceRef);
+  const local = useSourceDocuments();
+  const bundled = local.lookup(cleaned);
+  if (bundled) {
+    return (
+      <button
+        type="button"
+        onClick={() => local.open(cleaned)}
+        className="text-left font-medium text-blue-700 hover:text-blue-900 hover:underline"
+      >
+        {cleaned}
+      </button>
+    );
+  }
   if (/^https?:\/\//i.test(cleaned)) {
     let label = cleaned;
     try {
@@ -3330,7 +3386,7 @@ function SourceReference({
     return (
       <button
         type="button"
-        onClick={() => onOpenDocument(match.type, match.id)}
+        onClick={() => onOpenDocument(match.type, match.id, refAnchor(cleaned))}
         className="text-left font-medium text-blue-700 hover:text-blue-900 hover:underline"
       >
         {cleaned}
@@ -3350,7 +3406,7 @@ function CitationItem({
   item: FanoutEvidenceItem;
   verdict: string;
   documents: BasisDocument[];
-  onOpenDocument: (type: "contract" | "policy", id: string) => void;
+  onOpenDocument: (type: "contract" | "policy", id: string, anchor?: string | null) => void;
   quote?: boolean;
 }) {
   const { t } = useTranslation("invoices");
@@ -3388,7 +3444,7 @@ function ClauseSection({
   fanout: FanoutLane[];
   verdict: string;
   documents: BasisDocument[];
-  onOpenDocument: (type: "contract" | "policy", id: string) => void;
+  onOpenDocument: (type: "contract" | "policy", id: string, anchor?: string | null) => void;
 }) {
   const clauses = fanout
     .filter((lane) => lanePlaneKey(lane) === "foundryiq")
@@ -3435,7 +3491,9 @@ function ClauseSection({
                 <li key={`${document.type}-${document.id}`}>
                   <button
                     type="button"
-                    onClick={() => onOpenDocument(document.type, document.id)}
+                    onClick={() =>
+                      onOpenDocument(document.type, document.id, citedAnchor(document, clauses))
+                    }
                     className="flex w-full items-center gap-3 px-3 py-2.5 text-left hover:bg-slate-50"
                   >
                     <HiDocumentText
@@ -3477,10 +3535,11 @@ function EvidenceSection({
   verdict: string;
   records: EvidenceReference[];
   documents: BasisDocument[];
-  onOpenDocument: (type: "contract" | "policy", id: string) => void;
+  onOpenDocument: (type: "contract" | "policy", id: string, anchor?: string | null) => void;
 }) {
   const { t } = useTranslation("invoices");
   const labels = useLabels();
+  const localBundle = useLocalBundle();
   const byPlane = new Map<PlaneKey, FanoutLane[]>();
   const other = new Map<string, FanoutLane[]>();
   for (const lane of fanout) {
@@ -3506,7 +3565,7 @@ function EvidenceSection({
       }
     >
       <div className="divide-y divide-slate-200 border-t border-slate-200">
-        {IQ_PLANES.map((plane) => {
+        {IQ_PLANES.filter((plane) => !localBundle || byPlane.has(plane.key)).map((plane) => {
           const lanes = byPlane.get(plane.key) ?? [];
           const items = lanes.flatMap((lane) => lane.evidence ?? []);
           const summary = lanes.map((lane) => lane.summary).filter(Boolean).join(" ");
@@ -3785,7 +3844,7 @@ function NextStepSection({
   pdfUri: string | null;
   basisDocuments: BasisDocument[];
   onOpenPdf: (uri: string) => void;
-  onOpenDocument: (type: "contract" | "policy", id: string) => void;
+  onOpenDocument: (type: "contract" | "policy", id: string, anchor?: string | null) => void;
 }) {
   const { t } = useTranslation("invoices");
   const fmt = useFormat();
@@ -3918,6 +3977,7 @@ function NotRunCase({
 }) {
   const { t } = useTranslation("invoices");
   const labels = useLabels();
+  const localBundle = useLocalBundle();
   if (activeRun) {
     return (
       <section aria-labelledby="case-verdict" className="border-b border-slate-200 px-5 py-6">
@@ -3943,7 +4003,7 @@ function NotRunCase({
         {t("notRun.title")}
       </h3>
       <p className="mt-2 max-w-[65ch] text-sm leading-6 text-slate-700">
-        {t("notRun.body")}
+        {t(localBundle ? "notRun.bodyLocal" : "notRun.body")}
       </p>
       <ul className="mt-4 divide-y divide-slate-200 border-y border-slate-200">
         {IQ_PLANES.map((plane) => (
@@ -3969,7 +4029,7 @@ function NotRunCase({
           />
           {triggering ? t("notRun.starting") : t("notRun.run")}
         </button>
-        <p className="text-xs text-slate-600">{t("notRun.hint")}</p>
+        <p className="text-xs text-slate-600">{t(localBundle ? "notRun.hintLocal" : "notRun.hint")}</p>
       </div>
     </section>
   );
@@ -4100,6 +4160,7 @@ function RunAssuranceConfirmation({
   const dialogRef = useRef<HTMLDivElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const { t } = useTranslation("invoices");
+  const localBundle = useLocalBundle();
   useModalDialog(dialogRef, { onClose, initialFocusRef: cancelRef, canClose: !triggering });
 
   return (
@@ -4122,10 +4183,12 @@ function RunAssuranceConfirmation({
           </h2>
           <div id="run-assurance-guidance" className="mt-2 space-y-2 text-sm leading-6 text-slate-700">
             <p>
-              {t("runConfirm.pipeline", { supplier: decision.supplier_name })}
+              {t(localBundle ? "runConfirm.pipelineLocal" : "runConfirm.pipeline", {
+                supplier: decision.supplier_name,
+              })}
             </p>
             <p>
-              {t("runConfirm.reuse")}
+              {t(localBundle ? "runConfirm.reuseLocal" : "runConfirm.reuse")}
             </p>
             {runCount > 0 ? (
               <p>
@@ -4255,6 +4318,7 @@ function DocumentLink({
   compact?: boolean;
 }) {
   const { t } = useTranslation("invoices");
+  const local = useSourceDocuments();
   if (!uri) {
     return null;
   }
@@ -4263,6 +4327,18 @@ function DocumentLink({
   const className = compact
     ? "mt-1 inline-flex max-w-full flex-wrap items-center gap-1 break-all text-xs font-medium text-blue-700"
     : "inline-flex max-w-full flex-wrap items-center gap-1 break-all rounded-md border border-blue-100 bg-blue-50 px-2 py-1 text-xs font-medium text-blue-800";
+  const bundled = local.lookup(uri);
+  if (bundled) {
+    return (
+      <button
+        type="button"
+        className={`${className} text-left hover:underline`}
+        onClick={() => local.open(bundled.ref)}
+      >
+        {t("evidence.linkPath", { label, path: displayPath })}
+      </button>
+    );
+  }
   if (!isWebUri) {
     return <span className={className}>{t("evidence.linkPath", { label, path: displayPath })}</span>;
   }
@@ -4702,25 +4778,35 @@ function DocumentPreviewModal({
       ? preview.document.title
       : preview.kind === "policy"
         ? preview.policy.name
-        : preview.title;
+        : preview.kind === "source"
+          ? preview.document.title
+          : preview.title;
   const subtitle =
     preview.kind === "contract"
       ? t("preview.contractDocument")
       : preview.kind === "policy"
         ? t("preview.policyDocument")
-        : t("preview.invoicePdf");
+        : preview.kind === "source"
+          ? t("preview.sourceDocument")
+          : t("preview.invoicePdf");
 
   return (
     <LightboxShell
       title={title}
       subtitle={subtitle}
       onClose={onClose}
-      dense={preview.kind === "invoice-pdf"}
+      dense={preview.kind === "invoice-pdf" || (preview.kind === "source" && Boolean(preview.blobUrl))}
     >
       {preview.kind === "contract" ? (
-        <ContractPreview document={preview.document} />
+        <ContractPreview document={preview.document} anchor={preview.anchor} />
       ) : preview.kind === "policy" ? (
         <PolicyPreview policy={preview.policy} />
+      ) : preview.kind === "source" ? (
+        <SourcePreview
+          document={preview.document}
+          blobUrl={preview.blobUrl}
+          anchor={preview.anchor}
+        />
       ) : (
         <InvoicePdfPreview uri={preview.uri} invoiceId={preview.invoiceId} title={title} />
       )}
@@ -4728,7 +4814,49 @@ function DocumentPreviewModal({
   );
 }
 
-function ContractPreview({ document }: { document: ContractDocument }) {
+function SourcePreview({
+  document,
+  blobUrl,
+  anchor,
+}: {
+  document: SourceDocumentContent;
+  blobUrl?: string;
+  anchor?: string | null;
+}) {
+  useEffect(
+    () => () => {
+      if (blobUrl) {
+        URL.revokeObjectURL(blobUrl);
+      }
+    },
+    [blobUrl],
+  );
+  if (blobUrl) {
+    return (
+      <iframe
+        title={document.title}
+        src={blobUrl}
+        className="h-[75vh] w-full rounded-md border border-slate-200 bg-white"
+      />
+    );
+  }
+  return (
+    <>
+      <p className="break-all rounded-md bg-slate-50 px-3 py-2 font-mono text-xs text-slate-600">
+        {cleanDocumentPath(document.ref)}
+      </p>
+      <MarkdownTextBlock text={readableSourceText(document.text)} anchor={anchor} />
+    </>
+  );
+}
+
+function ContractPreview({
+  document,
+  anchor,
+}: {
+  document: ContractDocument;
+  anchor?: string | null;
+}) {
   const { t } = useTranslation("invoices");
   return (
     <>
@@ -4742,7 +4870,7 @@ function ContractPreview({ document }: { document: ContractDocument }) {
         />
       </div>
       {document.text && document.text.trim() ? (
-        <FullTextBlock text={document.text} />
+        <MarkdownTextBlock text={document.text} anchor={anchor} />
       ) : (
         <DocumentUnavailable uri={document.uri} />
       )}
@@ -4766,6 +4894,45 @@ function PolicyPreview({ policy }: { policy: PolicyDocument }) {
       <MetadataPreview metadata={policy.metadata} />
     </>
   );
+}
+
+function MarkdownTextBlock({ text, anchor }: { text: string; anchor?: string | null }) {
+  const { t } = useTranslation("invoices");
+  return (
+    <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+      <div className="border-b border-slate-100 px-4 py-2 type-label">
+        {t("preview.documentContent")}
+      </div>
+      <MarkdownDocument
+        text={text}
+        anchor={anchor}
+        className="max-h-[55vh] overflow-auto break-words px-4 py-3"
+      />
+    </div>
+  );
+}
+
+/** Anchor of the first cited clause that points at this basis document, so opening it lands on the cited section. */
+function citedAnchor(document: BasisDocument, clauses: FanoutEvidenceItem[]): string | null {
+  for (const clause of clauses) {
+    if (!clause.source_ref) {
+      continue;
+    }
+    const cleaned = cleanSourceRef(clause.source_ref);
+    const anchor = refAnchor(cleaned);
+    // File-style refs ("annterra-msa-amendment-2.md") only match the title with punctuation ignored.
+    const squash = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const path = squash(cleaned.split("#")[0] ?? "");
+    if (
+      anchor &&
+      (matchBasisDocument(cleaned, [document]) ||
+        path.includes(squash(document.id)) ||
+        path.includes(squash(document.title)))
+    ) {
+      return anchor;
+    }
+  }
+  return null;
 }
 
 function FullTextBlock({ text }: { text: string }) {

@@ -83,11 +83,21 @@ export interface Formatters {
   list(items: string[], options?: Intl.ListFormatOptions): string;
 }
 
+// Local demo mode pins the display time zone so a laptop in another zone shows the same times.
+let displayTimeZone: string | undefined;
+
+export function setDisplayTimeZone(timeZone: string | undefined): void {
+  displayTimeZone = timeZone || undefined;
+}
+
 export function createFormatters(locale: Locale): Formatters {
   const intlLocale = INTL_LOCALES[locale];
   const taiwan = TAIWAN_STYLE.has(locale);
-  const dateOptions = (options: Intl.DateTimeFormatOptions) =>
-    taiwan ? numericDateOptions(options) : options;
+  const dateOptions = (requested: Intl.DateTimeFormatOptions) => {
+    const options =
+      displayTimeZone && !requested.timeZone ? { ...requested, timeZone: displayTimeZone } : requested;
+    return taiwan ? numericDateOptions(options) : options;
+  };
 
   const formatCurrency = (
     value: number | string | null | undefined,

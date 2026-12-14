@@ -8,6 +8,7 @@
   },
   "focus": {
     "reused": "Se reutilizó la ejecución de aseguramiento activa de la factura {{invoice}}; no se inició una ejecución duplicada en Foundry.",
+    "acceptedLocal": "Se aceptó el aseguramiento de la factura {{invoice}}. Esta página se actualiza mientras se completa la ejecución.",
     "accepted": "Se aceptó el aseguramiento de la factura {{invoice}}. Esta página se actualiza mientras se completa la ejecución alojada."
   },
   "buckets": {

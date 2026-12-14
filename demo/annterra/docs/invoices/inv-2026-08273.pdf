@@ -1,0 +1,53 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 753 >>
+stream
+BT
+56 736 Td
+15 TL
+/F2 14 Tf (Invoice INV-2026-08273) Tj T*
+/F1 10 Tf () Tj T*
+/F1 10 Tf (Supplier: Summit Dose Manufacturing \(sup-006\)) Tj T*
+/F1 10 Tf (Bill to: Caldova, Accounts Payable) Tj T*
+/F1 10 Tf (Invoice date: 2026-08-24) Tj T*
+/F1 10 Tf (Due date: 2026-10-08) Tj T*
+/F1 10 Tf (Currency: USD) Tj T*
+/F1 10 Tf () Tj T*
+/F1 10 Tf (INV-2026-08273-L1: Manufacturing support line missing PO and batch ID \(SKU UNMATCHED\). 1 x) Tj T*
+/F1 10 Tf ($11,900.00 = $11,900.00) Tj T*
+/F1 10 Tf (INV-2026-08273-L2: Matched base manufacturing, packaging, quality, or logistics services) Tj T*
+/F1 10 Tf (\(SKU BASE-SERVICE\), PO PO-PENDING-REVIEW. 1 x $136,100.00 = $136,100.00) Tj T*
+/F1 10 Tf () Tj T*
+/F1 10 Tf (Invoice total: $148,000.00 USD) Tj T*
+ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000212 00000 n 
+0000000314 00000 n 
+0000000450 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+1254
+%%EOF

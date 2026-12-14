@@ -297,7 +297,18 @@ _client_cache: dict[tuple[str, str, str, str], OneLakeClient] = {}
 
 
 def get_onelake_client(settings: Settings) -> OneLakeClient:
-    """Return a cached :class:`OneLakeClient` for the current OneLake configuration."""
+    """Return a cached :class:`OneLakeClient` for the current OneLake configuration.
+
+    In demo mode this returns the bundle's local document resolver instead, so citations open
+    bundled text without any network access.
+    """
+
+    if settings.demo_mode:
+        from ..modules.demo.runtime import get_demo_runtime
+
+        demo_runtime = get_demo_runtime()
+        if demo_runtime is not None:
+            return demo_runtime.documents  # type: ignore[return-value]
 
     cache_key = (
         settings.onelake_account_url,

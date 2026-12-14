@@ -33,6 +33,14 @@ async def get_waypoint_repository_for_settings(settings: Settings) -> "WaypointR
     from ..modules.records.service import WaypointService
     from .repository import InMemoryWaypointRepository, PostgresWaypointRepository
 
+    if settings.demo_mode:
+        from ..modules.demo.runtime import get_demo_runtime
+
+        demo_runtime = get_demo_runtime()
+        if demo_runtime is None:
+            raise RuntimeError("Demo mode is on but the demo runtime has not started.")
+        return demo_runtime.repository
+
     global _repository, _repository_connection
     repository_key = (
         f"{settings.database_connection}|"

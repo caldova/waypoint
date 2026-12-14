@@ -26,6 +26,7 @@ import { authFetch } from "../../lib/msalAuth";
 import { AppHeader } from "../components/AppHeader";
 import { useAuth } from "../components/AuthProvider";
 import { RequireAuth } from "../components/RequireAuth";
+import { useBusinessClock } from "../components/businessClock";
 import { useModalDialog } from "../hooks/useModalDialog";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 import { useFormat, type Formatters } from "../i18n/format";
@@ -643,6 +644,7 @@ export default function Agent() {
   const [decisionFilter, setDecisionFilter] = useState<string>("all");
   const [sort, setSort] = useState<SortKey>("recent");
   const [cashKey, setCashKey] = useState(0);
+  const clockOffset = useBusinessClock();
   // Read through a ref so switching language doesn't refetch the runs.
   const tRef = useRef(t);
   tRef.current = t;
@@ -687,7 +689,7 @@ export default function Agent() {
 
   // 1) Narrow by time (a chosen month overrides the quick range).
   const timeFilteredRuns = useMemo(() => {
-    const now = Date.now();
+    const now = Date.now() + clockOffset;
     const days = TIME_RANGES.find((range) => range.key === timeRange)?.days ?? null;
     return runs.filter((run) => {
       if (monthFilter !== "all") {
@@ -695,7 +697,7 @@ export default function Agent() {
       }
       return withinDays(run.created_at, days, now);
     });
-  }, [runs, timeRange, monthFilter]);
+  }, [runs, timeRange, monthFilter, clockOffset]);
 
   const allGroups = useMemo(() => buildInvoiceGroups(timeFilteredRuns), [timeFilteredRuns]);
 

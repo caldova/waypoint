@@ -47,6 +47,22 @@ export function loader({ request }: LoaderFunctionArgs) {
     env: {
       DEV: isDev,
       localMode: isDev,
+      // Loopback local mode can name its signed-in user (e.g. the offline demo's analyst).
+      localUser:
+        isDev && process.env.WAYPOINT_LOCAL_USER_EMAIL
+          ? {
+              email: process.env.WAYPOINT_LOCAL_USER_EMAIL,
+              name:
+                process.env.WAYPOINT_LOCAL_USER_NAME ||
+                process.env.WAYPOINT_LOCAL_USER_EMAIL,
+            }
+          : null,
+      // Offline local bundle: pinned business dates (/api/clock) and bundled source documents.
+      localBundle: isDev && parseBoolean(process.env.WAYPOINT_LOCAL_BUNDLE),
+      displayTimeZone:
+        isDev && parseBoolean(process.env.WAYPOINT_LOCAL_BUNDLE)
+          ? process.env.WAYPOINT_DISPLAY_TIME_ZONE || "America/Toronto"
+          : undefined,
     },
     buildVersion: typeof __BUILD_VERSION__ !== "undefined" ? __BUILD_VERSION__ : "unknown",
   };

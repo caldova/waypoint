@@ -1,0 +1,53 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 654 >>
+stream
+BT
+56 736 Td
+15 TL
+/F2 14 Tf (Invoice INV-ANN-2611) Tj T*
+/F1 10 Tf () Tj T*
+/F1 10 Tf (Supplier: Annterra Pharma Ltd \(SUP-0417\)) Tj T*
+/F1 10 Tf (Bill to: Caldova, Accounts Payable) Tj T*
+/F1 10 Tf (Invoice date: 2026-11-30) Tj T*
+/F1 10 Tf (Due date: 2027-01-14) Tj T*
+/F1 10 Tf (Payment terms: Net 45) Tj T*
+/F1 10 Tf (Delivery period: 2026-11) Tj T*
+/F1 10 Tf (Currency: USD) Tj T*
+/F1 10 Tf () Tj T*
+/F1 10 Tf (INV-ANN-2611-L1: Tralvexa 20 mg film-coated tablets, 30-count HDPE bottle \(SKU TRX-20-30\),) Tj T*
+/F1 10 Tf (PO PO-CAL-24-1183. 42,000 x $3.85 = $161,700.00) Tj T*
+/F1 10 Tf () Tj T*
+/F1 10 Tf (Invoice total: $161,700.00 USD) Tj T*
+ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000212 00000 n 
+0000000314 00000 n 
+0000000450 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+1155
+%%EOF

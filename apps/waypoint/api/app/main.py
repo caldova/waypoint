@@ -32,6 +32,10 @@ settings = get_settings()
 @contextlib.asynccontextmanager
 async def lifespan(app: fastapi.FastAPI) -> AsyncGenerator[None]:
     """Application lifespan handler - configure telemetry on startup."""
+    if settings.demo_mode:
+        async with _demo_lifespan():
+            yield
+        return
     configure_opentelemetry()
     await get_waypoint_repository_for_settings(get_settings())
     reaper_task = start_run_reaper(get_settings())
@@ -40,6 +44,27 @@ async def lifespan(app: fastapi.FastAPI) -> AsyncGenerator[None]:
     await stop_run_reaper(reaper_task)
     await close_waypoint_repository()
     logger.info("Application shutting down")
+
+
+@contextlib.asynccontextmanager
+async def _demo_lifespan() -> AsyncGenerator[None]:
+    """Offline demo mode: guarded, no telemetry export, no reaper, bundled in-memory data."""
+    from .modules.demo.bundle import load_bundle
+    from .modules.demo.guard import check_demo_mode_allowed, log_demo_banner
+    from .modules.demo.runtime import DemoRuntime, set_demo_runtime
+
+    check_demo_mode_allowed(settings)
+    bundle = load_bundle(settings.demo_bundle_path or None)
+    log_demo_banner(bundle.manifest_sha256, str(bundle.root))
+    runtime = DemoRuntime(bundle, run_seconds=settings.demo_run_seconds)
+    set_demo_runtime(runtime)
+    try:
+        await runtime.start()
+        yield
+    finally:
+        await runtime.stop()
+        set_demo_runtime(None)
+        logger.warning("Offline demo mode stopped")
 
 
 # Create FastAPI application
@@ -76,6 +101,11 @@ app.include_router(runs_router, prefix="/api")
 app.include_router(work_router, prefix="/api")
 app.include_router(config_router, prefix="/api")
 app.include_router(contracts_router, prefix="/api")
+
+if settings.demo_mode:
+    from .modules.demo.routes import router as demo_router
+
+    app.include_router(demo_router, prefix="/api")
 
 
 @app.get("/", response_class=fastapi.responses.HTMLResponse)

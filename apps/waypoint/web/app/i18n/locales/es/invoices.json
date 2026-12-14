@@ -304,10 +304,12 @@
     "activeTitle": "Los agentes están trabajando en esta factura",
     "activeBody": "El caso aparecerá aquí cuando la ejecución registre una decisión. Sigue el progreso de cada experto en Actividad.",
     "title": "Aún no hay decisión",
+    "bodyLocal": "Al ejecutar el aseguramiento, esta factura se envía a los agentes expertos. La verifican con sus fuentes y luego Caldova registra una decisión: aprobar, revisar, recuperar o escalar.",
     "body": "Al ejecutar el aseguramiento, esta factura se envía a la canalización de agentes en la nube. Cuatro expertos la verifican con sus fuentes y luego Caldova registra una decisión: aprobar, revisar, recuperar o escalar.",
     "whatYouGet": "Obtendrás el veredicto y el importe, las cláusulas en las que se basa, la evidencia por fuente, un párrafo para el proveedor cuando haya algo que enviar y tu siguiente paso.",
     "starting": "Iniciando el aseguramiento…",
     "run": "Ejecutar aseguramiento…",
+    "hintLocal": "Primero tendrás que confirmar.",
     "hint": "Puede tardar varios minutos. Primero tendrás que confirmar."
   },
   "rateCheck": {
@@ -397,7 +399,9 @@
   },
   "runConfirm": {
     "title": "¿Ejecutar el aseguramiento de {{number}}?",
+    "pipelineLocal": "Esto inicia los agentes expertos para {{supplier}}. Reúnen evidencia y luego se registra una decisión. Podrás seguirla en Actividad.",
     "pipeline": "Esto inicia la canalización de agentes en la nube para {{supplier}}. Cuatro expertos reúnen evidencia y luego se registra una decisión. Puede tardar varios minutos y podrás seguirla en Actividad.",
+    "reuseLocal": "Si ya hay una ejecución activa para esta factura, Caldova la reutiliza en lugar de iniciar otra.",
     "reuse": "Si ya hay una ejecución activa para esta factura, Caldova la reutiliza en lugar de iniciar otra. Cada ejecución nueva usa capacidad de agentes hospedados y puede generar costos de uso.",
     "runNumber": "Esta será la ejecución {{number}}. Las ejecuciones anteriores se conservan en el historial de ejecuciones.",
     "start": "Iniciar ejecución de aseguramiento"
@@ -432,6 +436,7 @@
     "loadingDocument": "Cargando documento…",
     "contractDocument": "Documento de contrato",
     "policyDocument": "Documento de política",
+    "sourceDocument": "Documento de origen",
     "invoicePdf": "PDF de la factura",
     "documentId": "ID del documento",
     "supplierId": "ID del proveedor",

@@ -1,0 +1,1160 @@
+{
+  "schema": "caldova.demo.annterra/manifest",
+  "version": "1.0.0",
+  "fictional": "Fictional data created for demonstration purposes.",
+  "sources": {
+    "workbook": {
+      "path": "demo/annterra/sources/Annterra invoice export - Finance.xlsx",
+      "origin": "C:\\Users\\sejuare\\.copilot\\session-state\\3ee5922a-a02a-4e94-929b-75db69a0e0ed\\files\\toronto\\rehearsal\\Annterra invoice export - Finance.xlsx",
+      "sha256": "b085a6058b50cca5697f39be1fc8e8525bc109785910712618bffd90c8b3da22",
+      "size_bytes": 13368,
+      "provenance": "captured",
+      "note": "Efe's Finance export, copied unchanged; ships as the email attachment."
+    },
+    "prototype_zip": {
+      "path": "C:\\Users\\sejuare\\Downloads\\supplier-rate-check-source 1.zip",
+      "sha256": "e5a3dfa89966ae05e664017a98eca17b68f2cc9c43cdf6808ae712b4aa7526f4",
+      "size_bytes": 426238,
+      "provenance": "captured",
+      "note": "Efe's prototype source; referenced, not copied or modified. Contains no xlsx."
+    },
+    "corpus_seed": {
+      "path": "modules/corpus/data/waypoint/waypoint-seed.json",
+      "sha256": "c041e8eda83f819ae1f815dab3bfb3b07fb64b66262b184127636037f6ae4880",
+      "provenance": "captured",
+      "hash_note": "LF-normalized"
+    },
+    "foundry_trace": {
+      "path": "demo/annterra/sources/foundry-pack-7553321/trace-839fc4e7ff9ac2ebe559a33a354c15ee.json",
+      "origin": "bigfoundry scenario-api/packs/waypoint/sections/traces.json @ 7553321 (branch sethjuarez/waypoint-annterra-trace)",
+      "trace_id": "839fc4e7ff9ac2ebe559a33a354c15ee",
+      "sha256": "27284480a86992cb9265e88c4f2928bc7f548160f5448d66732cce33a6254c2e",
+      "provenance": "authored-upstream",
+      "hash_note": "LF-normalized"
+    },
+    "foundry_knowledge": [
+      {
+        "file": "annterra-inv-ann-2610.md",
+        "path": "knowledge/contracts/policy-expert-v1/annterra-inv-ann-2610.md",
+        "title": "INV-ANN-2610: supplier invoice",
+        "source_refs": [
+          "knowledge/contracts/policy-expert-v1/annterra-inv-ann-2610.md#1-invoice-line"
+        ],
+        "sha256": "13ce8ad33131585792222394ff7c783ca22bd2d850ea27b9fc0d4e66d5db7a55",
+        "provenance": "authored-upstream"
+      },
+      {
+        "file": "annterra-msa-amendment-2.md",
+        "path": "knowledge/contracts/policy-expert-v1/annterra-msa-amendment-2.md",
+        "title": "Annterra Pharma Ltd: MSA Amendment 2",
+        "source_refs": [
+          "knowledge/contracts/policy-expert-v1/annterra-msa-amendment-2.md#2-unit-price-change"
+        ],
+        "sha256": "18082584c7bcfc2773ab96486394fb2a6849123f76c4101e403992940979ba1c",
+        "provenance": "authored-upstream"
+      },
+      {
+        "file": "annterra-msa.md",
+        "path": "knowledge/contracts/policy-expert-v1/annterra-msa.md",
+        "title": "Annterra Pharma Ltd: master supply agreement",
+        "source_refs": [
+          "knowledge/contracts/policy-expert-v1/annterra-msa.md#3-schedule-a-pricing",
+          "knowledge/contracts/policy-expert-v1/annterra-msa.md#5-4-overbilling-and-disputed-amounts"
+        ],
+        "sha256": "86b32c70532420c4b785045ac9d2c259744948a9d29fba25e8658ee31624677b",
+        "provenance": "authored-upstream"
+      }
+    ]
+  },
+  "workbook_export_info": {
+    "Source system": "Caldova Accounts Payable",
+    "Exported by": "Caldova Finance – Accounts Payable",
+    "Export date": "2026-12-31",
+    "Supplier filter": "Annterra Pharma Ltd (SUP-0417)",
+    "Period": "2026-06-01 to 2026-12-31",
+    "Note": "Fictional data created for demonstration purposes."
+  },
+  "cross_checks": [
+    "invoice set: workbook == corpus seed (7 Annterra invoices)",
+    "per invoice: date, status, bottles, unit price, totals, SKU, PO, product, terms",
+    "per invoice: overbilled = (billed - contracted) x bottles == seed finding",
+    "per invoice: bottles <= monthly cap 46,000",
+    "Foundry trace: INV-ANN-2610, 40,000 x $3.85 vs $3.40, PO and date match"
+  ],
+  "supplier": {
+    "id": "sup-016",
+    "display_id": "SUP-0417",
+    "name": "Annterra Pharma Ltd",
+    "purchase_order": "PO-CAL-24-1183",
+    "product": "Tralvexa 20 mg film-coated tablets, 30-count HDPE bottle",
+    "sku": "TRX-20-30"
+  },
+  "contract": {
+    "msa": "contract-sup-016-annterra-pharma-master-supply-agreement",
+    "amendment": "contract-sup-016-annterra-pharma-msa-amendment-2",
+    "base_rate": "3.85",
+    "amended_rate": "3.40",
+    "amended_from": "2026-10-01",
+    "amendment_signed": "2026-09-18",
+    "monthly_volume_cap": 46000,
+    "volume_cap_source": "corpus MSA §2 and Efe's contracts.ts (not in the workbook)"
+  },
+  "invoices": [
+    {
+      "invoice_number": "INV-ANN-2606",
+      "invoice_date": "2026-06-30",
+      "supplier": "Annterra Pharma Ltd",
+      "supplier_display_id": "SUP-0417",
+      "purchase_order": "PO-CAL-24-1183",
+      "product": "Tralvexa 20 mg film-coated tablets, 30-count HDPE bottle",
+      "sku": "TRX-20-30",
+      "bottles": 39000,
+      "unit_price_billed": "3.85",
+      "line_total": "150150.00",
+      "currency": "USD",
+      "payment_terms": "Net 45",
+      "workbook_status": "Paid",
+      "workbook_cell": "Invoices!A2:M2",
+      "seed_status": "paid",
+      "contracted_rate": "3.85",
+      "contract_basis": "MSA §3 Schedule A",
+      "overbilled": "0.00",
+      "disposition": "approve",
+      "finding_id": "finding-inv-ann-2606",
+      "evidence_ids": [
+        "ev-inv-ann-2606-01",
+        "ev-inv-ann-2606-02"
+      ]
+    },
+    {
+      "invoice_number": "INV-ANN-2607",
+      "invoice_date": "2026-07-31",
+      "supplier": "Annterra Pharma Ltd",
+      "supplier_display_id": "SUP-0417",
+      "purchase_order": "PO-CAL-24-1183",
+      "product": "Tralvexa 20 mg film-coated tablets, 30-count HDPE bottle",
+      "sku": "TRX-20-30",
+      "bottles": 41000,
+      "unit_price_billed": "3.85",
+      "line_total": "157850.00",
+      "currency": "USD",
+      "payment_terms": "Net 45",
+      "workbook_status": "Paid",
+      "workbook_cell": "Invoices!A3:M3",
+      "seed_status": "paid",
+      "contracted_rate": "3.85",
+      "contract_basis": "MSA §3 Schedule A",
+      "overbilled": "0.00",
+      "disposition": "approve",
+      "finding_id": "finding-inv-ann-2607",
+      "evidence_ids": [
+        "ev-inv-ann-2607-01",
+        "ev-inv-ann-2607-02"
+      ]
+    },
+    {
+      "invoice_number": "INV-ANN-2608",
+      "invoice_date": "2026-08-31",
+      "supplier": "Annterra Pharma Ltd",
+      "supplier_display_id": "SUP-0417",
+      "purchase_order": "PO-CAL-24-1183",
+      "product": "Tralvexa 20 mg film-coated tablets, 30-count HDPE bottle",
+      "sku": "TRX-20-30",
+      "bottles": 40000,
+      "unit_price_billed": "3.85",
+      "line_total": "154000.00",
+      "currency": "USD",
+      "payment_terms": "Net 45",
+      "workbook_status": "Paid",
+      "workbook_cell": "Invoices!A4:M4",
+      "seed_status": "paid",
+      "contracted_rate": "3.85",
+      "contract_basis": "MSA §3 Schedule A",
+      "overbilled": "0.00",
+      "disposition": "approve",
+      "finding_id": "finding-inv-ann-2608",
+      "evidence_ids": [
+        "ev-inv-ann-2608-01",
+        "ev-inv-ann-2608-02"
+      ]
+    },
+    {
+      "invoice_number": "INV-ANN-2609",
+      "invoice_date": "2026-09-30",
+      "supplier": "Annterra Pharma Ltd",
+      "supplier_display_id": "SUP-0417",
+      "purchase_order": "PO-CAL-24-1183",
+      "product": "Tralvexa 20 mg film-coated tablets, 30-count HDPE bottle",
+      "sku": "TRX-20-30",
+      "bottles": 43000,
+      "unit_price_billed": "3.85",
+      "line_total": "165550.00",
+      "currency": "USD",
+      "payment_terms": "Net 45",
+      "workbook_status": "Paid",
+      "workbook_cell": "Invoices!A5:M5",
+      "seed_status": "paid",
+      "contracted_rate": "3.85",
+      "contract_basis": "MSA §3 Schedule A",
+      "overbilled": "0.00",
+      "disposition": "approve",
+      "finding_id": "finding-inv-ann-2609",
+      "evidence_ids": [
+        "ev-inv-ann-2609-01",
+        "ev-inv-ann-2609-02"
+      ]
+    },
+    {
+      "invoice_number": "INV-ANN-2610",
+      "invoice_date": "2026-10-31",
+      "supplier": "Annterra Pharma Ltd",
+      "supplier_display_id": "SUP-0417",
+      "purchase_order": "PO-CAL-24-1183",
+      "product": "Tralvexa 20 mg film-coated tablets, 30-count HDPE bottle",
+      "sku": "TRX-20-30",
+      "bottles": 40000,
+      "unit_price_billed": "3.85",
+      "line_total": "154000.00",
+      "currency": "USD",
+      "payment_terms": "Net 45",
+      "workbook_status": "Paid",
+      "workbook_cell": "Invoices!A6:M6",
+      "seed_status": "paid",
+      "contracted_rate": "3.40",
+      "contract_basis": "MSA Amendment 2 §2",
+      "overbilled": "18000.00",
+      "disposition": "recover",
+      "finding_id": "finding-inv-ann-2610",
+      "evidence_ids": [
+        "ev-inv-ann-2610-01",
+        "ev-inv-ann-2610-02",
+        "ev-inv-ann-2610-03"
+      ]
+    },
+    {
+      "invoice_number": "INV-ANN-2611",
+      "invoice_date": "2026-11-30",
+      "supplier": "Annterra Pharma Ltd",
+      "supplier_display_id": "SUP-0417",
+      "purchase_order": "PO-CAL-24-1183",
+      "product": "Tralvexa 20 mg film-coated tablets, 30-count HDPE bottle",
+      "sku": "TRX-20-30",
+      "bottles": 42000,
+      "unit_price_billed": "3.85",
+      "line_total": "161700.00",
+      "currency": "USD",
+      "payment_terms": "Net 45",
+      "workbook_status": "Approved for payment",
+      "workbook_cell": "Invoices!A7:M7",
+      "seed_status": "approved_for_payment",
+      "contracted_rate": "3.40",
+      "contract_basis": "MSA Amendment 2 §2",
+      "overbilled": "18900.00",
+      "disposition": "recover",
+      "finding_id": "finding-inv-ann-2611",
+      "evidence_ids": [
+        "ev-inv-ann-2611-01",
+        "ev-inv-ann-2611-02",
+        "ev-inv-ann-2611-03"
+      ]
+    },
+    {
+      "invoice_number": "INV-ANN-2612",
+      "invoice_date": "2026-12-31",
+      "supplier": "Annterra Pharma Ltd",
+      "supplier_display_id": "SUP-0417",
+      "purchase_order": "PO-CAL-24-1183",
+      "product": "Tralvexa 20 mg film-coated tablets, 30-count HDPE bottle",
+      "sku": "TRX-20-30",
+      "bottles": 38000,
+      "unit_price_billed": "3.85",
+      "line_total": "146300.00",
+      "currency": "USD",
+      "payment_terms": "Net 45",
+      "workbook_status": "Received – pending approval",
+      "workbook_cell": "Invoices!A8:M8",
+      "seed_status": "received",
+      "contracted_rate": "3.40",
+      "contract_basis": "MSA Amendment 2 §2",
+      "overbilled": "17100.00",
+      "disposition": "review",
+      "finding_id": "finding-inv-ann-2612",
+      "evidence_ids": [
+        "ev-inv-ann-2612-01",
+        "ev-inv-ann-2612-02",
+        "ev-inv-ann-2612-03"
+      ]
+    }
+  ],
+  "totals": {
+    "flagged_invoices": [
+      "INV-ANN-2610",
+      "INV-ANN-2611",
+      "INV-ANN-2612"
+    ],
+    "overbilled": "54000.00",
+    "recover": "36900.00",
+    "review": "17100.00"
+  },
+  "identity": {
+    "email": "efe@caldova.com",
+    "name": "Efe Abugo",
+    "title": "Sourcing Lead (Supply Chain)"
+  },
+  "clock": {
+    "anchor": "2027-01-05T14:00:00Z",
+    "timezone": "America/Toronto"
+  },
+  "email": {
+    "json": "demo/annterra/email/efe-email.json",
+    "markdown": "demo/annterra/email/efe-email.md"
+  },
+  "live_invoice": "INV-ANN-2610",
+  "expert_evidence_fixture": {
+    "path": "demo/annterra/fixtures/expert-evidence-inv-ann-2610.json",
+    "trace_id": "839fc4e7ff9ac2ebe559a33a354c15ee",
+    "sha256": "b964941ed26d230bb56b62c391d86c40a5a2edb5756910891d073bf1ebf4ba41"
+  },
+  "documents": {
+    "data/contracts/source-markdown/sup-001-aster-ridge-biomanufacturing-sow.md": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-001-aster-ridge-biomanufacturing-sow.md",
+      "title": "Statement of Work: Aster Ridge Biomanufacturing",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/contracts/source-markdown/sup-002-northstar-fill-finish-quality-agreement.md": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-002-northstar-fill-finish-quality-agreement.md",
+      "title": "Quality Agreement and Billing Addendum: Northstar Fill Finish",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/contracts/source-markdown/sup-003-heliopack-pharma-services-packaging-agreement.md": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-003-heliopack-pharma-services-packaging-agreement.md",
+      "title": "Packaging and Serialization Agreement: HelioPack Pharma Services",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/contracts/source-markdown/sup-004-meridian-api-works-supply-agreement.md": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-004-meridian-api-works-supply-agreement.md",
+      "title": "API Supply Agreement: Meridian API Works",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/contracts/source-markdown/sup-005-crescent-gmp-labs-testing-sow.md": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-005-crescent-gmp-labs-testing-sow.md",
+      "title": "Statement of Work: Crescent GMP Labs",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/contracts/source-markdown/sup-006-summit-dose-manufacturing-sow.md": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-006-summit-dose-manufacturing-sow.md",
+      "title": "Statement of Work: Summit Dose Manufacturing",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/contracts/source-markdown/sup-007-orchid-clinical-supply-services-agreement.md": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-007-orchid-clinical-supply-services-agreement.md",
+      "title": "Clinical Supply Services Agreement: Orchid Clinical Supply",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/contracts/source-markdown/sup-008-valence-cold-chain-logistics-agreement.md": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-008-valence-cold-chain-logistics-agreement.md",
+      "title": "Cold Chain Logistics Agreement: Valence Cold Chain Logistics",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/contracts/source-markdown/sup-009-bluepeak-biologics-capacity-agreement.md": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-009-bluepeak-biologics-capacity-agreement.md",
+      "title": "Capacity Reservation Agreement: BluePeak Biologics",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/contracts/source-markdown/sup-010-keystone-device-assembly-sow.md": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-010-keystone-device-assembly-sow.md",
+      "title": "Statement of Work: Keystone Device Assembly",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/contracts/source-markdown/sup-011-lumasterile-services-sterilization-agreement.md": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-011-lumasterile-services-sterilization-agreement.md",
+      "title": "Sterilization Services Agreement: LumaSterile Services",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/contracts/source-markdown/sup-012-pioneer-process-development-sow.md": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-012-pioneer-process-development-sow.md",
+      "title": "Statement of Work: Pioneer Process Development",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/contracts/source-markdown/sup-013-evergreen-excipients-supply-agreement.md": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-013-evergreen-excipients-supply-agreement.md",
+      "title": "Materials Supply Agreement: Evergreen Excipients",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/contracts/source-markdown/sup-014-atlas-regional-manufacturing-sow.md": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-014-atlas-regional-manufacturing-sow.md",
+      "title": "Regional Manufacturing Statement of Work: Atlas Regional Manufacturing",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/contracts/source-markdown/sup-015-signal-ridge-regulatory-services-agreement.md": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-015-signal-ridge-regulatory-services-agreement.md",
+      "title": "Regulatory Services Agreement: Signal Ridge Regulatory Services",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/contracts/source-markdown/sup-016-annterra-pharma-allerveo-supply-agreement.md": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-016-annterra-pharma-allerveo-supply-agreement.md",
+      "title": "Allerveo Manufacturing and Supply Agreement",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/contracts/source-markdown/sup-016-annterra-pharma-master-supply-agreement.md": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-016-annterra-pharma-master-supply-agreement.md",
+      "title": "Annterra Master Supply Agreement",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/contracts/source-markdown/sup-016-annterra-pharma-msa-amendment-2.md": {
+      "path": "demo/annterra/docs/contracts/sup-016-annterra-pharma-msa-amendment-2.md",
+      "title": "MSA Amendment 2",
+      "media_type": "text/markdown",
+      "provenance": "adapted"
+    },
+    "data/policies/source-markdown/invoice-dispute-and-recovery-procedure.md": {
+      "path": "modules/corpus/data/policies/source-markdown/invoice-dispute-and-recovery-procedure.md",
+      "title": "Invoice Dispute and Recovery Procedure",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/policies/source-markdown/invoice-reconciliation-policy.md": {
+      "path": "modules/corpus/data/policies/source-markdown/invoice-reconciliation-policy.md",
+      "title": "Invoice Reconciliation Policy",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/policies/source-markdown/quality-release-billability-policy.md": {
+      "path": "modules/corpus/data/policies/source-markdown/quality-release-billability-policy.md",
+      "title": "Quality Release and Billability Policy",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "knowledge/contracts/policy-expert-v1/annterra-inv-ann-2610.md": {
+      "path": "demo/annterra/sources/foundry-pack-7553321/knowledge/annterra-inv-ann-2610.md",
+      "title": "INV-ANN-2610: supplier invoice",
+      "media_type": "text/markdown",
+      "provenance": "authored-upstream"
+    },
+    "knowledge/contracts/policy-expert-v1/annterra-msa-amendment-2.md": {
+      "path": "demo/annterra/docs/contracts/sup-016-annterra-pharma-msa-amendment-2.md",
+      "title": "Annterra Pharma Ltd: MSA Amendment 2",
+      "media_type": "text/markdown",
+      "provenance": "adapted"
+    },
+    "knowledge/contracts/policy-expert-v1/annterra-msa.md": {
+      "path": "demo/annterra/sources/foundry-pack-7553321/knowledge/annterra-msa.md",
+      "title": "Annterra Pharma Ltd: master supply agreement",
+      "media_type": "text/markdown",
+      "provenance": "authored-upstream"
+    },
+    "data/waypoint/invoices/html/sup-009-inv-2026-08034.html": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08034.md",
+      "title": "Invoice INV-2026-08034",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-009-inv-2026-08034.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08034.pdf",
+      "title": "Invoice INV-2026-08034 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-2026-08034/deviation_record": {
+      "path": "demo/annterra/docs/records/inv-2026-08034-deviation_record.md",
+      "title": "deviation record evidence for INV-2026-08034",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08034-01": {
+      "path": "demo/annterra/docs/records/inv-2026-08034-deviation_record.md",
+      "title": "deviation record evidence for INV-2026-08034",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-2026-08034/capacity_agreement": {
+      "path": "demo/annterra/docs/records/inv-2026-08034-capacity_agreement.md",
+      "title": "capacity agreement evidence for INV-2026-08034",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08034-02": {
+      "path": "demo/annterra/docs/records/inv-2026-08034-capacity_agreement.md",
+      "title": "capacity agreement evidence for INV-2026-08034",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/html/sup-012-inv-2026-08055.html": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08055.md",
+      "title": "Invoice INV-2026-08055",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-012-inv-2026-08055.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08055.pdf",
+      "title": "Invoice INV-2026-08055 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08055-01": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-012-pioneer-process-development-sow.md",
+      "title": "Statement of Work: Pioneer Process Development",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "evidence:ev-inv-2026-08055-02": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-012-pioneer-process-development-sow.md",
+      "title": "Statement of Work: Pioneer Process Development",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/waypoint/invoices/html/sup-002-inv-2026-08102.html": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08102.md",
+      "title": "Invoice INV-2026-08102",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-002-inv-2026-08102.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08102.pdf",
+      "title": "Invoice INV-2026-08102 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-2026-08102/qa_release_log": {
+      "path": "demo/annterra/docs/records/inv-2026-08102-qa_release_log.md",
+      "title": "QA release log evidence for INV-2026-08102",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08102-01": {
+      "path": "demo/annterra/docs/records/inv-2026-08102-qa_release_log.md",
+      "title": "QA release log evidence for INV-2026-08102",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/html/sup-001-inv-2026-08140.html": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08140.md",
+      "title": "Invoice INV-2026-08140",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-001-inv-2026-08140.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08140.pdf",
+      "title": "Invoice INV-2026-08140 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-2026-08140/po": {
+      "path": "demo/annterra/docs/records/inv-2026-08140-po.md",
+      "title": "PO evidence for INV-2026-08140",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08140-01": {
+      "path": "demo/annterra/docs/records/inv-2026-08140-po.md",
+      "title": "PO evidence for INV-2026-08140",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-2026-08140/batch_record": {
+      "path": "demo/annterra/docs/records/inv-2026-08140-batch_record.md",
+      "title": "batch record evidence for INV-2026-08140",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08140-02": {
+      "path": "demo/annterra/docs/records/inv-2026-08140-batch_record.md",
+      "title": "batch record evidence for INV-2026-08140",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/html/sup-004-inv-2026-08177.html": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08177.md",
+      "title": "Invoice INV-2026-08177",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-004-inv-2026-08177.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08177.pdf",
+      "title": "Invoice INV-2026-08177 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-2026-08177/batch_record": {
+      "path": "demo/annterra/docs/records/inv-2026-08177-batch_record.md",
+      "title": "Batch record evidence for INV-2026-08177",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08177-01": {
+      "path": "demo/annterra/docs/records/inv-2026-08177-batch_record.md",
+      "title": "Batch record evidence for INV-2026-08177",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/html/sup-003-inv-2026-08201.html": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08201.md",
+      "title": "Invoice INV-2026-08201",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-003-inv-2026-08201.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08201.pdf",
+      "title": "Invoice INV-2026-08201 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-2026-08201/approval_email": {
+      "path": "demo/annterra/docs/records/inv-2026-08201-approval_email.md",
+      "title": "Approval email evidence for INV-2026-08201",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08201-01": {
+      "path": "demo/annterra/docs/records/inv-2026-08201-approval_email.md",
+      "title": "Approval email evidence for INV-2026-08201",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/html/sup-003-inv-2026-08244.html": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08244.md",
+      "title": "Invoice INV-2026-08244",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-003-inv-2026-08244.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08244.pdf",
+      "title": "Invoice INV-2026-08244 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08244-01": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-003-heliopack-pharma-services-packaging-agreement.md",
+      "title": "Packaging and Serialization Agreement: HelioPack Pharma Services",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "ledgerfield://operational-evidence/INV-2026-08244/production_plan": {
+      "path": "demo/annterra/docs/records/inv-2026-08244-production_plan.md",
+      "title": "production plan evidence for INV-2026-08244",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08244-02": {
+      "path": "demo/annterra/docs/records/inv-2026-08244-production_plan.md",
+      "title": "production plan evidence for INV-2026-08244",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/html/sup-006-inv-2026-08273.html": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08273.md",
+      "title": "Invoice INV-2026-08273",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-006-inv-2026-08273.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08273.pdf",
+      "title": "Invoice INV-2026-08273 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-2026-08273/supplier_portal": {
+      "path": "demo/annterra/docs/records/inv-2026-08273-supplier_portal.md",
+      "title": "Supplier portal evidence for INV-2026-08273",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08273-01": {
+      "path": "demo/annterra/docs/records/inv-2026-08273-supplier_portal.md",
+      "title": "Supplier portal evidence for INV-2026-08273",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/html/sup-005-inv-2026-08305.html": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08305.md",
+      "title": "Invoice INV-2026-08305",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-005-inv-2026-08305.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08305.pdf",
+      "title": "Invoice INV-2026-08305 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-2026-08305/qa_protocol": {
+      "path": "demo/annterra/docs/records/inv-2026-08305-qa_protocol.md",
+      "title": "QA protocol evidence for INV-2026-08305",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08305-01": {
+      "path": "demo/annterra/docs/records/inv-2026-08305-qa_protocol.md",
+      "title": "QA protocol evidence for INV-2026-08305",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/html/sup-012-inv-2026-08338.html": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08338.md",
+      "title": "Invoice INV-2026-08338",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-012-inv-2026-08338.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08338.pdf",
+      "title": "Invoice INV-2026-08338 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08338-01": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-012-pioneer-process-development-sow.md",
+      "title": "Statement of Work: Pioneer Process Development",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "ledgerfield://operational-evidence/INV-2026-08338/email": {
+      "path": "demo/annterra/docs/records/inv-2026-08338-email.md",
+      "title": "email evidence for INV-2026-08338",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08338-02": {
+      "path": "demo/annterra/docs/records/inv-2026-08338-email.md",
+      "title": "email evidence for INV-2026-08338",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/html/sup-011-inv-2026-08392.html": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08392.md",
+      "title": "Invoice INV-2026-08392",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-011-inv-2026-08392.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08392.pdf",
+      "title": "Invoice INV-2026-08392 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-2026-08392/deviation_log": {
+      "path": "demo/annterra/docs/records/inv-2026-08392-deviation_log.md",
+      "title": "Deviation log evidence for INV-2026-08392",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08392-01": {
+      "path": "demo/annterra/docs/records/inv-2026-08392-deviation_log.md",
+      "title": "Deviation log evidence for INV-2026-08392",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/html/sup-006-inv-2026-08411.html": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08411.md",
+      "title": "Invoice INV-2026-08411",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-006-inv-2026-08411.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08411.pdf",
+      "title": "Invoice INV-2026-08411 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08411-01": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-006-summit-dose-manufacturing-sow.md",
+      "title": "Statement of Work: Summit Dose Manufacturing",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/waypoint/invoices/html/sup-008-inv-2026-08462.html": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08462.md",
+      "title": "Invoice INV-2026-08462",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-008-inv-2026-08462.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08462.pdf",
+      "title": "Invoice INV-2026-08462 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-2026-08462/edi": {
+      "path": "demo/annterra/docs/records/inv-2026-08462-edi.md",
+      "title": "EDI evidence for INV-2026-08462",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08462-01": {
+      "path": "demo/annterra/docs/records/inv-2026-08462-edi.md",
+      "title": "EDI evidence for INV-2026-08462",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-2026-08462/portal": {
+      "path": "demo/annterra/docs/records/inv-2026-08462-portal.md",
+      "title": "portal evidence for INV-2026-08462",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08462-02": {
+      "path": "demo/annterra/docs/records/inv-2026-08462-portal.md",
+      "title": "portal evidence for INV-2026-08462",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/html/sup-007-inv-2026-08507.html": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08507.md",
+      "title": "Invoice INV-2026-08507",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-007-inv-2026-08507.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08507.pdf",
+      "title": "Invoice INV-2026-08507 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-2026-08507/batch_profile": {
+      "path": "demo/annterra/docs/records/inv-2026-08507-batch_profile.md",
+      "title": "Batch profile evidence for INV-2026-08507",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08507-01": {
+      "path": "demo/annterra/docs/records/inv-2026-08507-batch_profile.md",
+      "title": "Batch profile evidence for INV-2026-08507",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/html/sup-014-inv-2026-08549.html": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08549.md",
+      "title": "Invoice INV-2026-08549",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-014-inv-2026-08549.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08549.pdf",
+      "title": "Invoice INV-2026-08549 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08549-01": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-014-atlas-regional-manufacturing-sow.md",
+      "title": "Regional Manufacturing Statement of Work: Atlas Regional Manufacturing",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/waypoint/invoices/html/sup-001-inv-2026-08602.html": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08602.md",
+      "title": "Invoice INV-2026-08602",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-001-inv-2026-08602.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08602.pdf",
+      "title": "Invoice INV-2026-08602 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-2026-08602/production_schedule": {
+      "path": "demo/annterra/docs/records/inv-2026-08602-production_schedule.md",
+      "title": "Production schedule evidence for INV-2026-08602",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08602-01": {
+      "path": "demo/annterra/docs/records/inv-2026-08602-production_schedule.md",
+      "title": "Production schedule evidence for INV-2026-08602",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/html/sup-006-inv-2026-08644.html": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08644.md",
+      "title": "Invoice INV-2026-08644",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-006-inv-2026-08644.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08644.pdf",
+      "title": "Invoice INV-2026-08644 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-2026-08644/batch_plan": {
+      "path": "demo/annterra/docs/records/inv-2026-08644-batch_plan.md",
+      "title": "Batch plan evidence for INV-2026-08644",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08644-01": {
+      "path": "demo/annterra/docs/records/inv-2026-08644-batch_plan.md",
+      "title": "Batch plan evidence for INV-2026-08644",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/html/sup-002-inv-2026-08690.html": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08690.md",
+      "title": "Invoice INV-2026-08690",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-002-inv-2026-08690.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-2026-08690.pdf",
+      "title": "Invoice INV-2026-08690 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-2026-08690/qa_hold_log": {
+      "path": "demo/annterra/docs/records/inv-2026-08690-qa_hold_log.md",
+      "title": "QA hold log evidence for INV-2026-08690",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-2026-08690-01": {
+      "path": "demo/annterra/docs/records/inv-2026-08690-qa_hold_log.md",
+      "title": "QA hold log evidence for INV-2026-08690",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/html/sup-016-inv-ann-2606.html": {
+      "path": "demo/annterra/docs/invoices/inv-ann-2606.md",
+      "title": "Invoice INV-ANN-2606",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-016-inv-ann-2606.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-ann-2606.pdf",
+      "title": "Invoice INV-ANN-2606 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-ANN-2606/po": {
+      "path": "demo/annterra/docs/records/inv-ann-2606-po.md",
+      "title": "PO evidence for INV-ANN-2606",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-ann-2606-01": {
+      "path": "demo/annterra/docs/records/inv-ann-2606-po.md",
+      "title": "PO evidence for INV-ANN-2606",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-ann-2606-02": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-016-annterra-pharma-master-supply-agreement.md",
+      "title": "Annterra Master Supply Agreement",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/waypoint/invoices/html/sup-016-inv-ann-2607.html": {
+      "path": "demo/annterra/docs/invoices/inv-ann-2607.md",
+      "title": "Invoice INV-ANN-2607",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-016-inv-ann-2607.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-ann-2607.pdf",
+      "title": "Invoice INV-ANN-2607 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-ANN-2607/po": {
+      "path": "demo/annterra/docs/records/inv-ann-2607-po.md",
+      "title": "PO evidence for INV-ANN-2607",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-ann-2607-01": {
+      "path": "demo/annterra/docs/records/inv-ann-2607-po.md",
+      "title": "PO evidence for INV-ANN-2607",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-ann-2607-02": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-016-annterra-pharma-master-supply-agreement.md",
+      "title": "Annterra Master Supply Agreement",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/waypoint/invoices/html/sup-016-inv-ann-2608.html": {
+      "path": "demo/annterra/docs/invoices/inv-ann-2608.md",
+      "title": "Invoice INV-ANN-2608",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-016-inv-ann-2608.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-ann-2608.pdf",
+      "title": "Invoice INV-ANN-2608 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-ANN-2608/po": {
+      "path": "demo/annterra/docs/records/inv-ann-2608-po.md",
+      "title": "PO evidence for INV-ANN-2608",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-ann-2608-01": {
+      "path": "demo/annterra/docs/records/inv-ann-2608-po.md",
+      "title": "PO evidence for INV-ANN-2608",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-ann-2608-02": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-016-annterra-pharma-master-supply-agreement.md",
+      "title": "Annterra Master Supply Agreement",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/waypoint/invoices/html/sup-016-inv-ann-2609.html": {
+      "path": "demo/annterra/docs/invoices/inv-ann-2609.md",
+      "title": "Invoice INV-ANN-2609",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-016-inv-ann-2609.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-ann-2609.pdf",
+      "title": "Invoice INV-ANN-2609 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-ANN-2609/po": {
+      "path": "demo/annterra/docs/records/inv-ann-2609-po.md",
+      "title": "PO evidence for INV-ANN-2609",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-ann-2609-01": {
+      "path": "demo/annterra/docs/records/inv-ann-2609-po.md",
+      "title": "PO evidence for INV-ANN-2609",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-ann-2609-02": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-016-annterra-pharma-master-supply-agreement.md",
+      "title": "Annterra Master Supply Agreement",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/waypoint/invoices/html/sup-016-inv-ann-2610.html": {
+      "path": "demo/annterra/docs/invoices/inv-ann-2610.md",
+      "title": "Invoice INV-ANN-2610",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-016-inv-ann-2610.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-ann-2610.pdf",
+      "title": "Invoice INV-ANN-2610 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-ANN-2610/po": {
+      "path": "demo/annterra/docs/records/inv-ann-2610-po.md",
+      "title": "PO evidence for INV-ANN-2610",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-ann-2610-01": {
+      "path": "demo/annterra/docs/records/inv-ann-2610-po.md",
+      "title": "PO evidence for INV-ANN-2610",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-ann-2610-02": {
+      "path": "demo/annterra/docs/contracts/sup-016-annterra-pharma-msa-amendment-2.md",
+      "title": "MSA Amendment 2",
+      "media_type": "text/markdown",
+      "provenance": "adapted"
+    },
+    "evidence:ev-inv-ann-2610-03": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-016-annterra-pharma-master-supply-agreement.md",
+      "title": "Annterra Master Supply Agreement",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/waypoint/invoices/html/sup-016-inv-ann-2611.html": {
+      "path": "demo/annterra/docs/invoices/inv-ann-2611.md",
+      "title": "Invoice INV-ANN-2611",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-016-inv-ann-2611.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-ann-2611.pdf",
+      "title": "Invoice INV-ANN-2611 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-ANN-2611/po": {
+      "path": "demo/annterra/docs/records/inv-ann-2611-po.md",
+      "title": "PO evidence for INV-ANN-2611",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-ann-2611-01": {
+      "path": "demo/annterra/docs/records/inv-ann-2611-po.md",
+      "title": "PO evidence for INV-ANN-2611",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-ann-2611-02": {
+      "path": "demo/annterra/docs/contracts/sup-016-annterra-pharma-msa-amendment-2.md",
+      "title": "MSA Amendment 2",
+      "media_type": "text/markdown",
+      "provenance": "adapted"
+    },
+    "evidence:ev-inv-ann-2611-03": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-016-annterra-pharma-master-supply-agreement.md",
+      "title": "Annterra Master Supply Agreement",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    },
+    "data/waypoint/invoices/html/sup-016-inv-ann-2612.html": {
+      "path": "demo/annterra/docs/invoices/inv-ann-2612.md",
+      "title": "Invoice INV-ANN-2612",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "data/waypoint/invoices/pdf/sup-016-inv-ann-2612.pdf": {
+      "path": "demo/annterra/docs/invoices/inv-ann-2612.pdf",
+      "title": "Invoice INV-ANN-2612 (PDF)",
+      "media_type": "application/pdf",
+      "provenance": "authored"
+    },
+    "ledgerfield://operational-evidence/INV-ANN-2612/po": {
+      "path": "demo/annterra/docs/records/inv-ann-2612-po.md",
+      "title": "PO evidence for INV-ANN-2612",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-ann-2612-01": {
+      "path": "demo/annterra/docs/records/inv-ann-2612-po.md",
+      "title": "PO evidence for INV-ANN-2612",
+      "media_type": "text/markdown",
+      "provenance": "authored"
+    },
+    "evidence:ev-inv-ann-2612-02": {
+      "path": "demo/annterra/docs/contracts/sup-016-annterra-pharma-msa-amendment-2.md",
+      "title": "MSA Amendment 2",
+      "media_type": "text/markdown",
+      "provenance": "adapted"
+    },
+    "evidence:ev-inv-ann-2612-03": {
+      "path": "modules/corpus/data/contracts/source-markdown/sup-016-annterra-pharma-master-supply-agreement.md",
+      "title": "Annterra Master Supply Agreement",
+      "media_type": "text/markdown",
+      "provenance": "captured"
+    }
+  }
+}

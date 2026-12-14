@@ -21,6 +21,7 @@ import {
 import { AppHeader } from "../components/AppHeader";
 import { useAuth } from "../components/AuthProvider";
 import { RequireAuth } from "../components/RequireAuth";
+import { useBusinessClock, useLocalBundle } from "../components/businessClock";
 import { useFormat, type Formatters } from "../i18n/format";
 import { useLabels } from "../i18n/labels";
 import { pageMeta } from "../i18n/meta";
@@ -199,6 +200,8 @@ export default function Activity() {
   const reused = searchParams.get("reused") === "true";
   const [drilldownConfig, setDrilldownConfig] = useState<DrilldownConfig | null>(null);
   // A ticking clock so elapsed timers on active runs stay live between polls.
+  const clockOffset = useBusinessClock();
+  const localBundle = useLocalBundle();
   const [nowTick, setNowTick] = useState(() => Date.now());
 
   const fetchRuns = useCallback(
@@ -257,9 +260,13 @@ export default function Activity() {
 
   // 1s clock so "elapsed" timers advance smoothly.
   useEffect(() => {
-    const id = window.setInterval(() => setNowTick(Date.now()), 1000);
+    setNowTick(Date.now() + clockOffset);
+    const id = window.setInterval(
+      () => setNowTick(Date.now() + clockOffset),
+      1000,
+    );
     return () => window.clearInterval(id);
-  }, []);
+  }, [clockOffset]);
 
   const { active, pending, done } = useMemo(() => {
     const groups: Record<Bucket, AgentRun[]> = { active: [], pending: [], done: [] };
@@ -322,10 +329,14 @@ export default function Activity() {
             <div className="flex items-center gap-3">
               {lastUpdated ? (
                 <span className="text-xs text-slate-500">
-                  {nowTick - lastUpdated < 60_000
+                  {nowTick - clockOffset - lastUpdated < 60_000
                     ? t("header.updatedJustNow")
                     : t("header.updatedAgo", {
-                        duration: relativeTime(new Date(lastUpdated).toISOString(), nowTick, t),
+                        duration: relativeTime(
+                          new Date(lastUpdated).toISOString(),
+                          nowTick - clockOffset,
+                          t,
+                        ),
                       })}
                 </span>
               ) : null}
@@ -347,7 +358,9 @@ export default function Activity() {
             <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">
               {reused
                 ? t("focus.reused", { invoice: focusInvoice })
-                : t("focus.accepted", { invoice: focusInvoice })}
+                : t(localBundle ? "focus.acceptedLocal" : "focus.accepted", {
+                    invoice: focusInvoice,
+                  })}
             </div>
           ) : null}
 
@@ -373,57 +386,61 @@ export default function Activity() {
             </div>
           ) : null}
 
-          {/* Active */}
-          <Section title={t("buckets.active")} count={active.length} accent="blue">
-            {active.length === 0 ? (
-              <EmptyRow loading={loading} message={t("empty.noActive")}>
-                <p className="mt-1">
-                  {done.length > 0 ? (
-                    <Trans
-                      t={t}
-                      i18nKey="empty.startOrReview"
-                      count={done.length}
-                      components={{ invoiceLink, button: reviewCompletedButton }}
+          {/* Active (the offline local bundle hides it while empty and a run is still pending) */}
+          {localBundle && active.length === 0 && pending.length > 0 ? null : (
+            <Section title={t("buckets.active")} count={active.length} accent="blue">
+              {active.length === 0 ? (
+                <EmptyRow loading={loading} message={t("empty.noActive")}>
+                  <p className="mt-1">
+                    {done.length > 0 ? (
+                      <Trans
+                        t={t}
+                        i18nKey="empty.startOrReview"
+                        count={done.length}
+                        components={{ invoiceLink, button: reviewCompletedButton }}
+                      />
+                    ) : (
+                      <Trans t={t} i18nKey="empty.startFromQueue" components={{ invoiceLink }} />
+                    )}
+                  </p>
+                </EmptyRow>
+              ) : (
+                <div className="grid gap-2">
+                  {active.map((run) => (
+                    <RunCard
+                      key={run.id}
+                      run={run}
+                      now={nowTick}
+                      live
+                      highlight={run.id === focusedRunId || runMatchesInvoice(run, focusInvoice)}
+                      drilldownConfig={drilldownConfig}
                     />
-                  ) : (
-                    <Trans t={t} i18nKey="empty.startFromQueue" components={{ invoiceLink }} />
-                  )}
-                </p>
-              </EmptyRow>
-            ) : (
-              <div className="grid gap-2">
-                {active.map((run) => (
-                  <RunCard
-                    key={run.id}
-                    run={run}
-                    now={nowTick}
-                    live
-                    highlight={run.id === focusedRunId || runMatchesInvoice(run, focusInvoice)}
-                    drilldownConfig={drilldownConfig}
-                  />
-                ))}
-              </div>
-            )}
-          </Section>
+                  ))}
+                </div>
+              )}
+            </Section>
+          )}
 
-          {/* Pending */}
-          <Section title={t("buckets.pending")} count={pending.length} accent="amber">
-            {pending.length === 0 ? (
-              <EmptyRow loading={loading} message={t("empty.noPending")} />
-            ) : (
-              <div className="grid gap-2">
-                {pending.map((run) => (
-                  <RunCard
-                    key={run.id}
-                    run={run}
-                    now={nowTick}
-                    highlight={run.id === focusedRunId || runMatchesInvoice(run, focusInvoice)}
-                    drilldownConfig={drilldownConfig}
-                  />
-                ))}
-              </div>
-            )}
-          </Section>
+          {/* Pending (the offline local bundle hides it while empty) */}
+          {localBundle && pending.length === 0 ? null : (
+            <Section title={t("buckets.pending")} count={pending.length} accent="amber">
+              {pending.length === 0 ? (
+                <EmptyRow loading={loading} message={t("empty.noPending")} />
+              ) : (
+                <div className="grid gap-2">
+                  {pending.map((run) => (
+                    <RunCard
+                      key={run.id}
+                      run={run}
+                      now={nowTick}
+                      highlight={run.id === focusedRunId || runMatchesInvoice(run, focusInvoice)}
+                      drilldownConfig={drilldownConfig}
+                    />
+                  ))}
+                </div>
+              )}
+            </Section>
+          )}
 
           {/* Recently completed (collapsed by default) */}
           {done.length > 0 ? (

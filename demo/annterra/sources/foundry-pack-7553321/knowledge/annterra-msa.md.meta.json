@@ -1,0 +1,10 @@
+{
+  "knowledgeSource": "contracts-ks",
+  "path": "knowledge/contracts/policy-expert-v1/annterra-msa.md",
+  "title": "Annterra Pharma Ltd: master supply agreement",
+  "sourceRefs": [
+    "knowledge/contracts/policy-expert-v1/annterra-msa.md#3-schedule-a-pricing",
+    "knowledge/contracts/policy-expert-v1/annterra-msa.md#5-4-overbilling-and-disputed-amounts"
+  ],
+  "content_sha256": "86b32c70532420c4b785045ac9d2c259744948a9d29fba25e8658ee31624677b"
+}

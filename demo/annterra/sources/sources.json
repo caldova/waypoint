@@ -1,0 +1,64 @@
+{
+  "workbook": {
+    "path": "demo/annterra/sources/Annterra invoice export - Finance.xlsx",
+    "origin": "C:\\Users\\sejuare\\.copilot\\session-state\\3ee5922a-a02a-4e94-929b-75db69a0e0ed\\files\\toronto\\rehearsal\\Annterra invoice export - Finance.xlsx",
+    "sha256": "b085a6058b50cca5697f39be1fc8e8525bc109785910712618bffd90c8b3da22",
+    "size_bytes": 13368,
+    "provenance": "captured",
+    "note": "Efe's Finance export, copied unchanged; ships as the email attachment."
+  },
+  "prototype_zip": {
+    "path": "C:\\Users\\sejuare\\Downloads\\supplier-rate-check-source 1.zip",
+    "sha256": "e5a3dfa89966ae05e664017a98eca17b68f2cc9c43cdf6808ae712b4aa7526f4",
+    "size_bytes": 426238,
+    "provenance": "captured",
+    "note": "Efe's prototype source; referenced, not copied or modified. Contains no xlsx."
+  },
+  "corpus_seed": {
+    "path": "modules/corpus/data/waypoint/waypoint-seed.json",
+    "sha256": "c041e8eda83f819ae1f815dab3bfb3b07fb64b66262b184127636037f6ae4880",
+    "provenance": "captured",
+    "hash_note": "LF-normalized"
+  },
+  "foundry_trace": {
+    "path": "demo/annterra/sources/foundry-pack-7553321/trace-839fc4e7ff9ac2ebe559a33a354c15ee.json",
+    "origin": "bigfoundry scenario-api/packs/waypoint/sections/traces.json @ 7553321 (branch sethjuarez/waypoint-annterra-trace)",
+    "trace_id": "839fc4e7ff9ac2ebe559a33a354c15ee",
+    "sha256": "27284480a86992cb9265e88c4f2928bc7f548160f5448d66732cce33a6254c2e",
+    "provenance": "authored-upstream",
+    "hash_note": "LF-normalized"
+  },
+  "foundry_knowledge": [
+    {
+      "file": "annterra-inv-ann-2610.md",
+      "path": "knowledge/contracts/policy-expert-v1/annterra-inv-ann-2610.md",
+      "title": "INV-ANN-2610: supplier invoice",
+      "source_refs": [
+        "knowledge/contracts/policy-expert-v1/annterra-inv-ann-2610.md#1-invoice-line"
+      ],
+      "sha256": "13ce8ad33131585792222394ff7c783ca22bd2d850ea27b9fc0d4e66d5db7a55",
+      "provenance": "authored-upstream"
+    },
+    {
+      "file": "annterra-msa-amendment-2.md",
+      "path": "knowledge/contracts/policy-expert-v1/annterra-msa-amendment-2.md",
+      "title": "Annterra Pharma Ltd: MSA Amendment 2",
+      "source_refs": [
+        "knowledge/contracts/policy-expert-v1/annterra-msa-amendment-2.md#2-unit-price-change"
+      ],
+      "sha256": "18082584c7bcfc2773ab96486394fb2a6849123f76c4101e403992940979ba1c",
+      "provenance": "authored-upstream"
+    },
+    {
+      "file": "annterra-msa.md",
+      "path": "knowledge/contracts/policy-expert-v1/annterra-msa.md",
+      "title": "Annterra Pharma Ltd: master supply agreement",
+      "source_refs": [
+        "knowledge/contracts/policy-expert-v1/annterra-msa.md#3-schedule-a-pricing",
+        "knowledge/contracts/policy-expert-v1/annterra-msa.md#5-4-overbilling-and-disputed-amounts"
+      ],
+      "sha256": "86b32c70532420c4b785045ac9d2c259744948a9d29fba25e8658ee31624677b",
+      "provenance": "authored-upstream"
+    }
+  ]
+}

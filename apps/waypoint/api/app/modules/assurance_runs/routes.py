@@ -28,6 +28,11 @@ async def get_assurance_runs_service(
     repository: Annotated[WaypointRepository, Depends(get_waypoint_repository)],
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> AssuranceRunsService:
+    if settings.demo_mode:
+        from ..demo.executor import DemoAssuranceRunsService
+        from ..demo.routes import require_runtime
+
+        return DemoAssuranceRunsService(repository, settings, require_runtime())
     return AssuranceRunsService(
         repository,
         settings,
