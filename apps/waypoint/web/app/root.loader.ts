@@ -59,6 +59,10 @@ export function loader({ request }: LoaderFunctionArgs) {
           : null,
       // Offline local bundle: pinned business dates (/api/clock) and bundled source documents.
       localBundle: isDev && parseBoolean(process.env.WAYPOINT_LOCAL_BUNDLE),
+      displayTimeZone:
+        isDev && parseBoolean(process.env.WAYPOINT_LOCAL_BUNDLE)
+          ? process.env.WAYPOINT_DISPLAY_TIME_ZONE || "America/Toronto"
+          : undefined,
     },
     buildVersion: typeof __BUILD_VERSION__ !== "undefined" ? __BUILD_VERSION__ : "unknown",
   };

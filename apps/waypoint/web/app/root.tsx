@@ -21,6 +21,7 @@ import type { HeadersFunction, LinksFunction } from "react-router";
 import { useTranslation } from "react-i18next";
 import { AuthProvider } from "./components/AuthProvider";
 import { LocaleProvider, useLocale } from "./i18n/LocaleProvider";
+import { setDisplayTimeZone } from "./i18n/format";
 import type { loader } from "./root.loader";
 
 import "./app.css";
@@ -77,6 +78,8 @@ function Document({ children }: { children: React.ReactNode }) {
 export default function App() {
   const { otelConfig, msalConfig, env, buildVersion } =
     useLoaderData<typeof loader>();
+  // Set during render so SSR and the first client render format times the same way.
+  setDisplayTimeZone(env.displayTimeZone);
 
   // Initialize telemetry on mount
   useEffect(() => {

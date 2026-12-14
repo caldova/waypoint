@@ -108,7 +108,9 @@ try {
   Write-Host ""
   Write-Host "Waypoint is ready (offline):  http://${bindHost}:$WebPort/" -ForegroundColor Green
   Write-Host "  signed in as  : $($status.identity.email)"
-  Write-Host "  business date : $($status.now)"
+  $toronto = [System.TimeZoneInfo]::FindSystemTimeZoneById("Eastern Standard Time")
+  $businessNow = [System.TimeZoneInfo]::ConvertTime([DateTimeOffset]$status.now, $toronto)
+  Write-Host "  business date : $($businessNow.ToString('yyyy-MM-dd HH:mm')) America/Toronto"
   Write-Host "  manifest      : sha256 $($status.manifest_sha256)"
   Write-Host "  reset         : pwsh demo/reset-demo.ps1"
   Write-Host "  stop          : Ctrl+C"
