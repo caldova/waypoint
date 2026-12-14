@@ -15,7 +15,7 @@ It read Efe's code and filed six issues, one per workstream. Invoices go into Po
 
 That takes a while, so here's one we finished earlier.
 
-Every session is done, and the pull request is merged. And every morning at seven, it checks the new invoices for us.
+Every session is done, and the pull request is merged. And a check of the new invoices is set for seven every morning, ready to switch on.
 
 The team's other automations live here too, on a schedule or whenever an issue is filed.
 
