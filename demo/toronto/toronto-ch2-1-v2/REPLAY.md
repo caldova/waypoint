@@ -59,4 +59,4 @@ The numbers: $3.40 contracted from 1 Oct 2026; $3.85 billed. Quantities 40,000 /
 
 ## Status
 
-Beats 4–5 moved to the Waypoint Project chat (Dec 14): validates at 0 errors; **not drilled yet**. The previous layout (typed in the #14 session) was green on kit v2.2, with beat times of 13 s, 35 s, 14 s, 50 s, 14 s and 4 s: about 2:18 of screen time, leaving about 2:40 for narration and pauses within the 5:00 cap. Reference take: `recordings\2026-12-14-014303.mp4` (137.6 s). Turn on Windows Do Not Disturb before you record.
+Green on kit v2.2 (Dec 14), with beats 4–5 typed in the Waypoint Project chat and the canvas on the right: check run `20261214-131047-f151de`, record run `20261214-131304-2450e4`. Beat times are 17 s, 36 s, 15 s, 38 s, 7.5 s and 4 s: about 2:03 of screen time, leaving about 3:00 for narration and pauses within the 5:00 cap. Reference take: `recordings\2026-12-14-211305.mp4` (123.1 s; recordings stay out of git). The only still stretch over 3 s that isn't a planned hold is the assurance run (about 10 s), where the elapsed timer and the expert bar keep moving: talk over it. Turn on Windows Do Not Disturb before you record.
