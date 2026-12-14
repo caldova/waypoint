@@ -24,7 +24,13 @@ from ..runs.schemas import AgentRun, AgentRunUpdate
 from ..runs.service import RunsService
 from .bundle import DemoBundle
 from .documents import LocalDocumentClient
-from .records import ExecutionTimes, build_execution_records, run_metadata, stable_id
+from .records import (
+    ExecutionTimes,
+    build_execution_records,
+    run_metadata,
+    stable_id,
+    with_run_id,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -217,7 +223,7 @@ class DemoRuntime:
             if gen != self.generation:
                 raise asyncio.CancelledError
 
-        base = run_metadata(execution, trigger=LIVE_TRIGGER)
+        base = run_metadata(with_run_id(execution, run_id), trigger=LIVE_TRIGGER)
         lanes = base.pop("fanout")
         pending_lanes = [{"agent": lane["agent"], "plane": lane["plane"]} for lane in lanes]
 

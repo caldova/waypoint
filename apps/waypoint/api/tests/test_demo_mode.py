@@ -149,7 +149,12 @@ async def test_executor_replays_full_workflow_and_finalizes_run(runtime, bundle)
         for lane in rec.metadata["expert_evidence"]
         if lane["agent"] == "contract-policy-expert"
     )
-    assert policy_lane == fixture
+    # Only the correlation's run id is stamped with the real run; the evidence is unchanged.
+    assert policy_lane["correlation"]["waypoint_run_id"] == run.id
+    assert policy_lane == {
+        **fixture,
+        "correlation": {**fixture["correlation"], "waypoint_run_id": run.id},
+    }
     assert "decision" not in policy_lane
     assert {item["supports"] for item in policy_lane["evidence"]} == {"recover"}
     assert len(policy_lane["evidence"]) == 5
@@ -265,6 +270,13 @@ async def test_source_document_routes(runtime):
             )
             doc = (await client.get("/api/source-documents", params={"ref": ref})).json()
             assert "USD 3.40" in doc["text"]
+            assert "## 2. Unit price change" in doc["text"]
+            corpus_ref = (
+                "data/contracts/source-markdown/sup-016-annterra-pharma-msa-amendment-2.md"
+                "#2-unit-price-change"
+            )
+            corpus = (await client.get("/api/source-documents", params={"ref": corpus_ref})).json()
+            assert corpus["text"] == doc["text"]
             missing = await client.get("/api/source-documents", params={"ref": "nope.md"})
             assert missing.status_code == 404
             clock = (await client.get("/api/clock")).json()

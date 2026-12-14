@@ -32,6 +32,21 @@ def experts_consulted(execution: dict[str, Any]) -> list[str]:
     return [str(lane["agent"]) for lane in execution["expert_evidence"] if lane.get("agent")]
 
 
+def with_run_id(execution: dict[str, Any], run_id: str) -> dict[str, Any]:
+    """Copy of ``execution`` whose expert lanes carry the Waypoint run id in their correlation.
+
+    A real orchestrator run passes its run id to each expert; the captured trace recorded
+    ``"unknown"`` because it ran outside Waypoint. Only that correlation field changes.
+    """
+
+    stamped = copy.deepcopy(execution)
+    for lane in stamped["expert_evidence"]:
+        correlation = lane.get("correlation")
+        if isinstance(correlation, dict) and "waypoint_run_id" in correlation:
+            correlation["waypoint_run_id"] = run_id
+    return stamped
+
+
 def money(execution: dict[str, Any]) -> Decimal:
     return Decimal(str(execution["money_at_risk"]))
 
@@ -81,7 +96,7 @@ def build_execution_records(
     times: ExecutionTimes,
     trigger: str,
 ) -> ExecutionRecords:
-    execution = copy.deepcopy(execution)
+    execution = with_run_id(execution, run_id)
     invoice_number = execution["invoice_number"]
     case_id = stable_id("case", run_id)
     case = AssuranceCase(
