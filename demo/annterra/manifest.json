@@ -419,10 +419,10 @@
       "provenance": "captured"
     },
     "data/contracts/source-markdown/sup-016-annterra-pharma-msa-amendment-2.md": {
-      "path": "modules/corpus/data/contracts/source-markdown/sup-016-annterra-pharma-msa-amendment-2.md",
+      "path": "demo/annterra/docs/contracts/sup-016-annterra-pharma-msa-amendment-2.md",
       "title": "MSA Amendment 2",
       "media_type": "text/markdown",
-      "provenance": "captured"
+      "provenance": "adapted"
     },
     "data/policies/source-markdown/invoice-dispute-and-recovery-procedure.md": {
       "path": "modules/corpus/data/policies/source-markdown/invoice-dispute-and-recovery-procedure.md",
@@ -449,10 +449,10 @@
       "provenance": "authored-upstream"
     },
     "knowledge/contracts/policy-expert-v1/annterra-msa-amendment-2.md": {
-      "path": "demo/annterra/sources/foundry-pack-7553321/knowledge/annterra-msa-amendment-2.md",
+      "path": "demo/annterra/docs/contracts/sup-016-annterra-pharma-msa-amendment-2.md",
       "title": "Annterra Pharma Ltd: MSA Amendment 2",
       "media_type": "text/markdown",
-      "provenance": "authored-upstream"
+      "provenance": "adapted"
     },
     "knowledge/contracts/policy-expert-v1/annterra-msa.md": {
       "path": "demo/annterra/sources/foundry-pack-7553321/knowledge/annterra-msa.md",
@@ -1073,10 +1073,10 @@
       "provenance": "authored"
     },
     "evidence:ev-inv-ann-2610-02": {
-      "path": "modules/corpus/data/contracts/source-markdown/sup-016-annterra-pharma-msa-amendment-2.md",
+      "path": "demo/annterra/docs/contracts/sup-016-annterra-pharma-msa-amendment-2.md",
       "title": "MSA Amendment 2",
       "media_type": "text/markdown",
-      "provenance": "captured"
+      "provenance": "adapted"
     },
     "evidence:ev-inv-ann-2610-03": {
       "path": "modules/corpus/data/contracts/source-markdown/sup-016-annterra-pharma-master-supply-agreement.md",
@@ -1109,10 +1109,10 @@
       "provenance": "authored"
     },
     "evidence:ev-inv-ann-2611-02": {
-      "path": "modules/corpus/data/contracts/source-markdown/sup-016-annterra-pharma-msa-amendment-2.md",
+      "path": "demo/annterra/docs/contracts/sup-016-annterra-pharma-msa-amendment-2.md",
       "title": "MSA Amendment 2",
       "media_type": "text/markdown",
-      "provenance": "captured"
+      "provenance": "adapted"
     },
     "evidence:ev-inv-ann-2611-03": {
       "path": "modules/corpus/data/contracts/source-markdown/sup-016-annterra-pharma-master-supply-agreement.md",
@@ -1145,10 +1145,10 @@
       "provenance": "authored"
     },
     "evidence:ev-inv-ann-2612-02": {
-      "path": "modules/corpus/data/contracts/source-markdown/sup-016-annterra-pharma-msa-amendment-2.md",
+      "path": "demo/annterra/docs/contracts/sup-016-annterra-pharma-msa-amendment-2.md",
       "title": "MSA Amendment 2",
       "media_type": "text/markdown",
-      "provenance": "captured"
+      "provenance": "adapted"
     },
     "evidence:ev-inv-ann-2612-03": {
       "path": "modules/corpus/data/contracts/source-markdown/sup-016-annterra-pharma-master-supply-agreement.md",

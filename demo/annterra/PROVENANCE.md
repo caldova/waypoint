@@ -19,7 +19,7 @@ with LF newlines, so a CRLF checkout produces the same hashes.
 | `sources/Annterra invoice export - Finance.xlsx` | captured | Efe's Finance export, copied unchanged (sha256 `b085a605…3da22`). The workbook marks itself as fictional demo data on its Export Info sheet. The manifest's invoice quantities, prices, dates, statuses and PO are cross-checked against it. |
 | Efe's prototype zip (`C:\Users\sejuare\Downloads\supplier-rate-check-source 1.zip`) | captured, referenced only | Not copied or modified. The email cites its sha256 and size. |
 | `modules/corpus/data/waypoint/waypoint-seed.json` | captured | The corpus seed on this branch. The Waypoint demo store loads this file unchanged. |
-| `modules/corpus/data/contracts/source-markdown/sup-016-*.md` | captured | The Annterra MSA and Amendment 2 in the corpus. Citations open these files. |
+| `modules/corpus/data/contracts/source-markdown/sup-016-*.md` | captured | The Annterra MSA and Amendment 2 in the corpus. MSA citations open the corpus file unchanged. Amendment 2 citations open the aligned copy in `docs/contracts/` (see below). |
 | `sources/foundry-pack-7553321/trace-839fc4e7….json` | captured from the pack; **hand-authored upstream** | bigfoundry `scenario-api/packs/waypoint/sections/traces.json` at commit 7553321 (branch `sethjuarez/waypoint-annterra-trace`). The pack's own PROVENANCE.md (lines 39-46) says this trace was hand-authored. |
 | `sources/foundry-pack-7553321/knowledge/*.md` | captured from the pack; authored upstream | The knowledge documents that the trace's `source_ref`s point at, with their content unchanged. |
 
@@ -31,6 +31,7 @@ with LF newlines, so a CRLF checkout produces the same hashes.
 | `fixtures/expert-evidence-inv-ann-2610.json` | captured (authored upstream) | The trace's `output`, byte-for-byte: 5 claims, all `supports: recover`. Ch2-1 and Ch2-3 show the same evidence. |
 | `email/efe-email.{json,md}` | **authored** | Efe's hand-off email. The figures come from the workbook. The recipient (Jess, jess@caldova.com), the send time and the wording are authored. |
 | `docs/invoices/*.md`, `docs/invoices/*.pdf` | **authored** | Invoice renderings. The corpus seed points at `html_uri`/`pdf_uri` files that the corpus does not ship. The fields and amounts come from the seed. |
+| `docs/contracts/sup-016-annterra-pharma-msa-amendment-2.md` | **adapted** | Corpus Amendment 2 with sections 1-2 renumbered to the Foundry heading "§2 Unit price change" (resolves gap 7). Every sentence is verbatim. The corpus ref, the evidence refs and the Foundry knowledge ref all open this one document, so the case citation and the trace citation agree. |
 | `docs/records/*.md` | **authored** | Stand-ins for operational records (PO, receipt, ledger). The excerpt is the seed's evidence text, unchanged. |
 | `generated/demo-state.json` | mixed (per-item `provenance`) | The executions that Waypoint's offline mode replays, plus the document allowlist. |
 
@@ -59,4 +60,4 @@ None of these gaps is numeric. The workbook, the corpus seed, the stage script a
 4. The trace's line id is `INV-ANN-2610-L001`; the corpus seed uses `INV-ANN-2610-L1`.
 5. The rehearsal figure of $61,110 is superseded by $54,000.
 6. The corpus seed's invoice `html_uri`/`pdf_uri` point at files that don't exist, so the bundle generates authored renderings for them.
-7. The Foundry knowledge doc calls Amendment 2 "§2 Unit price change". In the corpus amendment, §1 is "Rate change" and §2 is "Effective date". The quoted text matches, and both documents say the amendment was signed on 18 Sep 2026.
+7. The Foundry knowledge doc calls Amendment 2 "§2 Unit price change". In the corpus amendment, §1 is "Rate change" and §2 is "Effective date". The quoted text matches, and both documents say the amendment was signed on 18 Sep 2026. **Resolved in the bundle:** `docs/contracts/` carries an adapted Amendment 2 that uses the Foundry heading (§1 Amended schedule, §2 Unit price change, then §3-§5 as in the corpus). The corpus file is unchanged because other modules share it.

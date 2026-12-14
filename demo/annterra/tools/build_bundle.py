@@ -40,6 +40,9 @@ MANIFEST_VERSION = "1.0.0"
 WORKBOOK_NAME = "Annterra invoice export - Finance.xlsx"
 SEED_REL = "modules/corpus/data/waypoint/waypoint-seed.json"
 PACK_REL = f"{BUNDLE_REL}/sources/foundry-pack-7553321"
+AMENDMENT_URI = "data/contracts/source-markdown/sup-016-annterra-pharma-msa-amendment-2.md"
+AMENDMENT_KNOWLEDGE_REF = "knowledge/contracts/policy-expert-v1/annterra-msa-amendment-2.md"
+AMENDMENT_DOC_REL = "docs/contracts/sup-016-annterra-pharma-msa-amendment-2.md"
 TRACE_ID = "839fc4e7ff9ac2ebe559a33a354c15ee"
 
 ANNTERRA_SUPPLIER_ID = "sup-016"
@@ -230,6 +233,32 @@ def cross_check(workbook_invoices: list[dict], seed: dict, trace_output: dict) -
 # ── documents ────────────────────────────────────────────────────────────────
 
 
+def aligned_amendment(corpus_text: str) -> str:
+    """Corpus Amendment 2 with the Foundry trace's section numbering (§2 Unit price change).
+
+    The corpus splits the change across "§1 Rate change" and "§2 Effective date"; the Foundry
+    trace cites "§2 Unit price change". Every sentence is kept verbatim; only the headings and
+    the split between sections 1 and 2 change, so both citations open the same section.
+    """
+
+    text = corpus_text.replace("\r\n", "\n")
+    schedule = "Schedule A of the Master Supply Agreement CAL-MSA-ANN-2024-07 is amended."
+    price = "The unit price for SKU TRX-20-30 changes from USD 3.85 per bottle to USD 3.40 per bottle."
+    effective = (
+        "The new unit price applies to product delivered on or after 1 October 2026. Invoices for "
+        "product delivered on or after that date must be billed at USD 3.40 per bottle."
+    )
+    old = f"## 1. Rate change\n\n{schedule} {price}\n\n## 2. Effective date\n\n{effective}\n"
+    new = f"## 1. Amended schedule\n\n{schedule}\n\n## 2. Unit price change\n\n{price} {effective}\n"
+    if text.count(old) != 1:
+        raise BundleError("Corpus Amendment 2 sections 1-2 changed; update aligned_amendment()")
+    note = (
+        "\n> Provenance: adapted. Corpus Amendment 2 with sections 1-2 renumbered to match the "
+        "Foundry trace's \"§2 Unit price change\". The wording is unchanged.\n"
+    )
+    return text.replace(old, new).rstrip("\n") + "\n" + note
+
+
 def invoice_doc_lines(invoice: dict, supplier: dict) -> list[str]:
     meta = invoice.get("metadata", {})
     lines = [
@@ -315,7 +344,7 @@ def annterra_lanes(invoice: dict, finding: dict, decision: str, wb_row: dict) ->
             "claim": "Amendment 2 sets USD 3.40 per bottle for product delivered on or after 1 October 2026.",
             "classification": "confidential",
             "confidence": ADAPTED_CLAIM_CONFIDENCE,
-            "source_ref": f"{contract_a2}#2-effective-date",
+            "source_ref": f"{contract_a2}#2-unit-price-change",
             "supports": decision,
         },
     ]
@@ -566,13 +595,25 @@ def build(check: bool) -> int:
             raise BundleError(f"Ambiguous document ref {ref}")
         documents[ref] = {"path": path, "title": title, "media_type": media_type, "provenance": provenance}
 
+    # Amendment 2: one aligned document for every ref (corpus, evidence and Foundry knowledge).
+    amendment_text = (REPO / "modules/corpus" / AMENDMENT_URI).read_text(encoding="utf-8")
+    put_text(AMENDMENT_DOC_REL, aligned_amendment(amendment_text))
+    amendment_path = f"{BUNDLE_REL}/{AMENDMENT_DOC_REL}"
+
+    def contract_path(uri: str) -> tuple[str, str]:
+        return (amendment_path, "adapted") if uri == AMENDMENT_URI else (f"modules/corpus/{uri}", "captured")
+
     for doc in seed["contract_documents"]:
-        allow(doc["uri"], f"modules/corpus/{doc['uri']}", doc["title"], "captured")
+        path, provenance = contract_path(doc["uri"])
+        allow(doc["uri"], path, doc["title"], provenance)
     for policy in seed["policies"]:
         uri = policy["metadata"]["uri"]
         allow(uri, f"modules/corpus/{uri}", policy["name"], "captured")
     for doc in pins["foundry_knowledge"]:
-        allow(doc["path"], f"{PACK_REL}/knowledge/{doc['file']}", doc["title"], "authored-upstream")
+        if doc["path"] == AMENDMENT_KNOWLEDGE_REF:
+            allow(doc["path"], amendment_path, doc["title"], "adapted")
+        else:
+            allow(doc["path"], f"{PACK_REL}/knowledge/{doc['file']}", doc["title"], "authored-upstream")
 
     evidence_by_invoice: dict[str, list[dict]] = {}
     for item in seed["evidence"]:
@@ -606,7 +647,8 @@ def build(check: bool) -> int:
                 if len(candidates) != 1:
                     raise BundleError(f"Cannot resolve evidence {item['id']} ({item['uri']}) to one contract")
                 doc = candidates[0]
-                allow(f"evidence:{item['id']}", f"modules/corpus/{doc['uri']}", doc["title"], "captured")
+                path, provenance = contract_path(doc["uri"])
+                allow(f"evidence:{item['id']}", path, doc["title"], provenance)
 
     # Email (authored; attachments are real files pinned by hash).
     zip_pin = pins["prototype_zip"]

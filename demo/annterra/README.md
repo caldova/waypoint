@@ -17,6 +17,7 @@ What you get:
 
 - Efe (`efe@caldova.com`) is the signed-in user in the header and on anything he drafts.
 - The business date is pinned to 5 Jan 2027, 09:00 Toronto. Polling and timers still tick in real time.
+- Times display in America/Toronto whatever the laptop's time zone (override with `WAYPOINT_DISPLAY_TIME_ZONE`).
 - The seeded history has 24 completed agent runs and cases (the same ids and timestamps after every
   reset). INV-ANN-2610 has not been run yet.
 - **Run assurance** on INV-ANN-2610 replays a bounded run of about 16 seconds: pending, then running
@@ -46,7 +47,7 @@ The stale-run reaper is disabled only in demo mode.
 | `sources/` | Pinned inputs: Efe's Finance workbook (unchanged) and the Foundry pack trace and knowledge at 7553321. |
 | `fixtures/expert-evidence-inv-ann-2610.json` | The Foundry trace's `expert_evidence` for INV-ANN-2610, unchanged. |
 | `email/efe-email.{json,md}` | Efe's email as a Work IQ-style tool result. It attaches the prototype zip and the workbook. |
-| `docs/` | Invoice text, PDFs and PO/operational records that citations resolve to. |
+| `docs/` | Invoice text, PDFs, PO/operational records and the aligned Amendment 2 that citations resolve to. |
 | `generated/demo-state.json` | Seed for demo mode: history runs, cases, recommendations, live execution. |
 | `PROVENANCE.md` | A captured, adapted or authored label for every file. |
 | `tools/build_bundle.py` | Regenerates everything from `sources/` and the corpus. |

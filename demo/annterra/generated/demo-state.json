@@ -1,7 +1,7 @@
 {
   "schema": "caldova.demo.annterra/demo-state",
   "manifest_version": "1.0.0",
-  "manifest_sha256": "1daaa76634569de68f8aa6dceaa0ca7eaa66c4a465eb071b23443cc5a96a15f0",
+  "manifest_sha256": "8578127cfc0d4f5eb7f5a9e1032631bc6f7fb837f60604381f332a05a9df9c67",
   "seed": {
     "path": "modules/corpus/data/waypoint/waypoint-seed.json",
     "sha256": "c041e8eda83f819ae1f815dab3bfb3b07fb64b66262b184127636037f6ae4880"
@@ -180,7 +180,7 @@
               "claim": "Amendment 2 sets USD 3.40 per bottle for product delivered on or after 1 October 2026.",
               "classification": "confidential",
               "confidence": 0.86,
-              "source_ref": "data/contracts/source-markdown/sup-016-annterra-pharma-msa-amendment-2.md#2-effective-date",
+              "source_ref": "data/contracts/source-markdown/sup-016-annterra-pharma-msa-amendment-2.md#2-unit-price-change",
               "supports": "approve"
             }
           ],
@@ -257,7 +257,7 @@
               "claim": "Amendment 2 sets USD 3.40 per bottle for product delivered on or after 1 October 2026.",
               "classification": "confidential",
               "confidence": 0.86,
-              "source_ref": "data/contracts/source-markdown/sup-016-annterra-pharma-msa-amendment-2.md#2-effective-date",
+              "source_ref": "data/contracts/source-markdown/sup-016-annterra-pharma-msa-amendment-2.md#2-unit-price-change",
               "supports": "approve"
             }
           ],
@@ -1197,7 +1197,7 @@
               "claim": "Amendment 2 sets USD 3.40 per bottle for product delivered on or after 1 October 2026.",
               "classification": "confidential",
               "confidence": 0.86,
-              "source_ref": "data/contracts/source-markdown/sup-016-annterra-pharma-msa-amendment-2.md#2-effective-date",
+              "source_ref": "data/contracts/source-markdown/sup-016-annterra-pharma-msa-amendment-2.md#2-unit-price-change",
               "supports": "approve"
             }
           ],
@@ -1922,7 +1922,7 @@
               "claim": "Amendment 2 sets USD 3.40 per bottle for product delivered on or after 1 October 2026.",
               "classification": "confidential",
               "confidence": 0.86,
-              "source_ref": "data/contracts/source-markdown/sup-016-annterra-pharma-msa-amendment-2.md#2-effective-date",
+              "source_ref": "data/contracts/source-markdown/sup-016-annterra-pharma-msa-amendment-2.md#2-unit-price-change",
               "supports": "approve"
             }
           ],
@@ -2000,7 +2000,7 @@
               "claim": "Amendment 2 sets USD 3.40 per bottle for product delivered on or after 1 October 2026.",
               "classification": "confidential",
               "confidence": 0.86,
-              "source_ref": "data/contracts/source-markdown/sup-016-annterra-pharma-msa-amendment-2.md#2-effective-date",
+              "source_ref": "data/contracts/source-markdown/sup-016-annterra-pharma-msa-amendment-2.md#2-unit-price-change",
               "supports": "recover"
             },
             {
@@ -2092,7 +2092,7 @@
               "claim": "Amendment 2 sets USD 3.40 per bottle for product delivered on or after 1 October 2026.",
               "classification": "confidential",
               "confidence": 0.86,
-              "source_ref": "data/contracts/source-markdown/sup-016-annterra-pharma-msa-amendment-2.md#2-effective-date",
+              "source_ref": "data/contracts/source-markdown/sup-016-annterra-pharma-msa-amendment-2.md#2-unit-price-change",
               "supports": "review"
             },
             {
@@ -2245,10 +2245,10 @@
       "provenance": "captured"
     },
     "data/contracts/source-markdown/sup-016-annterra-pharma-msa-amendment-2.md": {
-      "path": "modules/corpus/data/contracts/source-markdown/sup-016-annterra-pharma-msa-amendment-2.md",
+      "path": "demo/annterra/docs/contracts/sup-016-annterra-pharma-msa-amendment-2.md",
       "title": "MSA Amendment 2",
       "media_type": "text/markdown",
-      "provenance": "captured"
+      "provenance": "adapted"
     },
     "data/policies/source-markdown/invoice-dispute-and-recovery-procedure.md": {
       "path": "modules/corpus/data/policies/source-markdown/invoice-dispute-and-recovery-procedure.md",
@@ -2275,10 +2275,10 @@
       "provenance": "authored-upstream"
     },
     "knowledge/contracts/policy-expert-v1/annterra-msa-amendment-2.md": {
-      "path": "demo/annterra/sources/foundry-pack-7553321/knowledge/annterra-msa-amendment-2.md",
+      "path": "demo/annterra/docs/contracts/sup-016-annterra-pharma-msa-amendment-2.md",
       "title": "Annterra Pharma Ltd: MSA Amendment 2",
       "media_type": "text/markdown",
-      "provenance": "authored-upstream"
+      "provenance": "adapted"
     },
     "knowledge/contracts/policy-expert-v1/annterra-msa.md": {
       "path": "demo/annterra/sources/foundry-pack-7553321/knowledge/annterra-msa.md",
@@ -2899,10 +2899,10 @@
       "provenance": "authored"
     },
     "evidence:ev-inv-ann-2610-02": {
-      "path": "modules/corpus/data/contracts/source-markdown/sup-016-annterra-pharma-msa-amendment-2.md",
+      "path": "demo/annterra/docs/contracts/sup-016-annterra-pharma-msa-amendment-2.md",
       "title": "MSA Amendment 2",
       "media_type": "text/markdown",
-      "provenance": "captured"
+      "provenance": "adapted"
     },
     "evidence:ev-inv-ann-2610-03": {
       "path": "modules/corpus/data/contracts/source-markdown/sup-016-annterra-pharma-master-supply-agreement.md",
@@ -2935,10 +2935,10 @@
       "provenance": "authored"
     },
     "evidence:ev-inv-ann-2611-02": {
-      "path": "modules/corpus/data/contracts/source-markdown/sup-016-annterra-pharma-msa-amendment-2.md",
+      "path": "demo/annterra/docs/contracts/sup-016-annterra-pharma-msa-amendment-2.md",
       "title": "MSA Amendment 2",
       "media_type": "text/markdown",
-      "provenance": "captured"
+      "provenance": "adapted"
     },
     "evidence:ev-inv-ann-2611-03": {
       "path": "modules/corpus/data/contracts/source-markdown/sup-016-annterra-pharma-master-supply-agreement.md",
@@ -2971,10 +2971,10 @@
       "provenance": "authored"
     },
     "evidence:ev-inv-ann-2612-02": {
-      "path": "modules/corpus/data/contracts/source-markdown/sup-016-annterra-pharma-msa-amendment-2.md",
+      "path": "demo/annterra/docs/contracts/sup-016-annterra-pharma-msa-amendment-2.md",
       "title": "MSA Amendment 2",
       "media_type": "text/markdown",
-      "provenance": "captured"
+      "provenance": "adapted"
     },
     "evidence:ev-inv-ann-2612-03": {
       "path": "modules/corpus/data/contracts/source-markdown/sup-016-annterra-pharma-master-supply-agreement.md",
