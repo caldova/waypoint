@@ -107,7 +107,11 @@ export default function App() {
   }, [otelConfig, env, buildVersion]);
 
   return (
-    <AuthProvider localMode={env.localMode} msalConfig={msalConfig}>
+    <AuthProvider
+      localMode={env.localMode}
+      localUser={env.localUser}
+      msalConfig={msalConfig}
+    >
       <Outlet context={{ env, buildVersion }} />
     </AuthProvider>
   );

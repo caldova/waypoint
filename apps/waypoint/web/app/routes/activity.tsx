@@ -21,6 +21,7 @@ import {
 import { AppHeader } from "../components/AppHeader";
 import { useAuth } from "../components/AuthProvider";
 import { RequireAuth } from "../components/RequireAuth";
+import { useBusinessClock } from "../components/businessClock";
 import { useFormat, type Formatters } from "../i18n/format";
 import { useLabels } from "../i18n/labels";
 import { pageMeta } from "../i18n/meta";
@@ -199,6 +200,7 @@ export default function Activity() {
   const reused = searchParams.get("reused") === "true";
   const [drilldownConfig, setDrilldownConfig] = useState<DrilldownConfig | null>(null);
   // A ticking clock so elapsed timers on active runs stay live between polls.
+  const clockOffset = useBusinessClock();
   const [nowTick, setNowTick] = useState(() => Date.now());
 
   const fetchRuns = useCallback(
@@ -257,9 +259,13 @@ export default function Activity() {
 
   // 1s clock so "elapsed" timers advance smoothly.
   useEffect(() => {
-    const id = window.setInterval(() => setNowTick(Date.now()), 1000);
+    setNowTick(Date.now() + clockOffset);
+    const id = window.setInterval(
+      () => setNowTick(Date.now() + clockOffset),
+      1000,
+    );
     return () => window.clearInterval(id);
-  }, []);
+  }, [clockOffset]);
 
   const { active, pending, done } = useMemo(() => {
     const groups: Record<Bucket, AgentRun[]> = { active: [], pending: [], done: [] };
@@ -322,10 +328,14 @@ export default function Activity() {
             <div className="flex items-center gap-3">
               {lastUpdated ? (
                 <span className="text-xs text-slate-500">
-                  {nowTick - lastUpdated < 60_000
+                  {nowTick - clockOffset - lastUpdated < 60_000
                     ? t("header.updatedJustNow")
                     : t("header.updatedAgo", {
-                        duration: relativeTime(new Date(lastUpdated).toISOString(), nowTick, t),
+                        duration: relativeTime(
+                          new Date(lastUpdated).toISOString(),
+                          nowTick - clockOffset,
+                          t,
+                        ),
                       })}
                 </span>
               ) : null}

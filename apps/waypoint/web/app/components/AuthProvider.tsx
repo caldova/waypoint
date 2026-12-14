@@ -52,6 +52,8 @@ export interface RefreshOptions {
 interface AuthProviderProps {
   children: ReactNode;
   localMode: boolean;
+  /** Signed-in user for local (loopback) mode; defaults to a generic analyst. */
+  localUser?: { email: string; name: string } | null;
   msalConfig: MsalRuntimeConfig;
 }
 
@@ -77,7 +79,7 @@ function normalizeProfile(profile: UserProfile | null): UserProfile | null {
   return { ...profile, email: rewriteEmailDomain(profile.email) };
 }
 
-const devUser: UserProfile = {
+const defaultDevUser: UserProfile = {
   email: "analyst@caldova.example",
   name: "Caldova Analyst",
   source: "local-dev",
@@ -91,9 +93,23 @@ const AuthContext = createContext<AuthState | null>(null);
 export function AuthProvider({
   children,
   localMode,
+  localUser,
   msalConfig,
 }: AuthProviderProps) {
   configureMsal(msalConfig);
+  const localEmail = localUser?.email;
+  const localName = localUser?.name;
+  const devUser = useMemo<UserProfile>(
+    () =>
+      localEmail
+        ? {
+            ...defaultDevUser,
+            email: localEmail,
+            name: localName || localEmail,
+          }
+        : defaultDevUser,
+    [localEmail, localName],
+  );
   const isConfigured = localMode || msalConfig.enabled;
   const [status, setStatus] = useState<AuthStatus>(
     localMode ? "authenticated" : "checking",
@@ -260,7 +276,7 @@ export function AuthProvider({
         return refreshPromiseRef.current;
       },
     ).catch(() => null);
-  }, [isConfigured, localMode, setAuthState, withKnownAvatar, loadAvatarInBackground]);
+  }, [devUser, isConfigured, localMode, setAuthState, withKnownAvatar, loadAvatarInBackground]);
 
   const signIn = useCallback(async () => {
     return traceClientAuthOperation(
@@ -309,7 +325,7 @@ export function AuthProvider({
         }
       },
     );
-  }, [isConfigured, localMode, setAuthState, loadAvatarInBackground]);
+  }, [devUser, isConfigured, localMode, setAuthState, loadAvatarInBackground]);
 
   const signOut = useCallback(async () => {
     setIsSigningOut(!localMode);
@@ -336,7 +352,7 @@ export function AuthProvider({
           }
         });
     }
-  }, [localMode, setAuthState]);
+  }, [devUser, localMode, setAuthState]);
 
   useEffect(() => {
     void refresh();

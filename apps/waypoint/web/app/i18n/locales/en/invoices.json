@@ -405,6 +405,7 @@
     "loadingDocument": "Loading document…",
     "contractDocument": "Contract document",
     "policyDocument": "Policy document",
+    "sourceDocument": "Source document",
     "invoicePdf": "Invoice PDF",
     "documentId": "Document ID",
     "supplierId": "Supplier ID",

@@ -378,6 +378,7 @@
     "loadingDocument": "正在載入文件…",
     "contractDocument": "合約文件",
     "policyDocument": "政策文件",
+    "sourceDocument": "來源文件",
     "invoicePdf": "發票 PDF",
     "documentId": "文件 ID",
     "supplierId": "供應商 ID",

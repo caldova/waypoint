@@ -432,6 +432,7 @@
     "loadingDocument": "Cargando documento…",
     "contractDocument": "Documento de contrato",
     "policyDocument": "Documento de política",
+    "sourceDocument": "Documento de origen",
     "invoicePdf": "PDF de la factura",
     "documentId": "ID del documento",
     "supplierId": "ID del proveedor",
